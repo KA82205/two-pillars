@@ -74,10 +74,10 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.686557289755718,
+   "chance": 0.6869729793464942,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7223113964686999,
+   "markets": 0.7234726688102894,
    "question": "Will Republicans unite?",
    "answer": "69%",
    "parts": [
@@ -610,7 +610,7 @@
    }
   ]
  },
- "checked": "2026-12-22T17:25Z",
+ "checked": "2026-12-22T17:55Z",
  "next": "January 2027",
  "trouble": []
 }
