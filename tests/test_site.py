@@ -338,7 +338,7 @@ class Whole(unittest.TestCase):
         def none(*a): raise AssertionError('nothing but the jobs report is read between updates')
         for day in ('2026-12-22', '2026-12-23', '2027-01-07'): self.assertEqual(self.go(day, treasury=none, markets=none, delegates=none, forecasts=none, output=none, margin=none)[0], [])
         self.assertEqual(self.page('data.json'), before)
-        self.assertEqual(self.go('2027-01-08', .03, 4.1, '2026-12', odds=rubio)[0], ['unemployment for December 2026']); self.assertIn('4.1% in December 2026', self.page()); self.assertIn('Rubio 62%', self.page()); self.assertIn('As of January 8, 2027', self.page()); self.assertIn('Next: early February 2027', self.page())
+        self.assertEqual(self.go('2027-01-08', .03, 4.1, '2026-12', odds=rubio)[0], ['unemployment for December 2026']); self.assertIn('4.1% in December 2026', self.page()); self.assertIn('Rubio 62%', self.page()); self.assertIn('As of January 8, 2027', self.page()); self.assertIn('Next update: early February 2027', self.page())
         self.assertEqual(self.go('2027-01-09', .03, 4.1, '2026-12', odds=ODDS)[0], []); self.assertIn('Rubio 62%', self.page()); self.assertEqual(self.go('2027-01-09', .03, 4.1, '2026-12', argv=['--force'])[0], ['rebuilt by hand']); self.assertIn('Vance 32%', self.page())
         self.assertEqual([r['date'] for r in M.table(os.path.join(self.root, 'data', 'history.csv'))], ['2026-12-22', '2027-01-08', '2027-01-09'])
 
@@ -392,13 +392,47 @@ class Whole(unittest.TestCase):
 
     def test_the_page(self):
         self.go('2026-12-22'); t = self.page(); d = self.data(); self.assertNotIn('{{', t); self.assertNotIn('class="picks"', t)
-        for words in ('Right in 18 of the last 19 elections', 'fixes 2000 but breaks 1988', 'Split 5 times', 'Jumped 7 times', '23 of 23', 'Two-party vote', 'Electoral votes', 'Vance 32%, Rubio 24%, DeSantis 15%', 'won 1 of 8 races like that', 'It won 1 of 5 when the president', 'won 7 of 10 races like that', 'it won 1 of 9', 'Two years before</label>', 'On Kalshi the middle bet is Democrats by about 6', 'Betting counts for 33% of the vote estimate now.', 'It picked 10 of 13 White House winners and missed 1988, 2016 and 2020.', 'give or take 2.1 points', f"Where {d['vote']['R']}% for Republicans comes from", f"{d['vote']['D']}%", f"{d['chance']['R']}%", 'None yet'): self.assertIn(words, t)
+        for words in ('Right in 18 of the last 19 elections', 'Right in 38 of 42 elections since 1860', 'fixes 2000 but breaks 1988', 'happened 5 times, and the party lost all 5', 'happened 7 times, and the party lost all 7', '23 of 23', 'Two-party vote', 'Electoral votes', 'Vance 32%, Rubio 24%, DeSantis 15%', 'won 1 of 8 races since 1952, and 1 of 5 when the president', 'it won 7 of 10, and after two or more, 1 of 9', 'Two years before</label>', 'On Kalshi the middle bet is Democrats by about 6', 'Betting counts for 33% now.', 'It picked 10 of 13 White House winners and missed 1988, 2016 and 2020.', 'give or take 2.1 points', 'If 2028 happened 100 times', f"Democrats win {d['chance']['D']} times. Republicans win {d['chance']['R']}.", f"The vote: Democrats by {d['vote']['D'] - d['vote']['R']:.1f} points", f"{d['vote']['D']}%", f"{d['votes']['D']}", '3 of 10 united', '7 of 8 united', 'no clear favorite yet', 'On Kalshi: Democrats by about 6', 'Forecast: 4.2%', 'None yet'): self.assertIn(words, t)
         data = json.loads(re.search(r'id="data">(.*?)</script>', t, re.S).group(1)); self.assertEqual(len(data['elections']), 42); self.assertEqual(data['now']['checked'], d['checked'])
-        self.assertEqual([e[0] for e in data['elections'] if not e[10]], M.record(ROWS)['missed_vote']); ids = re.findall(r'id="(\w+)" data-live', t); self.assertEqual(sorted(ids), ['est', 'fit', 'fresh', 'gauge', 'lawn', 'scene', 'sign']); self.assertEqual(t.count('<tr><th scope="row">'), 13); self.assertEqual(len(data['now']['page']), 8)
+        self.assertEqual([e[0] for e in data['elections'] if not e[10]], M.record(ROWS)['missed_vote']); ids = re.findall(r'id="(\w+)" data-live', t); self.assertEqual(sorted(ids), ['est', 'fit', 'fresh', 'lawn', 'more', 'road', 'scene', 'sign', 'why']); self.assertEqual(t.count('<div class="tall">'), 13); self.assertEqual(len(data['now']['page']), 8)
 
-    def test_the_line_of_past_readings(self):
-        self.go('2026-12-22'); self.go('2027-01-08', month='2026-12'); self.assertNotIn('has moved</h3>', self.page()); self.go('2027-02-05', month='2027-01')
-        self.assertIn('How the chance for Republicans has moved', self.page()); self.assertEqual(len(M.table(os.path.join(self.root, 'data', 'history.csv'))), page.ENOUGH)
+    def test_the_road(self):
+        line = lambda: re.findall(r'<polyline points="([^"]+)"/>', self.page().split('id="road"')[1].split('</section>')[0])      # one drawing each for a wide, a middling and a narrow page
+        self.go('2026-12-22'); self.assertEqual(line(), []); self.go('2027-01-08', month='2026-12'); self.assertEqual([len(p.split()) for p in line()], [2, 2, 2]); self.go('2027-01-20', month='2026-12', argv=['--force']); self.assertEqual([len(p.split()) for p in line()], [2, 2, 2])      # one point a month
+        self.go('2027-02-05', month='2027-01'); self.assertEqual([len(p.split()) for p in line()], [3, 3, 3]); self.assertEqual(self.page().count('class="done"'), 9); self.assertEqual(self.page().count('class="to-go"'), 63); self.assertEqual(len(M.table(os.path.join(self.root, 'data', 'history.csv'))), 4)
+
+
+class Pictures(unittest.TestCase):
+    """Every picture on the page, at every stage of the race."""
+    COUNT = {'leader': 'Marco Rubio', 'won': 1050, 'awarded': 1500, 'total': 2480}
+    STAGES = {'now': (OPEN, CALM), 'no odds': (dict(OPEN, markets=None), CALM), 'a jump the year before': (OPEN, CALM + [(f'2027-{m:02d}', .6, 4.7) for m in range(1, 10)]), 'voting': (dict(OPEN, delegates=COUNT), y2028(.05, .1)), 'united': (dict(OPEN, united=True, why='All of them.'), y2028(*[.1] * 7)),
+              'split': (dict(OPEN, united=False, why='Two of them fought.'), y2028(*[.1] * 7)), 'jumped': (dict(OPEN, delegates=COUNT), y2028(.1, .3, .6)), 'both held': (dict(OPEN, united=True, why='All of them.'), y2028(*[.1] * 10)), 'the day after': (dict(OPEN, united=True, why='All of them.'), y2028(*[.1] * 11))}
+    def test_a_hundred_elections(self):
+        for both in range(0, 101, 4):
+            for us in range(1, 100, 7):
+                h = M.hundred(ROWS, both, us); self.assertGreaterEqual(min(n for k in h.values() for n in k.values()), 0); self.assertEqual((sum(h['stood'].values()), sum(h['broke'].values()), h['stood']['R'] + h['broke']['R']), (both, 100 - both, us))
+        h = M.hundred(ROWS, 40, 39); self.assertEqual((h['stood']['R'], h['broke']['D']), (34, 55))
+
+    def test_every_stage(self):
+        for name, (party, jobs) in self.STAGES.items():
+            with self.subTest(name):
+                d = M.reading(ROWS, later(jobs), party, jobs, GAP, max(DAY, datetime.date.fromisoformat(jobs[-1][0] + '-28')), bet=5.8); f = page.fields(ROWS, d, [['2026-12-22', 39], [d['date'], d['chance']['R']]]); drawn = ''.join(f[k] for k in page.RAW if k in f)
+                self.assertEqual({s: f['runs'].count(f'<i class="{s}">') for s in 'RD'}, d['chance']); self.assertEqual(f['runs'].count('class="run"'), 1 if d['kind'] == 'called' else 2)      # a hundred signs, as many in each color as the chance says
+                self.assertEqual(f['road'].count('<ellipse'), 3 * 24); self.assertEqual(f['columns'].count('<li'), 13)                                  # a stone for every month from December 2026 to November 2028
+                for bad in ('nan', 'inf', 'None<', '--w:-', '--h0:-', 'width="-', 'height="-'): self.assertNotIn(bad, drawn.replace('<b>None', ''))
+                self.assertEqual('Forecast: ' in f['jobs_picture'], d['pillars']['jobs']['known'] is None and jobs[-1][0] < '2028-07'); self.assertEqual('class="count"' in f['party_picture'], d['pillars']['party']['known'] is None and bool(party['delegates'])); self.assertEqual('class="result"' in f['party_picture'], d['pillars']['party']['known'] is not None)
+                self.assertEqual(f['road_next'] == '', None not in (d['pillars']['party']['known'], d['pillars']['jobs']['known'])); self.assertEqual(f['why_head'], 'Did the pillars hold?' if f['road_next'] == '' else 'How strong is each pillar?')
+
+    def test_the_steps_end_at_the_estimate(self):
+        d = M.reading(ROWS, ECO, OPEN, CALM, GAP, DAY, bet=5.8); steps = re.findall(r'<strong>([^<]+)</strong>', page.pushes(d['vote_parts'], 'R', d['vote']['R'])); self.assertAlmostEqual(sum(page.number(x) for x in steps[:-1]), page.number(steps[-1]), places=1); self.assertEqual(page.number(steps[-1]), d['vote']['R'])
+
+    def test_the_line_unemployment_must_not_cross(self):
+        j = M.reading(ROWS, ECO, OPEN, CALM, GAP, DAY)['pillars']['jobs']; self.assertEqual(j['line'][0][0], '2025-01'); self.assertEqual(j['line'][-1], ['2026-11', 4.1]); self.assertAlmostEqual(j['breaks'], min(v for m, v in j['line'] if m >= '2025-11') + .5, places=2); self.assertEqual([y for y, _ in j['views']], [2027, 2028])
+        for i in range(ECO.last - 60, ECO.last + 1):                                  # the chart and the rule are the same thing: half a point above the low is a jump of 0.50
+            if i in ECO.jump: self.assertAlmostEqual(ECO.average[i] - min(ECO.average[k] for k in range(i - 12, i) if k in ECO.average), ECO.jump[i], places=2)
+
+    def test_election_day(self):
+        self.assertEqual([page.vote_day(y).isoformat() for y in (2020, 2024, 2028, 2032)], ['2020-11-03', '2024-11-05', '2028-11-07', '2032-11-02'])
 
 
 if __name__ == '__main__': unittest.main()

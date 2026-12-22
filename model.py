@@ -194,14 +194,19 @@ def index(m): return int(m[:4]) * 12 + int(m[5:7]) - 1
 def month(i): return f'{i // 12}-{i % 12 + 1:02d}'
 
 
-def jumps(rate):
-    """The Sahm rule from the unemployment rate, {month: value}: the three-month average less its lowest value of the twelve
-    months before. A month that was never published is skipped; an average needs at least two of its three months."""
+def averages(rate):
+    """The three-month average of the unemployment rate, {month: value}, by the number of its last month. A month that was never
+    published is skipped; an average needs at least two of its three months."""
     v = {index(m): x for m, x in rate.items()}; avg = {}
     for i in v:
         k = [v[j] for j in (i, i - 1, i - 2) if j in v]
         if len(k) >= 2: avg[i] = sum(k) / len(k)
-    out = {}
+    return avg
+
+
+def jumps(rate):
+    """The Sahm rule from the unemployment rate: the three-month average less its lowest value of the twelve months before."""
+    avg = averages(rate); out = {}
     for i in avg:
         before = [avg[i - k] for k in range(1, 13) if i - k in avg]
         if len(before) >= 10: out[month(i)] = round(avg[i] - min(before) + 1e-9, 2)
@@ -237,7 +242,7 @@ class Economy:
         rows = rows if rows is not None else table(os.path.join(D, 'monthly.csv')); number = lambda x: float(x) if x not in ('', None) else None; self.surveys = surveys() if forecasts is None else forecasts
         self.rate = {r['month']: number(r['unemployment']) for r in rows if number(r['unemployment']) is not None}
         self.gap = {index(r['month']): number(r['ten_year']) - number(r['three_month']) for r in rows if number(r['ten_year']) is not None and number(r['three_month']) is not None}
-        self.jump = {index(m): j for m, j in jumps(self.rate).items()}; self.last = max(self.jump)
+        self.jump = {index(m): j for m, j in jumps(self.rate).items()}; self.last = max(self.jump); self.average = averages(self.rate)
         self.low = {i: lowest(self.gap, i) for i in self.jump}; self.expected = {i: self.change(i) for i in self.jump}
         self.output = outputs() if output is None else output; self.at = {index(m): r for m, r in self.rate.items()}; self.known = {}
 
@@ -344,6 +349,17 @@ def chance(rows, both, year=YEAR, one_term=None, open_race=None):
     a, b = wins(rows, year); p = both * a + (1 - both) * b; return p, expit(logit(p) + EXTRA * extra(rows, year, one_term, open_race))
 
 
+def hundred(rows, both, us):
+    """The chance as a hundred elections: how many of them each party wins when both pillars hold, and when one breaks. `both` is
+    how many of the hundred have both pillars holding and `us` how many the party in power wins in all. The two extra facts move
+    both kinds alike."""
+    a, b = (logit(p) for p in wins(rows)); low, high = -9.0, 9.0
+    for _ in range(60):
+        s = (low + high) / 2; low, high = (s, high) if both * expit(a + s) + (100 - both) * expit(b + s) < us else (low, s)
+    held = max(us - (100 - both), min(us, both, round(both * expit(a + s))))
+    return {'stood': {PARTY: held, OTHER[PARTY]: both - held}, 'broke': {PARTY: us - held, OTHER[PARTY]: 100 - both - us + held}}
+
+
 def lean(rows, pillars, year=YEAR):
     """Which way the pillars point, from -1 (a loss) through 0 (even) to 1 (a win), given the chance they alone give."""
     a, b = wins(rows, year); return max(-1.0, min(1.0, LEAN * 2 * (pillars - 0.5) / (a - b)))
@@ -431,13 +447,14 @@ def party_pillar(noms, swings, party):
     """The first pillar: its chance, the answer once there is one, and what went into it, in words."""
     them = NAME[PARTY]; swing = swings.get((YEAR, PARTY)); history = unite(noms, YEAR, PARTY, OPEN, swing); m = party.get('markets') or {}; odds = m.get('names') or []; count = party.get('delegates'); united = party.get('united')
     clear = clear_winner(m.get('ladder') or {}, dict(odds)); bet = with_markets(history, clear, m.get('spread', 0.1)); p = bet; parts = []
-    bad = [d['united'] for d in noms if d['open'] and d['swing'] is not None and d['swing'] <= -5]; own = [d['united'] for d in noms if d['open'] and d['party'] == PARTY and d['year'] >= 1972]
+    spot = [[d['year'], d['united']] for d in noms if d['open'] and d['swing'] is not None and d['swing'] <= -5]; new = [[d['year'], d['united']] for d in noms if d['open'] and d['party'] == PARTY and d['year'] >= 1972]
+    bad, own = [u for _, u in spot], [u for _, u in new]; race = ''
     words = f'With no president running after a big midterm loss, the party in power united only {sum(bad)} of {len(bad)} times.'
     if PARTY == 'R': words += f' Republican rules help, because most states give the winner most of the delegates: {sum(own)} of their last {len(own)} open races ended united.'
     parts.append(['Past races', f'{whole(history)}%', words])
     if odds:
         who, top, s = family(odds[0][0]), odds[0][1], m.get('states')
-        near = 'No clear favorite yet' if top < 0.4 else f'{who} is only a slight favorite' if top < 0.6 else f'{who} is the favorite' if top < 0.85 else f'{who} is far ahead'
+        near = race = 'No clear favorite yet' if top < 0.4 else f'{who} is only a slight favorite' if top < 0.6 else f'{who} is the favorite' if top < 0.85 else f'{who} is far ahead'
         if s and not count: near += f", {'but' if top < 0.6 else 'and'} {family(s[0])} leads in {s[1]} of {s[2]} primaries, usually with about {whole(s[3])}%"
         parts.append(['Betting odds', ', '.join(f'{family(n)} {whole(v)}%' for n, v in odds[:3]), near + '.'])
     else: parts.append(['Betting odds', 'Not readable right now', 'They are left out until they can be read again.'])
@@ -451,7 +468,8 @@ def party_pillar(noms, swings, party):
     if united is not None:
         parts = [['The result', 'United' if united else 'Split', party.get('why') or '']]; p = float(united)
     else: p = min(0.98, max(0.02, p))
-    return {'chance': p, 'known': united, 'history': history, 'markets': clear, 'question': f'Did {them} unite?' if united is not None else f'Will {them} unite?', 'answer': ('Yes' if united else 'No') if united is not None else f'{whole(p)}%', 'parts': parts}
+    return {'chance': p, 'known': united, 'history': history, 'markets': clear, 'why': party.get('why') or '', 'race': race, 'odds': [[family(n), whole(v)] for n, v in odds[:4] if v >= 0.03], 'count': dict(count, leader=family(count['leader']), need=math.ceil(2 * count['total'] / 3)) if count else None,
+            'past': [['With no president running, after a big midterm loss', spot], [f'When {them} picked someone new, since 1972', new]], 'question': f'Did {them} unite?' if united is not None else f'Will {them} unite?', 'answer': ('Yes' if united else 'No') if united is not None else f'{whole(p)}%', 'parts': parts}
 
 
 def jobs_pillar(eco, jobs, gap):
@@ -471,9 +489,10 @@ def jobs_pillar(eco, jobs, gap):
     low, now = gap['low'], gap.get('now'); meaning = 'Ten-year rates minus three-month rates' + ('. ' if now is not None else ', at their closest in the past year. ')
     parts.append(['Interest rates', f"{signed(now if now is not None else low, 1)}-point gap", meaning + (f'The gap went as low as {signed(low, 1)} in the past year, and below zero is the classic early warning of a jump.' if low < 0 else f'The lowest in the past year was {signed(low, 1)}. Below zero is the classic early warning of a jump.' if now is not None else 'Below zero is the classic early warning of a jump.')])
     parts.append(['Put together', f'{whole(p)}%', 'How often unemployment stayed steady from a point like this one, going by every month since the 1950s.'])
+    line = [[month(i), round(eco.average[i], 2)] for i in range(index(f'{YEAR - 3}-01'), t + 1) if i in eco.average]; low = min(v for k, v in eco.average.items() if t - 12 <= k <= t)
     if known is not None: parts = [['The result', 'Jumped' if broken else 'Steady', f'It jumped {signed(peak)} in {YEAR}, past the {LINE:.2f} line.' if broken else f'The biggest jump from January to October was {signed(max(peak, 0))}, under the {LINE:.2f} line.']]
     return {'chance': p, 'known': known, 'question': 'Did unemployment stay steady?' if known is not None else 'Will unemployment stay steady?', 'answer': ('Yes' if known else 'No') if known is not None else f'{whole(p)}%', 'parts': parts,
-            'jump': jump, 'rate': rate, 'month': month_name(m), 'peak': peak, 'seen': seen, 'forecast': ahead}
+            'jump': jump, 'rate': rate, 'month': month_name(m), 'peak': peak, 'seen': seen, 'forecast': ahead, 'line': line, 'breaks': round(low + LINE, 2), 'views': [[y, last[4][y]] for y in (YEAR - 1, YEAR) if last and y in last[4]]}
 
 
 def to_go(t): return max(0, index(f'{YEAR}-11') - t - 1)                                         # months left to the vote when the jobs report for month t is out
@@ -513,12 +532,13 @@ def vote_now(rows, eco, t, both, steady, pillars, bet=None):
     now, stood, broke = vote_share(b, x, g, u, again), vote_share(b, 1.0, *calm, again), vote_share(b, -1.0, *rough, again)
     w = bet_weight(to_go(t)); move = 0.0 if bet is None else w * (50 + (bet if PARTY == 'D' else -bet) / 2 - now); now, stood, broke = now + move, stood + move, broke + move
     _, _, grow, fall, _ = pushes(x, g, u, again); worths = [round(b[1] * x, 1), round(b[2] * grow, 1), round(b[3] * fall, 1), round(b[4] * again, 1), round(move, 1)]; soon = eco.quarter(t) < 4 * YEAR + 2; due = 'Expected: ' if soon else ''
-    parts = [['Start', f'{round(now, 1) - sum(worths):.1f}%', 'What the party in power gets when nothing pushes either way.'],
-             ['Pillars', plus(worths[0]), f'{an(whole(both)).capitalize()} chance that both hold. Holding adds {b[1]:.1f}, breaking takes off {b[1]:.1f}, and the estimate leans to the likelier one.' if 0 < both < 1 else 'Both held.' if both else 'One broke.'],
-             ['Growth', plus(worths[1]), f"{due}{signed(g, 1)}% a year per person from the midterms to the election. About {NEUTRAL:.0f}% is neutral."],
-             ['Unemployment', plus(worths[2]), due + ('about the same' if abs(u) < 0.05 else f"{abs(u):.1f} points {'higher' if u > 0 else 'lower'}") + (' at the election as at the midterms.' if abs(u) < 0.05 else ' at the election than at the midterms.')],
-             ['President', plus(worths[3]) if again else 'None', f'Running again after one term adds {b[4]:.1f}.' + ('' if again else ' No president is running this time.')],
-             ['Betting', plus(worths[4]) if bet is not None else 'None', f'On Kalshi the middle bet is {ahead(bet)}. It counts for {whole(w)}%, the share that fit best this far out in past elections.' if bet is not None else 'It cannot be read right now, so it is left out.']]
+    yet = ' expected' if soon else ''
+    parts = [['Start', f'{round(now, 1) - sum(worths):.1f}%', 'What the party in power gets when nothing pushes either way.', 'Where a party in power starts'],
+             ['Pillars', plus(worths[0]), f'{an(whole(both)).capitalize()} chance that both hold. Holding adds {b[1]:.1f}, breaking takes off {b[1]:.1f}, and the estimate leans to the likelier one.' if 0 < both < 1 else 'Both held.' if both else 'One broke.', f'{whole(both)}% chance that both hold' if 0 < both < 1 else 'Both held' if both else 'One broke'],
+             ['Growth', plus(worths[1]), f"{due}{signed(g, 1)}% a year per person from the midterms to the election. About {NEUTRAL:.0f}% is neutral.", f'{signed(g, 1)}% a year{yet}, {NEUTRAL:.0f}% is neutral'],
+             ['Unemployment', plus(worths[2]), due + ('about the same' if abs(u) < 0.05 else f"{abs(u):.1f} points {'higher' if u > 0 else 'lower'}") + (' at the election as at the midterms.' if abs(u) < 0.05 else ' at the election than at the midterms.'), 'About the same' + yet if abs(u) < 0.05 else f"{abs(u):.1f} points {'higher' if u > 0 else 'lower'}{yet}"],
+             ['President', plus(worths[3]) if again else 'None', f'Running again after one term adds {b[4]:.1f}.' + ('' if again else ' No president is running this time.'), 'Running again after one term' if again else 'None is running'],
+             ['Betting', plus(worths[4]) if bet is not None else 'None', f'On Kalshi the middle bet is {ahead(bet)}. It counts for {whole(w)}%, the share that fit best this far out in past elections.' if bet is not None else 'It cannot be read right now, so it is left out.', f'On Kalshi: {ahead(bet)}' if bet is not None else 'Not readable right now']]
     return now, stood, broke, parts, move
 
 
@@ -552,13 +572,13 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None, bet=None
         what = listed([w for w, k in ((f'{NAME[us]} split', one), ('unemployment jumped', two)) if k['known'] is False])
         text = f"A pillar broke: {what}. When that happened, the party in power won only {r['broke'][0]} of {r['broke'][1]} elections since {r['first']}."
     else: text = f"{NAME[side]} have {an(top)} chance of winning the White House in {YEAR}, and {NAME[OTHER[side]]} have {100 - top}%."
-    text += f" Estimated vote: {NAME[side]} {vote[side]:.1f}%, {NAME[OTHER[side]]} {vote[OTHER[side]]:.1f}%." if vote['D'] != vote['R'] else ' Estimated vote: a tie.'
+    say = text; text += f" Estimated vote: {NAME[side]} {vote[side]:.1f}%, {NAME[OTHER[side]]} {vote[OTHER[side]]:.1f}%." if vote['D'] != vote['R'] else ' Estimated vote: a tie.'
     how = 'Both pillars held.' if called and one['known'] and two['known'] else 'A pillar has broken.' if called else f'There is {an(whole(both))} chance that both pillars hold.'
-    if max('RD', key=lambda s: vote[s]) != side and vote['D'] != vote['R']: how += ' The vote and the White House lean different ways here, which can happen when a race is this close.'
-    ahead, settled = index(f'{YEAR}-11') - t, one['known'] is not None; past = lambda i, s: tested(look_back(rows, noms, swings, eco, i, s))
+    note = 'The vote and the White House lean different ways here, which can happen when a race is this close.' if max('RD', key=lambda s: vote[s]) != side and vote['D'] != vote['R'] else ''; how = f'{how} {note}'.strip()
+    times = round(100 * both) if called else whole(both); ahead, settled = index(f'{YEAR}-11') - t, one['known'] is not None; past = lambda i, s: tested(look_back(rows, noms, swings, eco, i, s))
     looks = [dict(past(t, settled), when=f'{far(ahead)} before' if ahead > 1 else 'Right before')] + ([dict(past(index(f'{YEAR - 1}-11'), False), when='One year before')] if ahead > 14 else []) + ([dict(past(index(f'{YEAR}-10'), True), when='Right before')] if ahead > 1 else [])
-    return {'year': YEAR, 'party': PARTY, 'date': today.isoformat(), 'date_words': day_name(today), 'kind': kind, 'call': side, 'headline': head, 'text': text, 'chance': odds, 'vote': vote, 'votes': votes, 'cases': cases,
-            'both': whole(both) if not called else round(100 * both), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts, 'bet': {'lead': bet, 'weight': bet_weight(to_go(t)), 'moved': round(move, 2)},
+    return {'year': YEAR, 'party': PARTY, 'date': today.isoformat(), 'date_words': day_name(today), 'kind': kind, 'call': side, 'headline': head, 'text': text, 'say': say, 'note': note, 'chance': odds, 'vote': vote, 'votes': votes, 'cases': cases,
+            'both': times, 'hundred': hundred(rows, times, odds[us]), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts, 'bet': {'lead': bet, 'weight': bet_weight(to_go(t)), 'moved': round(move, 2)},
             'look_back': {'first': FIRST_LOOK, 'ahead': ahead, 'tie': round(sum(abs(50 - l[4]) for l in looks[0]['lines']) / looks[0]['of'], 1), 'sets': looks}}
 
 

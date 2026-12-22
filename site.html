@@ -28,42 +28,118 @@
 @font-face{font-family:"Public Sans";font-weight:400;font-display:swap;src:url(fonts/public-sans-400.woff2) format("woff2")}
 @font-face{font-family:"Public Sans";font-weight:600;font-display:swap;src:url(fonts/public-sans-600.woff2) format("woff2")}
 @font-face{font-family:"Public Sans";font-weight:700;font-display:swap;src:url(fonts/public-sans-700.woff2) format("woff2")}
-:root{color-scheme:light dark;--sky:light-dark(#55b4f1,#0a1432);--sky2:light-dark(#c4e8fc,#2a478a);--ink:light-dark(#11203b,#f1f4ff);--paper:light-dark(#fff,#0e1630);--lawn:light-dark(#2b7a3a,#164b2a);--lawn2:light-dark(#46a354,#226a3c);--tree:light-dark(#2f8740,#113a23);--sun:light-dark(#ffd23f,#ffd86b);--rep:light-dark(#d42a3c,#ff6f7b);--dem:light-dark(#1c5bd0,#7eacff);--repsign:light-dark(#c92438,#b52a3c);--demsign:light-dark(#1c55c4,#2a5cbf);--wall:light-dark(#fff,#e6ecf9);--shade:light-dark(#d5e2ef,#aebbd6);--line:light-dark(#8fa6bf,#7383a6);--glass:light-dark(#2c4d7c,#ffd86b)}
+:root{color-scheme:light dark;--sky:light-dark(#55b4f1,#0a1432);--sky2:light-dark(#c4e8fc,#2a478a);--ink:light-dark(#11203b,#f1f4ff);--paper:light-dark(#fff,#0e1630);--tint:light-dark(#eaf6fe,#131d3d);--lawn:light-dark(#2b7a3a,#164b2a);--lawn2:light-dark(#46a354,#226a3c);--tree:light-dark(#2f8740,#113a23);--sun:light-dark(#ffd23f,#ffd86b);--rep:light-dark(#d42a3c,#ff6f7b);--dem:light-dark(#1c5bd0,#7eacff);--repsign:light-dark(#c92438,#b52a3c);--demsign:light-dark(#1c55c4,#2a5cbf);--wall:light-dark(#fff,#e6ecf9);--shade:light-dark(#d5e2ef,#aebbd6);--line:light-dark(#8fa6bf,#7383a6);--rule:light-dark(#d3dfeb,#2b3a66);--glass:light-dark(#2c4d7c,#ffd86b);--slab:"Alfa Slab One",Rockwell,Georgia,serif}
 *{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num,#vt{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(40px,5.4vw,52px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:20px;line-height:1.25;margin:0}
-p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}
-button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
-.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(18px,5vw,72px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
+h1,h2,.num,#vt{font-family:var(--slab);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px;line-height:1.25;margin:0}
+p{margin:0;max-width:62ch;text-wrap:pretty}h2+p{margin-top:12px}a{color:inherit;text-underline-offset:3px}ol{list-style:none;margin:0;padding:0}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+.band{padding:clamp(40px,5vw,76px) max(5vw,16px)}.tint{background:var(--tint)}.in{max-width:1160px;margin:auto}
+.D{--side:var(--dem);--sign:var(--demsign)}.R{--side:var(--rep);--sign:var(--repsign)}
+.seen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;border:0}.pick label{position:relative;padding:9px 18px;border:2px solid var(--ink);border-radius:999px;font-weight:700;cursor:pointer}.pick input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}.pick label:has(:checked){background:var(--ink);color:var(--paper)}.pick label:has(:focus-visible){outline:3px solid var(--dem);outline-offset:3px}
+svg text{font:600 14px "Public Sans",system-ui,sans-serif;fill:currentColor}svg .grid{stroke:var(--rule);stroke-width:1;fill:none}svg.slim,svg.mid{display:none}
 
-<style>
+/* the White House */
 .sky{background:linear-gradient(var(--sky),var(--sky2));padding:clamp(28px,4vw,52px) max(5vw,16px) 0}
 .sky .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px clamp(20px,4vw,56px);align-items:end}
 .say{display:grid;gap:18px;justify-items:start}.lead{font-size:19px;line-height:1.45}
-.sign{position:relative;color:#fff;background:var(--demsign);padding:20px 22px;border-radius:6px;margin-bottom:64px;transition:transform .4s,background .3s;width:100%}
-.sign.lean{transform:rotate(-2deg)}.sign.R{background:var(--repsign)}.sign.even{background:#4b5570}
-.sign::before,.sign::after{content:"";position:absolute;top:100%;height:72px;width:9px;background:var(--wall);left:16%}.sign::after{left:auto;right:16%}
-#vt{font-size:clamp(26px,3vw,34px)}#vx{margin-top:8px;text-wrap:pretty}
-#back{min-height:44px;margin-top:14px;padding:0 18px;border:0;border-radius:99px;background:var(--sun);color:#11203b;font-weight:700}#back[hidden]{display:none}
+.board{position:relative;color:#fff;background:var(--demsign);padding:20px 22px 18px;border-radius:6px;margin-bottom:64px;width:100%;transition:transform .4s,background .3s}
+.board.lean{transform:rotate(-2deg)}.board.R{background:var(--repsign)}.board.even{background:#4b5570}
+.board::before,.board::after{content:"";position:absolute;top:100%;height:72px;width:9px;background:var(--wall);left:16%}.board::after{left:auto;right:16%}
+#vt{font-size:clamp(27px,3.1vw,36px)}#vx{margin-top:8px;text-wrap:pretty}.tally{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:12px;padding-top:12px;border-top:2px solid #ffffff59;font-weight:600}.tally b{font:400 26px/1.1 var(--slab);margin-right:4px}.board small{display:block;margin-top:10px;font-size:15px}
 .scene{display:block;width:100%;height:auto;overflow:visible}
-.scene *{transform-box:view-box}.up,#roof{transition:transform .55s cubic-bezier(.3,1.3,.5,1),transform-origin .55s}.rub{opacity:0;transition:opacity .3s .2s}
+.scene *{transform-box:view-box}.up,.roof{transition:transform .55s cubic-bezier(.3,1.3,.5,1),transform-origin .55s}.rub{opacity:0;transition:opacity .3s .2s}
 .b1 .p1 .up{transform-origin:236px 326px;transform:translate(-18px,24px) rotate(-13deg)}.b2 .p2 .up{transform-origin:484px 326px;transform:translate(18px,24px) rotate(13deg)}
-.b1 #roof{transform-origin:453px 196px;transform:rotate(-8deg)}.b2 #roof{transform-origin:267px 196px;transform:rotate(8deg)}.b1.b2 #roof{transform-origin:360px 196px;transform:translateY(44px) rotate(-3deg)}
-.b1 .r1,.b2 .r2{opacity:1}.part{display:none}.a1 .p1 .part,.a2 .p2 .part{display:block}.a1 .p1 .sh,.a1 .p1 .full,.a2 .p2 .sh,.a2 .p2 .full,.b1 .p1 .full,.b2 .p2 .full{display:none}.pct{font:25px "Alfa Slab One",Rockwell,serif;fill:#11203b;stroke:var(--wall);stroke-width:7px;stroke-linejoin:round;paint-order:stroke}.frieze{font:700 21px "Public Sans",system-ui,sans-serif;letter-spacing:.09em;fill:#11203b}
-@media(max-width:820px){.sky .in{grid-template-columns:minmax(0,1fr)}.sign{margin-bottom:6px}.sign::before,.sign::after{display:none}}
+.b1 .roof{transform-origin:453px 196px;transform:rotate(-8deg)}.b2 .roof{transform-origin:267px 196px;transform:rotate(8deg)}.b1.b2 .roof{transform-origin:360px 196px;transform:translateY(44px) rotate(-3deg)}
+.b1 .r1,.b2 .r2{opacity:1}.part{display:none}.a1 .p1 .part,.a2 .p2 .part{display:block}.a1 .p1 .sh,.a1 .p1 .full,.a2 .p2 .sh,.a2 .p2 .full,.b1 .p1 .full,.b2 .p2 .full{display:none}
+.scene .rise{transform-box:fill-box;transform-origin:50% 100%;animation:rise 1.1s cubic-bezier(.2,.75,.25,1) .15s backwards}@keyframes rise{from{transform:scaleY(0)}}
+.scene .pct{font:25px var(--slab);fill:#11203b;stroke:var(--wall);stroke-width:7px;stroke-linejoin:round;paint-order:stroke}.scene .frieze{font:700 21px "Public Sans",system-ui,sans-serif;letter-spacing:.09em;fill:#11203b}
+
+/* a hundred yard signs */
+.lawn{background:var(--lawn);color:#fff;border-top:12px solid var(--lawn2);padding-top:clamp(34px,4vw,52px)}
+.runs{display:flex;gap:40px clamp(28px,5vw,64px);margin-top:30px}.run{display:grid;gap:16px;align-content:start;flex:var(--n) 1 0;min-width:240px}
+.run h3{display:flex;align-items:center;gap:14px}.run h3 svg{flex:none;width:66px;height:49px;fill:var(--wall)}.run h3 .num{display:block;font-size:40px}
+.signs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,46px);gap:9px}
+.signs i{position:relative;aspect-ratio:1.18}.signs i::before{content:"";position:absolute;inset:0 0 34%;background:var(--sign);border:2px solid var(--wall);border-radius:3px}.signs i::after{content:"";position:absolute;inset:66% 20% 0;border:solid var(--wall);border-width:0 2px}
+.signs i{transform-origin:50% 100%;animation:plant .5s cubic-bezier(.3,1.5,.5,1) .35s backwards}.signs i:nth-child(3n){animation-delay:.55s}.signs i:nth-child(5n+2){animation-delay:.75s}.signs i:nth-child(7n+3){animation-delay:.95s}@keyframes plant{from{transform:translateY(12px) scaleY(0);opacity:0}}
+
+/* the pillars */
+.why{display:grid;gap:30px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px clamp(28px,6vw,84px)}
+.pillar{display:grid;gap:22px;align-content:start}.pillar h3{display:flex;align-items:end;justify-content:space-between;gap:16px;font-size:24px;padding-bottom:12px;border-bottom:4px solid var(--ink)}.pillar h3 b{flex:none;font:400 clamp(48px,5.4vw,68px)/.9 var(--slab)}
+.past,.line-chart{container-type:inline-size}.past ol{display:grid;grid-template-columns:repeat(10,minmax(0,46px));gap:8px 0;margin:10px 0 0 -5px;font-size:14px;font-weight:600;line-height:1.3}.past li{display:grid;justify-items:center;gap:4px}.past svg{width:24px;height:43px;fill:var(--ink)}@container(max-width:430px){.past ol{font-size:12.5px;margin-left:0}.line-chart .wide{display:none}.line-chart .slim{display:block}}@container(max-width:345px){.past ol{font-size:11.5px}}
+.race{display:grid;gap:9px}.race>div:not(.count){display:grid;grid-template-columns:5.4em minmax(0,1fr) 2.8em;align-items:center;gap:12px;font-weight:600}.race i{height:14px;border-radius:0 4px 4px 0;background:linear-gradient(var(--flag),var(--flag)) 0/var(--w) 100% no-repeat var(--rule)}.race div>b{text-align:right}
+.race .count{position:relative;height:20px;margin-bottom:30px;border-radius:4px;background:var(--rule)}.race .count i{display:block;height:100%;border-radius:4px;background:var(--flag)}.race .count b{position:absolute;top:-5px;height:30px;border-left:3px solid var(--ink)}.race .count span{position:absolute;top:32px;right:-8px;white-space:nowrap;font-size:15px}
+.result{font-size:22px;font-weight:700;line-height:1.35}.rule{padding-top:16px;border-top:1px solid var(--line)}
+.line-chart svg{width:100%;height:auto;margin-top:8px;overflow:visible}.line-chart .line{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.line-chart circle{fill:var(--ink);stroke:var(--paper);stroke-width:2}.line-chart .big{font-size:17px;font-weight:700}
+.line-chart .ahead{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}.line-chart .stop{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}.line-chart .count{fill:var(--tint)}.line-chart .over{fill:var(--sun)}.line-chart .on{fill:#11203b;font-weight:700}
+
+/* the vote */
+.vote{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px clamp(32px,6vw,88px)}.vote>div{display:grid;gap:16px;align-content:start}.vote p:empty{display:none}
+.vs>b{display:block;margin-bottom:7px;font-size:19px}.bar{position:relative;display:flex;height:60px;border-radius:8px;overflow:hidden;color:#fff;font:26px/60px var(--slab);white-space:nowrap}
+.bar i{font-style:normal;background:var(--sign);padding-left:14px}.bar i+i{flex:1;text-align:right;padding:0 14px 0 0}.bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--tint)}
+.give{position:relative;height:30px}.give i{position:absolute;left:var(--a);width:var(--b);top:7px;height:10px;border:solid var(--ink);border-width:0 2px}.give i::before{content:"";position:absolute;inset:4px 0 auto;border-top:2px solid var(--ink)}.give span{position:absolute;right:calc(100% - var(--a) + 10px);top:0;white-space:nowrap;font-size:15px;line-height:24px}
+.names{display:flex;justify-content:space-between;max-width:none;margin:8px 0 -4px;font-weight:700}.names span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:3px;background:var(--sign)}
+.pushes{margin-top:4px}.pushes li{display:grid;grid-template-columns:15em minmax(0,1fr) 4em;gap:0 14px;align-items:center}.pushes li>span{padding:9px 0;font-size:15px;line-height:1.35}.pushes li>span b{display:block;font-size:17px}.pushes strong{text-align:right;font-variant-numeric:tabular-nums}
+.lane{position:relative;align-self:stretch;min-height:36px;background:linear-gradient(var(--line),var(--line)) var(--m)/1px 100% no-repeat}.lane i{position:absolute;z-index:1;top:50%;left:var(--l);width:var(--w);height:18px;margin-top:-9px;border-radius:4px;background:var(--side)}.lane .at{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink)}
+.pushes li:not(.axis,:first-child) .lane::before,.pushes li:not(.axis,.sum) .lane::after{content:"";position:absolute;left:var(--s);inset-block:0 50%;border-left:1.5px solid var(--ink)}.pushes li:not(.axis,.sum) .lane::after{left:var(--e);inset-block:50% 0}
+.pushes .sum{border-top:2px solid var(--ink)}.pushes .sum strong,.pushes .sum span b{font-size:20px}.pushes .axis .lane{min-height:22px;background:none}.pushes small{position:absolute;left:var(--m);translate:-50% 0;font-size:14px;font-weight:600}
+
+/* the road */
+.sun{background:var(--sun);color:#11203b}.what{margin-top:26px;font-weight:700}.drawn{container-type:inline-size}.drawn>svg{width:100%;height:auto;margin-top:8px;overflow:visible}@container(max-width:960px){.drawn>.wide{display:none}.drawn>.mid{display:block}}@container(max-width:560px){.drawn>.mid{display:none}.drawn>.slim{display:block}}
+.sun .grid{stroke:#11203b;stroke-opacity:.25}.sun .half{stroke:#11203b;stroke-width:1.5;stroke-dasharray:6 4}.sun .span{fill:none;stroke:#11203b;stroke-width:2}.sun ellipse{fill:#fff;stroke:#11203b;stroke-width:1.5}.sun .done,.sun svg svg{fill:#11203b}.sun polyline{fill:none;stroke:#11203b;stroke-width:3.5;stroke-linejoin:round}.sun circle{fill:#11203b;stroke:var(--sun);stroke-width:2}.sun .now{font:26px var(--slab)}.sun .big{font-weight:700}.sun .next{margin-top:14px}
+
+/* the record */
+.rec{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px clamp(32px,5vw,72px);align-items:start}.rec>header{grid-column:1/-1}.rec .o,.rec:has(#r2:checked) .n{display:none}.rec:has(#r2:checked) .o{display:revert}.rec:has(#r2:checked) .yr.o{display:grid}
+.stage{position:sticky;top:20px;scroll-margin-top:14px;display:grid;gap:18px}.set{padding:22px 22px 0;border-radius:8px;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2))}.tale{display:grid;gap:10px;min-height:190px;align-content:start}.tale h3{font:400 27px/1.1 var(--slab)}.tale li{display:grid;grid-template-columns:22px 1fr;gap:10px;margin-top:8px;align-items:center}.tale svg{width:20px;height:36px;fill:var(--ink)}
+.houses{display:grid;gap:30px}.houses h3 .num{display:block;font-size:clamp(40px,5vw,58px)}
+.yrs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px 2px;margin:12px -4px 0}
+.yr{display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 2px 6px;border:2px solid transparent;border-radius:10px;background:none;font-size:15px;font-weight:600;min-height:44px}
+.yr:hover{background:light-dark(#d3ecfc,#22305f)}.yr[aria-pressed=true]{border-color:var(--ink)}.yr svg{width:min(46px,88%);height:auto;overflow:visible}.yr.miss{background:var(--sun);color:#11203b;--dem:#1c5bd0;--rep:#d42a3c}.yr.half{border:2px dashed light-dark(#b98a00,#ffd86b)}.yr.half[aria-pressed=true]{border:2px solid var(--ink)}.yr small{font-size:13px;font-weight:700;line-height:1.1;text-align:center}
+
+/* the past estimates */
+.fit{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:34px clamp(32px,5vw,72px);align-items:start}.fit>header{grid-column:1/-1}.side{display:grid;gap:16px}.side .num{display:block;font-size:clamp(44px,5vw,60px)}
+.fit .s1,.fit .s2,.fit:has(#w1:checked) .s0,.fit:has(#w2:checked) .s0{display:none}.fit:has(#w1:checked) .s1,.fit:has(#w2:checked) .s2{display:inline}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;max-width:none;margin-bottom:18px;font-weight:600}.key span{position:relative;padding-left:24px}.key .dot{left:8px}.key span:first-child{padding-left:32px}.key .g{left:12px}
+.cols{position:relative;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));padding-left:52px;text-align:center;font-weight:600}.tall{position:relative;height:300px;background:linear-gradient(var(--rule),var(--rule)) 50%/1px 100% no-repeat}
+.tall i{position:absolute;left:50%;width:6px;margin-left:-3px;background:var(--line);top:var(--t0);height:var(--h0);transition:top .4s,height .4s}.tall .g{top:var(--g0);transition:top .4s}
+.fit:has(#w1:checked) .tall i{top:var(--t1);height:var(--h1)}.fit:has(#w1:checked) .tall .g{top:var(--g1)}.fit:has(#w2:checked) .tall i{top:var(--t2);height:var(--h2)}.fit:has(#w2:checked) .tall .g{top:var(--g2)}
+.dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--side)}.dot.g{width:26px;height:26px;margin:-13px 0 0 -13px;background:var(--tint);border:4px solid var(--ink)}
+.marks{position:absolute;inset:0 0 auto;height:300px;pointer-events:none;font-size:14px}.marks span{position:absolute;left:0;right:0;text-align:left;line-height:1;translate:0 -50%}.marks::before{content:"";position:absolute;left:52px;right:0;top:{{middle}}%;border-top:2px solid var(--ink)}
+.cols .by,.cols .y{display:block;line-height:1.3}.cols .by{padding-top:12px;font-variant-numeric:tabular-nums}.cols .y{font-size:15px;font-weight:400}.cols .y i{font-style:normal}.cols .mb{position:absolute;left:0;bottom:21px;width:48px;font-size:14px;line-height:1.1;text-align:left}
+
+/* the small print */
+.fine>.in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px clamp(32px,6vw,88px);align-items:start}.more{border-top:2px solid var(--ink)}.more details{border-bottom:1px solid var(--line)}.more summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px 0;font-weight:700;font-size:19px;cursor:pointer;list-style:none}.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(currentColor,currentColor) 50%/100% 3px no-repeat,linear-gradient(currentColor,currentColor) 50%/3px 100% no-repeat}.more [open] summary::after{background:linear-gradient(currentColor,currentColor) 50%/100% 3px no-repeat}
+.more details>div{display:grid;gap:14px;padding:0 0 24px}.more dl{display:grid;gap:10px;margin:0;max-width:74ch}.more dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:2px 16px}.more dt{font-weight:700}.more dd{margin:0}.more p{max-width:74ch}
+footer{background:light-dark(#11203b,#080d1f);color:#eef3ff;padding:36px max(5vw,16px) 40px}footer .in{display:grid;gap:26px}
+.sisters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,4vw,56px)}.sisters a{display:block;font:400 21px/1.2 var(--slab);margin-bottom:4px}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;max-width:none}.coffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--sun);color:#11203b;font-weight:700;text-decoration:none}
+
+@media(max-width:900px){.vote,.rec,.fit,.fine>.in{grid-template-columns:minmax(0,1fr)}.stage{position:static}.pillar h3{font-size:20px}.pillar h3 b{font-size:46px}}
+@media(min-width:620px) and (max-width:900px){.stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:center}}
+@media(max-width:820px){.sky .in{grid-template-columns:minmax(0,1fr)}.board{margin-bottom:6px}.board::before,.board::after{display:none}}
+@media(max-width:700px){.pair,.sisters{grid-template-columns:minmax(0,1fr)}.runs{flex-direction:column}.run{flex:none;min-width:0}.signs{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px 7px}}
+@media(max-width:560px){.bar{height:52px;font-size:22px;line-height:52px}.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pick label{display:grid;place-items:center;padding:8px 6px;border-radius:14px;text-align:center;line-height:1.3}.pushes li{grid-template-columns:minmax(0,1fr) 3.6em}.pushes li>span{grid-column:1/-1;padding:7px 0 0}.pushes li>span b{display:inline}.lane{min-height:30px}.pushes .axis span{display:none}.yrs{grid-template-columns:repeat(5,minmax(0,1fr))}.yr svg{width:48px}
+.cols{padding-left:40px}.marks{font-size:12px}.marks::before{left:40px}.cols .by{font-size:13px}.cols .y{font-size:13px}.cols .y i{display:none}.cols .y::before{content:"\2019"}.cols .mb{width:38px;font-size:12px}.dot.g{width:22px;height:22px;margin:-11px 0 0 -11px;border-width:3.5px}.dot{width:12px;height:12px;margin:-6px 0 0 -6px}.more dl div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.cols .by,.cols .y{font-size:11px}.pick label{font-size:15px;padding-inline:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+</head>
+<body style="--flag:var({{flag}})">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="up" viewBox="0 0 22 40"><path d="M2 2h18v5H2zM5 8.5h3v23H5zM9.5 8.5h3v23h-3zM14 8.5h3v23h-3zM2 33h18v5H2z"/></symbol>
+  <symbol id="down" viewBox="0 0 22 40"><path d="M5 31.500V17l3 3v11.500zM9.500 31.500v-8l3-2.500v10.500zM14 31.500V26l3 1.500v4zM2 33h18v5H2z"/><path d="M-9-2.500H9v5H-9z" transform="translate(13 9) rotate(28)"/></symbol>
+  <symbol id="hut-up" viewBox="-3 0 54 40"><path d="M3 14 24 2l21 12v3H3zM9 16h8v18H9zM31 16h8v18h-8zM3 34h42v4H3z"/></symbol>
+  <symbol id="hut-down" viewBox="-3 0 54 40"><path d="M3 14 24 2l21 12v3H3z" transform="rotate(10 8 16)"/><path d="M9 16h8v18H9zM31 34v-7l3 2 2-3 3 3v5zM3 34h42v4H3z"/><path d="M0 0h8v6l-3 2-2-3-3 2z" transform="translate(38 17) rotate(24)"/></symbol>
+</svg>
 <main>
 <section class="sky"><div class="in">
   <div class="say">
     <h1>Two Pillars</h1>
     <p class="lead">The party in the White House keeps it if two things hold: it stays united, and unemployment stays steady. If either one breaks, it loses.</p>
-    <div class="sign {{sign}}" id="sign" data-live aria-live="polite"><p id="vt">{{headline}}</p><p id="vx">{{text}}</p><button id="back" type="button" hidden>Back to {{year}}</button></div>
+    <div class="board {{sign}}" id="sign" data-live><p id="vt">{{headline}}</p><p id="vx">{{say}}</p><p class="tally"><span><b>{{top_vote}}%</b> of the vote</span><span><b>{{top_votes}}</b> electoral votes</span></p><small>As of {{date}}</small></div>
   </div>
   <svg class="scene {{state1}} {{state2}}" id="scene" data-live viewBox="0 0 720 470" role="img" aria-label="The White House resting on two pillars. {{q1}} {{answer1}}. {{q2}} {{answer2}}." style="--p:var({{flag}})">
     <defs><pattern id="fl" width="12.4" height="10" patternUnits="userSpaceOnUse" x="236"><path d="M0 0H12.4V10H0z" fill="var(--wall)"/><path d="M9 0h3.4v10H9z" fill="var(--shade)"/></pattern>
@@ -78,179 +154,128 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
     <path d="M226 194h268v238H226z" fill="var(--line)"/>
     <path d="M320 432V328a40 40 0 0 1 80 0v104z" fill="var(--wall)"/><path d="M330 432V330a30 30 0 0 1 60 0v102z" fill="light-dark(#24406b,#3a2c12)"/><path d="M330 334h60M360 334v98" stroke="var(--wall)" stroke-width="4"/><circle cx="382" cy="386" r="3.5" fill="var(--sun)"/>
     <path d="M360 196v34" stroke="var(--ink)" stroke-width="2"/><path d="M349 230h22l-4 28h-14z" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>
-    <g class="p1"><path class="full" d="M236 208h62v206h-62z" fill="url(#fl)"/><g class="part"><path d="M238 210h58v203h-58z" fill="var(--shade)" fill-opacity=".25" stroke="var(--wall)" stroke-width="3" stroke-dasharray="9 8"/><rect x="236" y="{{fill1_y}}" width="62" height="{{fill1_h}}" fill="url(#fl)"/><path d="M236 {{fill1_y}}h62" stroke="var(--line)" stroke-width="3"/><text x="267" y="332" text-anchor="middle" class="pct">{{answer1}}</text></g><path class="sh" d="M236 318l14 16 12-22 14 20 12-18 10 12v90h-62z" fill="url(#fl)"/><g class="up"><path class="sh" d="M236 208h62v118l-10-12-12 18-14-20-12 22-14-16z" fill="url(#fl)"/><path d="M226 194h82v16h-82z" fill="var(--wall)"/><path d="M226 206h82v4h-82z" fill="var(--shade)"/></g><path d="M224 412h86v20h-86z" fill="var(--wall)"/><path d="M224 426h86v6h-86z" fill="var(--shade)"/></g>
-    <g class="p2"><path class="full" d="M422 208h62v206h-62z" fill="url(#fr)"/><g class="part"><path d="M424 210h58v203h-58z" fill="var(--shade)" fill-opacity=".25" stroke="var(--wall)" stroke-width="3" stroke-dasharray="9 8"/><rect x="422" y="{{fill2_y}}" width="62" height="{{fill2_h}}" fill="url(#fr)"/><path d="M422 {{fill2_y}}h62" stroke="var(--line)" stroke-width="3"/><text x="453" y="332" text-anchor="middle" class="pct">{{answer2}}</text></g><path class="sh" d="M422 318l14 16 12-22 14 20 12-18 10 12v90h-62z" fill="url(#fr)"/><g class="up"><path class="sh" d="M422 208h62v118l-10-12-12 18-14-20-12 22-14-16z" fill="url(#fr)"/><path d="M412 194h82v16h-82z" fill="var(--wall)"/><path d="M412 206h82v4h-82z" fill="var(--shade)"/></g><path d="M410 412h86v20h-86z" fill="var(--wall)"/><path d="M410 426h86v6h-86z" fill="var(--shade)"/></g>
-    <g id="roof"><path d="M360 64V6" stroke="var(--line)" stroke-width="5"/><path d="M362 8c18-9 32 8 50 1s22-6 30-3v38c-10-4-18-1-30 3s-32-9-50 0z" fill="var(--p)"/><path d="M196 162 360 62l164 100z" fill="var(--wall)"/><path d="M240 154 360 82l120 72z" fill="var(--shade)"/><path d="M200 160h320v36H200z" fill="var(--wall)"/><path d="M200 188h320v8H200zM200 160h320v4H200z" fill="var(--shade)"/><text class="frieze" x="267" y="184" text-anchor="middle">UNITED</text><text class="frieze" x="453" y="184" text-anchor="middle">STEADY</text></g>
+    <g class="p1"><path class="full" d="M236 208h62v206h-62z" fill="url(#fl)"/><g class="part"><path d="M238 210h58v203h-58z" fill="var(--shade)" fill-opacity=".25" stroke="var(--wall)" stroke-width="3" stroke-dasharray="9 8"/><rect class="rise" x="236" y="{{fill1_y}}" width="62" height="{{fill1_h}}" fill="url(#fl)"/><path d="M236 {{fill1_y}}h62" stroke="var(--line)" stroke-width="3"/><text x="267" y="332" text-anchor="middle" class="pct">{{answer1}}</text></g><path class="sh" d="M236 318l14 16 12-22 14 20 12-18 10 12v90h-62z" fill="url(#fl)"/><g class="up"><path class="sh" d="M236 208h62v118l-10-12-12 18-14-20-12 22-14-16z" fill="url(#fl)"/><path d="M226 194h82v16h-82z" fill="var(--wall)"/><path d="M226 206h82v4h-82z" fill="var(--shade)"/></g><path d="M224 412h86v20h-86z" fill="var(--wall)"/><path d="M224 426h86v6h-86z" fill="var(--shade)"/></g>
+    <g class="p2"><path class="full" d="M422 208h62v206h-62z" fill="url(#fr)"/><g class="part"><path d="M424 210h58v203h-58z" fill="var(--shade)" fill-opacity=".25" stroke="var(--wall)" stroke-width="3" stroke-dasharray="9 8"/><rect class="rise" x="422" y="{{fill2_y}}" width="62" height="{{fill2_h}}" fill="url(#fr)"/><path d="M422 {{fill2_y}}h62" stroke="var(--line)" stroke-width="3"/><text x="453" y="332" text-anchor="middle" class="pct">{{answer2}}</text></g><path class="sh" d="M422 318l14 16 12-22 14 20 12-18 10 12v90h-62z" fill="url(#fr)"/><g class="up"><path class="sh" d="M422 208h62v118l-10-12-12 18-14-20-12 22-14-16z" fill="url(#fr)"/><path d="M412 194h82v16h-82z" fill="var(--wall)"/><path d="M412 206h82v4h-82z" fill="var(--shade)"/></g><path d="M410 412h86v20h-86z" fill="var(--wall)"/><path d="M410 426h86v6h-86z" fill="var(--shade)"/></g>
+    <g class="roof"><path d="M360 64V6" stroke="var(--line)" stroke-width="5"/><path d="M362 8c18-9 32 8 50 1s22-6 30-3v38c-10-4-18-1-30 3s-32-9-50 0z" fill="var(--p)"/><path d="M196 162 360 62l164 100z" fill="var(--wall)"/><path d="M240 154 360 82l120 72z" fill="var(--shade)"/><path d="M200 160h320v36H200z" fill="var(--wall)"/><path d="M200 188h320v8H200zM200 160h320v4H200z" fill="var(--shade)"/><text class="frieze" x="267" y="184" text-anchor="middle">UNITED</text><text class="frieze" x="453" y="184" text-anchor="middle">STEADY</text></g>
     <g fill="var(--wall)" stroke="var(--line)" stroke-width="2"><g class="rub r1"><path d="M178 430l8-22 24-4 10 26zM150 432l6-12 16 2 2 10z"/></g><g class="rub r2"><path d="M500 430l8-24 24 2 12 22zM548 432l4-12 16 0 4 12z"/></g></g>
     <path d="M-34 471v-21a16 16 0 0 1 16-16h756a16 16 0 0 1 16 16v21z" fill="var(--lawn2)"/>
     <path d="M200 430h320v14H200zM184 444h352v13H184zM168 457h384v13H168z" fill="var(--wall)"/><path d="M200 440h320v4H200zM184 453h352v4H184zM168 466h384v4H168z" fill="var(--shade)"/>
   </svg>
 </div></section>
 
-<style>
-.lawn{background:var(--lawn);color:#fff;border-top:12px solid var(--lawn2);padding-block:32px 48px}
-.lawn .two>div{display:grid;gap:10px;align-content:start}.lawn h2{font:700 clamp(19px,2.2vw,24px)/1.25 "Public Sans",system-ui,sans-serif}
-.ans{font:clamp(56px,8vw,88px)/1 "Alfa Slab One",Rockwell,Georgia,serif}.lawn dl{display:grid;gap:14px;margin:8px 0 0}
-.lawn dl>div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:2px 14px;border-top:2px solid #ffffff4d;padding-top:12px}.lawn dt{font-weight:700}.lawn dd{margin:0;max-width:52ch}.lawn dd b{display:block;font-size:19px;line-height:1.3}
-@media(max-width:1000px){.lawn dl>div{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.lawn .two{grid-template-columns:minmax(0,1fr);gap:40px}}
-</style>
-<section class="band lawn"><div class="in two" id="lawn" data-live>
-  <div><h2>{{q1}}</h2><p class="ans">{{answer1}}</p><dl>{{party_parts}}</dl></div>
-  <div><h2>{{q2}}</h2><p class="ans">{{answer2}}</p><dl>{{jobs_parts}}</dl></div>
+<section class="band lawn"><div class="in" id="lawn" data-live>
+  <h2>{{runs_head}}</h2><p class="lead">{{runs_say}}</p>
+  <div class="runs">{{runs}}</div>
 </div></section>
 
-<style>
-.est{display:grid;gap:30px}.bars{display:grid;gap:22px}.vs{display:grid;gap:7px}.vs>b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:19px}.vs>b span{font-weight:400;font-size:17px}
-.bar{position:relative;display:flex;height:60px;border-radius:8px;overflow:hidden;color:#fff;font:26px/60px "Alfa Slab One",Rockwell,Georgia,serif;white-space:nowrap}
-.bar i{font-style:normal;background:var(--demsign);padding-left:14px;transition:width .5s}.bar i+i{flex:1;background:var(--repsign);text-align:right;padding:0 14px 0 0}
-.bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--paper)}
-.key{display:flex;justify-content:space-between;max-width:none;margin-bottom:-10px;font-weight:700;font-size:19px}.est .D{color:var(--dem)}.est .R{color:var(--rep)}
-.est .two>div{display:grid;gap:6px;align-content:start;border-top:3px solid var(--sky);padding-top:14px}.est .two .big{font-size:22px;text-wrap:balance}.also{font-size:24px;margin:14px 0 -12px}
-.moved{display:grid;gap:10px}.moved svg{width:100%;height:auto;overflow:visible;font:600 15px "Public Sans",system-ui,sans-serif;fill:var(--ink)}.moved polyline{fill:none;stroke:var({{flag}});stroke-width:4;stroke-linejoin:round}.moved circle{fill:var({{flag}})}.moved .grid{stroke:var(--line);stroke-width:1;opacity:.5}.moved .mid{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 6}.moved .now{font-size:20px;font-weight:700}.moved svg+svg{display:none}
-@media(max-width:620px){.est .two{grid-template-columns:minmax(0,1fr)}.bar{height:52px;font-size:21px;line-height:52px}.moved svg{display:none}.moved svg+svg{display:block}}
-</style>
-<section class="band"><div class="in est" id="est" data-live>
-  <div><h2>The estimate for {{year}}</h2><p style="margin-top:12px"><b>As of {{date}}, updated once a month.</b> {{how}} Since {{first}}, the party in power won {{stood}} elections when both held and {{broke}} when one broke.</p></div>
-  <div class="bars"><p class="key"><span class="D">Democrats</span><span class="R">Republicans</span></p>
-    <div class="vs"><b>Chance of winning</b><div class="bar"><i style="width:{{chance_d}}%">{{chance_d}}%</i><i>{{chance_r}}%</i></div></div>
-    <div class="vs"><b>Two-party vote <span>give or take {{off_vote}}</span></b><div class="bar"><i style="width:{{vote_d}}%">{{vote_d}}%</i><i>{{vote_r}}%</i></div></div>
-    <div class="vs"><b>Electoral votes <span>give or take {{off_votes}}</span></b><div class="bar"><i style="width:{{votes_w}}%">{{votes_d}}</i><i>{{votes_r}}</i></div></div></div>
-  <div class="two">
-    <div><h3>If both pillars hold ({{both}}%)</h3><p class="big {{if_stood_side}}">{{if_stood_who}} win {{if_stood_vote}}% of the vote and {{if_stood_votes}} electoral votes</p></div>
-    <div><h3>If one breaks ({{broken}}%)</h3><p class="big {{if_broke_side}}">{{if_broke_who}} win {{if_broke_vote}}% of the vote and {{if_broke_votes}} electoral votes</p></div>
+<section class="band"><div class="in why" id="why" data-live>
+  <h2>{{why_head}}</h2>
+  <div class="pair">
+    <div class="pillar"><h3>{{q1}} <b>{{answer1}}</b></h3>{{party_picture}}
+      <p class="rule"><b>It breaks if</b> the nominee gets less than two-thirds of the delegates on the first ballot, or the party fights in the open. Since 1952 that happened {{splits}} times, and the party lost all {{splits}}.</p></div>
+    <div class="pillar"><h3>{{q2}} <b>{{answer2}}</b></h3>{{jobs_picture}}
+      <p class="rule"><b>It breaks if</b> the average climbs half a point above its low of the past year, which economists call the Sahm rule. Since 1952 that happened {{jumps}} times, and the party lost all {{jumps}}.</p></div>
   </div>
-  <h3 class="also">Two more facts count for a little</h3>
-  <div class="two">
-    <div><h3>No president is running</h3><p class="big">The party in power won {{open}} races like that since 1952</p><p>It won {{barred}} when the president was not allowed to run again.</p></div>
-    <div><h3>Only one term in office</h3><p class="big">The party in power won {{one_term}} races like that since 1952</p><p>After two terms or more, it won {{longer}}.</p></div>
-  </div>
-  <p>Both at once is rare. It happened in 1896, after Grover Cleveland's comeback term, and in 2024, and the party in power lost both times. {{nudge}}</p>
-  {{chart}}
 </div></section>
 
-<style>
-.record{background:light-dark(#eaf6fe,#131d3d)}
-.rec{display:grid;gap:26px}.num{display:block;font-size:clamp(44px,7vw,76px)}.rec .two>div{display:grid;gap:12px;align-content:start}
-.yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-inline:-6px}
-.yr{display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 2px 6px;border:2px solid transparent;border-radius:10px;background:none;font-size:15px;font-weight:600;min-height:44px}
-.yr:hover{background:light-dark(#d3ecfc,#22305f)}.yr[aria-pressed=true]{border-color:var(--ink)}.yr svg{width:46px;height:auto;overflow:visible}.yr.miss{background:var(--sun);color:#11203b;--dem:#1c5bd0;--rep:#d42a3c}.yr.half{border:2px dashed light-dark(#b98a00,#ffd86b)}.yr small{font-size:13px;font-weight:700;line-height:1.1;text-align:center}
-.old{border-top:3px solid var(--sky);padding-top:26px}.mid{font-size:clamp(32px,4.4vw,46px)}.big{font-size:20px;font-weight:700;line-height:1.35}
-@media(max-width:620px){.rec .two{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band record"><div class="in rec">
-  <div><h2>Right in {{new_right}} of the last {{new_n}} elections</h2><p style="margin-top:12px">That is true for both the White House, where it missed 2000, and the popular vote, where it missed 2016. Each house is an election since 1952, in the color of the party that held the White House. Tap one to see what happened.</p></div>
-  <div class="two">
-    <div><h3><span class="num">{{stood_new}}</span>kept the White House when both pillars held</h3><div class="yrs" id="m1"></div></div>
-    <div><h3><span class="num">{{broke_new}}</span>kept it when a pillar broke</h3><div class="yrs" id="m2"></div></div>
+<section class="band tint"><div class="in vote" id="est" data-live>
+  <div>
+    <h2>{{vote_head}}</h2>
+    <p class="names"><span class="D">Democrats</span><span class="R">Republicans</span></p>
+    <div class="vs"><b>Two-party vote</b><div class="bar"><i class="D" style="width:{{vote_d}}%">{{vote_d}}%</i><i class="R">{{vote_r}}%</i></div><div class="give" style="{{vote_band}}"><i></i><span>give or take {{off_vote}}</span></div></div>
+    <div class="vs"><b>Electoral votes</b><div class="bar"><i class="D" style="width:{{votes_w}}%">{{votes_d}}</i><i class="R">{{votes_r}}</i></div><div class="give" style="{{votes_band}}"><i></i><span>give or take {{off_votes}}</span></div></div>
+    <p>{{note}}</p>
   </div>
-  <p>Allan Lichtman's full 13 Keys get 17 of the same {{new_n}}, and so do his six objective ones alone.</p>
-  <div class="old"><h2>The older test: {{old}}</h2><p style="margin-top:12px">The same two questions from {{first}} to 1948. All three misses were nearly tied or split between the popular vote and the Electoral College.</p></div>
-  <div class="two">
-    <div><h3><span class="num mid">{{stood_old}}</span>kept the White House when both pillars held</h3><div class="yrs" id="o1"></div></div>
-    <div><h3><span class="num mid">{{broke_old}}</span>kept it when a pillar broke</h3><div class="yrs" id="o2"></div></div>
-  </div>
-  <p class="big">All together, it is right on the White House {{all}} times and on the popular vote {{vote_all}} times. When both pillars held, the party in power won the popular vote every time: {{stood_vote}}.</p>
+  <div><h3>What moves the vote for {{party}}</h3>{{pushes}}</div>
 </div></section>
 
-<style>
-.fit{display:grid;gap:34px}.fit h3+p{margin-top:6px}.fit .two>div{display:grid;gap:8px;align-content:start}
-.sum{display:grid;gap:0;max-width:820px;margin:12px 0 0;border-top:2px solid var(--line)}.sum div{display:grid;grid-template-columns:9.5em 5.2em 1fr;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}.sum dt,.sum dd{margin:0}.sum dt,.sum dd:nth-of-type(1){font-weight:700}.sum dd:nth-of-type(1){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sum .all{border-bottom:0}.sum .all dt,.sum .all dd{font-size:22px}
-.when{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;border:0}.when label{position:relative;padding:9px 18px;border:2px solid var(--ink);border-radius:999px;font-weight:700;cursor:pointer}.when input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}.when label:has(:checked){background:var(--ink);color:var(--paper)}.when label:has(:focus-visible){outline:3px solid var(--dem);outline-offset:3px}
-.fit .s1,.fit .s2,.fit:has(#w1:checked) .s0,.fit:has(#w2:checked) .s0{display:none}.fit:has(#w1:checked) .s1,.fit:has(#w2:checked) .s2{display:inline}
-.fit table{width:100%;border-collapse:collapse;font-weight:600}.fit th,.fit td{padding:0;text-align:left;height:36px}.fit tr>:first-child{width:3.4em}.fit tr>:last-child{width:5.6em;text-align:right}.fit thead th{font-size:15px;height:44px}
-.plot{position:relative;height:36px;margin:0 10px;background:linear-gradient(var(--ink),var(--ink)) {{middle}}% 0/2px 100% no-repeat}.plot::before{content:"";position:absolute;inset:50% 0 auto;height:2px;margin-top:-1px;background:var(--line);opacity:.35}
-.plot i{position:absolute;top:50%;height:6px;margin-top:-3px;background:var(--line);left:var(--l0);width:var(--n0);transition:left .4s,width .4s}.plot .g{left:var(--g0);transition:left .4s}
-.fit:has(#w1:checked) .plot i{left:var(--l1);width:var(--n1)}.fit:has(#w1:checked) .plot .g{left:var(--g1)}.fit:has(#w2:checked) .plot i{left:var(--l2);width:var(--n2)}.fit:has(#w2:checked) .plot .g{left:var(--g2)}
-.dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}.dot.D{background:var(--dem)}.dot.R{background:var(--rep)}.dot.g{width:26px;height:26px;margin:-13px 0 0 -13px;background:var(--paper);border:4px solid var(--ink)}
-.seen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.marks{position:relative;display:block;height:22px;margin:0 10px;font-size:15px}.marks span{position:absolute;white-space:nowrap;translate:-50% 0}
-.legend{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 10px;font-weight:600}.legend span{position:relative;padding-left:26px}.legend .dot{left:9px}.legend span:first-child{padding-left:34px}.legend .g{left:13px}
-@media(max-width:620px){.when{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.when label{display:grid;place-items:center;padding:8px 6px;border-radius:14px;text-align:center;line-height:1.3}.fit .two{grid-template-columns:minmax(0,1fr)}.fit tr>:last-child{width:4.2em}.sum div{grid-template-columns:1fr auto}.sum dd:nth-of-type(2){grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){.plot i,.plot .g{transition:none}}
-</style>
-<section class="band"><div class="in fit" id="fit" data-live>
-  <div><h2>How the vote estimate works</h2><p style="margin-top:12px">The pillars say who is favored. How much the economy grows, and how far unemployment moves, say by how much. What each is worth comes from every election since {{first_vote}}, with recent ones counting more. Betting on the popular vote then moves it part of the way.</p></div>
-  <div><h3>Where {{vote_us}}% for {{party}} comes from</h3><dl class="sum">{{vote_parts}}<div class="all"><dt>Estimate</dt><dd>{{vote_us}}%</dd><dd></dd></div></dl></div>
-  <div><h3>How close it would have come since {{look_first}}</h3><p>Each estimate uses only numbers from before that point. The betting is left out, because most of these elections have no record of it that early. The economy is hard to see two years ahead, so the estimates get closer as the vote gets near.</p>{{when}}</div>
-  <div class="two">
-    <div><h3><span class="num mid">{{look_miss}} points</span>average miss on the vote</h3><p>Guessing 50&ndash;50 every time would have missed by {{look_tie}}.</p></div>
-    <div><h3><span class="num mid">{{look_near}} of {{look_of}}</span>within 2 points of the result</h3><p>{{look_right}}</p></div>
-  </div>
-  <div><p class="legend"><span><b class="dot g"></b>Estimate</span><span><b class="dot D"></b>Result, Democrats ahead</span><span><b class="dot R"></b>Result, Republicans ahead</span></p>
-    <table><thead><tr><th scope="col">Year</th><th><span class="marks" aria-hidden="true">{{marks}}</span></th><th scope="col">Missed by</th></tr></thead><tbody>{{fit_rows}}</tbody></table></div>
+<section class="band sun"><div class="in" id="road" data-live>
+  <h2>The road to November {{year}}</h2><p>{{road_say}}</p>
+  <div class="drawn">{{road}}</div>
+  <p class="next">{{road_next}}</p>
 </div></section>
 
-<style>
-.brk{background:var(--sun);color:#11203b}.brk .in{display:grid;gap:28px}.brk .two>div{display:grid;gap:12px;align-content:start}.brk h3{font-size:24px}.brk strong{display:block;font-size:20px;line-height:1.3;text-wrap:balance}
-.gauge{position:relative;height:20px;border-radius:99px;background:#11203b22;margin:34px 0 30px}.gauge i{position:absolute;inset:0 0 0 83.3%;background:#11203b;border-radius:0 99px 99px 0}.gauge b{position:absolute;top:-6px;width:8px;height:32px;background:#11203b;border-radius:4px;translate:-1px 0}
-.gauge span{position:absolute;font-size:15px;font-weight:700;white-space:nowrap}.gauge .n{left:0;top:-34px}.gauge .l{right:0;top:28px}
-@media(max-width:620px){.brk .two{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band brk"><div class="in">
-  <h2>What breaks a pillar</h2>
-  <div class="two">
-    <div><h3>The party splits</h3><p>Its nominee gets less than two-thirds of the delegates on the first ballot, or the party fights in the open. This is Key 2 of historian Allan Lichtman's 13 Keys.</p><strong>Split {{splits}} times since 1952. Lost all {{splits}}.</strong></div>
-    <div><h3>Unemployment jumps</h3><p>Its three-month average climbs half a point above its low from the past year, in any month from January to October. Economists call this the Sahm rule.</p><strong>Jumped {{jumps}} times since 1952. Lost all {{jumps}}.</strong>
-      <div class="gauge" id="gauge" data-live role="img" aria-label="The jump is {{jump}} now. The pillar breaks at 0.50."><i></i><b style="left:{{jump_at}}%"></b><span class="n">Now: {{jump}}</span><span class="l">Breaks at 0.50</span></div></div>
+<section class="band"><div class="in rec">
+  <header><h2><span class="n">Right in {{new_right}} of the last {{new_n}} elections</span><span class="o">Right in {{all}} elections since {{first}}</span></h2>
+    <p>Every house is an election, in the color of the party that held the White House. Tap one to see what happened.</p>
+    <fieldset class="pick"><legend class="seen">Which elections</legend><label><input type="radio" name="since" id="r1" checked>Since 1952</label><label><input type="radio" name="since" id="r2">Since {{first}}</label></fieldset></header>
+  <div class="stage"><div class="set" id="set"></div><div class="tale" id="tale" aria-live="polite"></div></div>
+  <div class="houses">
+    <div><h3><span class="num"><span class="n">{{stood_new}}</span><span class="o">{{stood}}</span></span>kept the White House when both pillars held</h3><div class="yrs" id="m1"></div></div>
+    <div><h3><span class="num"><span class="n">{{broke_new}}</span><span class="o">{{broke}}</span></span>kept it when a pillar broke</h3><div class="yrs" id="m2"></div></div>
+    <p class="n">It missed the White House in 2000 and the popular vote in 2016. Allan Lichtman's full 13 Keys get 17 of the same {{new_n}}.</p>
+    <p class="o">When both held, the party in power also won the popular vote every time: {{stood_vote}}. Before 1952 there is no usable monthly unemployment rate, so those years go by Lichtman's recession ratings, which he made in hindsight.</p>
   </div>
-  <p><b>When the call is final:</b> it goes to the {{rival}} the moment either pillar breaks. It can only go to the {{party}} at the end, after the convention and the last jobs report before the vote.</p>
 </div></section>
 
-<style>.fine .in{display:grid;gap:16px}.fine ul{margin:0;padding-left:1.1em;display:grid;gap:12px;max-width:74ch}</style>
+<section class="band tint"><div class="in fit" id="fit" data-live>
+  <header><h2>How close the vote estimate would have come</h2>{{when}}</header>
+  <div class="side">
+    <p><b class="num">{{look_miss}} points</b>average miss. Guessing 50&ndash;50 every time would have missed by {{look_tie}}.</p>
+    <p>{{look_near}} of {{look_of}} came within 2 points. {{look_right}}</p></div>
+  <div><p class="key"><span><b class="dot g"></b>Estimate</span><span class="D"><b class="dot"></b>Result, Democrats ahead</span><span class="R"><b class="dot"></b>Result, Republicans ahead</span></p>
+    <div class="cols"><div class="marks" aria-hidden="true">{{marks}}</div><span class="mb" aria-hidden="true">Missed by</span><ol style="display:contents">{{columns}}</ol></div></div>
+</div></section>
+
 <section class="band fine"><div class="in">
-  <h2>What to keep in mind</h2>
-  <ul>
-    <li><b>{{year}} is the first real test.</b> Neither rule was changed or tuned, but they were put together in 2026, when every past result was known. Expect it to do worse than {{new}}.</li>
-    <li><b>Will the party unite?</b> The chance compares every nomination since {{first}} by three things: whether a president is running, how the party did in the midterms, and whether its rules favor the winner. Betting on how many delegates each candidate will win counts for up to half, and for less while few people trade it. Those markets are new, so there is no record to test them against.</li>
-    <li><b>Will unemployment stay steady?</b> The chance looks at every month since the 1950s: how far unemployment had climbed, how close short-term interest rates had come to long-term ones, and, since 1968, what professional forecasters expected. Tested month by month from 1975 on, this beat going by the average at every distance.</li>
-    <li><b>The past estimates had help.</b> Each uses only numbers from before its election, but as corrected since, and the method was chosen in 2026, by what would have worked. Expect bigger misses from now on.</li>
-    <li><b>Betting counts for {{bet_weight}} of the vote estimate now.</b> That share is what fit best at the same distance from past elections, going by the Iowa Electronic Markets since 1988. More than a year out, mixing it in cut the average miss from 1.5 to 1.1 points on elections it had not seen, but only six have a record that early. The share drops to about 10% in mid-{{year}}, where bettors did worst, and ends at 28%.</li>
-    <li><b>The electoral votes are rough.</b> Every state moves with the nation from the 2024 map, and close states count for both sides. Real states never move together exactly.</li>
-    <li><b>Other things were tested and left out.</b> Out of 44 factors, a united party and no recession were the only two that held up both before and after 1950. Time in office could not be a third pillar: it fixes 2000 but breaks 1988. So it only nudges the chance, by half of what it was worth in the past. For the vote, approval ratings, prices and the last result added little once growth and unemployment were in.</li>
-    <li><b>The older test is softer.</b> The monthly unemployment rate only goes back to 1948, so earlier elections use Lichtman's recession ratings, which he made in hindsight. Later jumps are what people saw at the time, except 1952 and 1956.</li>
-  </ul>
-  <p>Sources: <a href="https://en.wikipedia.org/wiki/The_Keys_to_the_White_House">Lichtman's ratings</a>, <a href="https://fred.stlouisfed.org/series/SAHMREALTIME">Sahm rule as reported at the time</a>, <a href="https://fred.stlouisfed.org/series/UNRATE">unemployment rate</a>, <a href="https://fred.stlouisfed.org/series/A939RX0Q048SBEA">output per person</a>, <a href="https://fred.stlouisfed.org/series/GS10">ten-year</a> and <a href="https://fred.stlouisfed.org/series/TB3MS">three-month rates</a>, <a href="https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters">Survey of Professional Forecasters</a>, <a href="https://polymarket.com/event/republican-presidential-nominee-2028">Polymarket</a>, <a href="https://kalshi.com/category/elections/2028/overview">Kalshi</a>, <a href="https://iemweb.biz.uiowa.edu/markets/historical-data/">Iowa Electronic Markets</a>, <a href="https://www.thegreenpapers.com/">delegates</a>, <a href="https://en.wikipedia.org/wiki/United_States_midterm_election">midterm results</a>, <a href="https://en.wikipedia.org/wiki/Tipping-point_state">popular vote before 1952</a>. <a href="https://github.com/KA82205/two-pillars">Code and data</a>.</p>
+  <div><h2>{{year}} is the first real test</h2><p>Neither rule was changed or tuned, but they were put together in 2026, when every past result was known. Expect it to do worse than {{new}}, and expect bigger misses on the vote than the ones above.</p></div>
+  <div class="more" id="more" data-live>
+    <details><summary>The party pillar, step by step</summary><div>
+      <p>It starts from every nomination since {{first}}, compared by three things: whether a president is running, how the party did in the midterms, and whether its rules favor the winner. Betting on how many delegates each candidate will win counts for up to half, and for less while few people trade it. Those markets are new, so there is no record to test them against.</p>
+      <dl>{{party_parts}}</dl></div></details>
+    <details><summary>The unemployment pillar, step by step</summary><div>
+      <p>It looks at every month since the 1950s: how far unemployment had climbed, how close short-term interest rates had come to long-term ones, and, since 1968, what professional forecasters expected. Tested month by month from 1975 on, this beat going by the average at every distance.</p>
+      <dl>{{jobs_parts}}</dl></div></details>
+    <details><summary>The chance of winning, step by step</summary><div>
+      <p>Since {{first}}, the party in power won {{stood}} elections when both pillars held and {{broke}} when one broke.</p>
+      <p>Two more facts count for a little. With no president running, the party in power won {{open}} races since 1952, and {{barred}} when the president was not allowed to run again. After only one term in office it won {{one_term}}, and after two or more, {{longer}}. Both at once is rare: it happened in 1896, after Grover Cleveland's comeback term, and in 2024, and the party in power lost both times. {{nudge}}</p></div></details>
+    <details><summary>The vote, step by step</summary><div>
+      <p>The pillars say who is favored. How much the economy grows, and how far unemployment moves, say by how much. What each is worth comes from every election since {{first_vote}}, with recent ones counting more. Betting on the popular vote then moves it part of the way.</p>
+      <dl>{{vote_parts}}</dl>
+      <p><b>Betting counts for {{bet_weight}} now.</b> That share is what fit best at the same distance from past elections, going by the Iowa Electronic Markets since 1988. More than a year out, mixing it in cut the average miss from 1.5 to 1.1 points on elections it had not seen, but only six have a record that early. The share drops to about 10% in mid-{{year}}, where bettors did worst, and ends at 28%.</p>
+      <p><b>The electoral votes are rough.</b> Every state moves with the nation from the 2024 map, and close states count for both sides. Real states never move together exactly.</p>
+      <p><b>The past estimates since {{look_first}} had help.</b> Each uses only numbers from before that point, but as corrected since, and the method was chosen in 2026, by what would have worked. The betting is left out of them, because most of those elections have no record of it that early.</p></div></details>
+    <details><summary>What was tested and left out</summary><div>
+      <p>Out of 44 factors, a united party and no recession were the only two that held up both before and after 1950. Time in office could not be a third pillar: it fixes 2000 but breaks 1988. So it only nudges the chance, by half of what it was worth in the past.</p>
+      <p>Allan Lichtman's full 13 Keys get 17 of the same {{new_n}} elections, and so do his six objective ones alone. The party pillar is his Key 2.</p>
+      <p>For the vote, approval ratings, prices and the last result added little once growth and unemployment were in. <a href="https://github.com/KA82205/two-pillars#what-was-tried-and-left-out">Everything else that was tried</a>.</p></div></details>
+    <details><summary>Sources</summary><div><p><a href="https://en.wikipedia.org/wiki/The_Keys_to_the_White_House">Lichtman's ratings</a>, <a href="https://fred.stlouisfed.org/series/SAHMREALTIME">Sahm rule as reported at the time</a>, <a href="https://fred.stlouisfed.org/series/UNRATE">unemployment rate</a>, <a href="https://fred.stlouisfed.org/series/A939RX0Q048SBEA">output per person</a>, <a href="https://fred.stlouisfed.org/series/GS10">ten-year</a> and <a href="https://fred.stlouisfed.org/series/TB3MS">three-month rates</a>, <a href="https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters">Survey of Professional Forecasters</a>, <a href="https://polymarket.com/event/republican-presidential-nominee-2028">Polymarket</a>, <a href="https://kalshi.com/category/elections/2028/overview">Kalshi</a>, <a href="https://iemweb.biz.uiowa.edu/markets/historical-data/">Iowa Electronic Markets</a>, <a href="https://www.thegreenpapers.com/">delegates</a>, <a href="https://en.wikipedia.org/wiki/United_States_midterm_election">midterm results</a>, <a href="https://en.wikipedia.org/wiki/Tipping-point_state">popular vote before 1952</a>. <a href="https://github.com/KA82205/two-pillars">Code and data</a>.</p></div></details>
+  </div>
 </div></section>
 </main>
 
-<style>
-footer{background:light-dark(#11203b,#080d1f);color:#eef3ff;padding:32px max(5vw,16px) 40px}footer .in{display:grid;gap:18px}
-.links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}.coffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--sun);color:#11203b;font-weight:700;text-decoration:none}
-</style>
 <footer><div class="in">
-  <p>Two Pillars, an independent project. Sister sites: <a href="https://ka82205.github.io/misery-and-momentum/">Misery and Momentum</a>, the closest to this one, which asks how the nominees did in the early primaries and whether prices, jobs and growth got better, and makes one final call a week before the vote; <a href="https://ka82205.github.io/the-margin/">The Margin</a>, a forecast with chances for every state; and <a href="https://ka82205.github.io/tipping-point/">Tipping Point</a>, which runs two published academic models.</p>
-  <p id="fresh" data-live>Updated {{date}}. Everything is read again once a month, when the jobs report comes out, and on the day the convention picks a nominee. Next: early {{next}}.</p>
+  <div class="sisters">
+    <p><a href="https://ka82205.github.io/misery-and-momentum/">Misery and Momentum</a>How the nominees did in the early primaries, and whether prices, jobs and growth got better. The closest to this site.</p>
+    <p><a href="https://ka82205.github.io/the-margin/">The Margin</a>A forecast with chances for every state.</p>
+    <p><a href="https://ka82205.github.io/tipping-point/">Tipping Point</a>Two published academic models, side by side.</p>
+  </div>
+  <p id="fresh" data-live>Two Pillars is an independent project. Updated {{date}}. Everything is read again once a month, when the jobs report comes out, and on the day the convention picks a nominee.</p>
   <p class="links"><a class="coffee" href="https://buymeacoffee.com/kleinahmetaj" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19 5.5 5.5 0 0 1 5 13.5z"/><path d="M16 10.5h1.2a2.8 2.8 0 0 1 0 5.6h-1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.3 3.2c-.8 1 .8 1.6 0 2.8M12.3 3.2c-.8 1 .8 1.6 0 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Buy me a coffee</a><a href="https://www.linkedin.com/in/kleinahmetaj/" target="_blank" rel="noopener noreferrer">Contact</a></p>
 </div></footer>
 
 <script type="application/json" id="data">{{data}}</script>
 <script>
 {
-const $=s=>document.querySelector(s),read=()=>JSON.parse($('#data').textContent),PN={R:'Republicans',D:'Democrats'},OT={R:'D',D:'R'},COL={R:'var(--rep)',D:'var(--dem)'};
+const $=s=>document.querySelector(s),read=()=>JSON.parse($('#data').textContent),PN={R:'Republicans',D:'Democrats'},COL={R:'var(--rep)',D:'var(--dem)'};
 // year, party in power, united, steady, kept the White House, nominee, challenger, biggest jump, about the party, note on a miss, popular vote called right
-let D=read(),kept={};const E=D.elections,Y=D.now.year,by=Object.fromEntries(E.map(e=>[e[0],e])),ATT=['class','style','aria-label'];let year=Y;
-const keep=()=>{kept={};document.querySelectorAll('[data-live]').forEach(e=>kept[e.id]=[ATT.map(a=>e.getAttribute(a)),e.innerHTML])};
-const put=(id,att,inside)=>{const e=document.getElementById(id);ATT.forEach((a,i)=>att[i]==null?e.removeAttribute(a):e.setAttribute(a,att[i]));if(inside!=null)e.innerHTML=inside};
+let D=read();const E=D.elections,by=Object.fromEntries(E.map(e=>[e[0],e]));
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// the stage: the drawing from the top of the page once more, for a past election
+const st=$('#scene').cloneNode(true);st.removeAttribute('data-live');st.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));st.id='past';$('#set').append(st);
 function show(y){
-  year=y;const e=by[y];
-  if(y===Y)['sign','scene','lawn'].forEach(id=>put(id,kept[id][0],id==='scene'?null:kept[id][1]));
-  else{
-    const [,p,u,s,won,a,b,j,why,note]=e,call=u&&s?1:0,side=call?p:OT[p],ok=call===won;
-    const t=ok?`${y}: ${PN[p]} ${won?'stay':'are out'}`:`${y}: missed`,x=note||`That was the call, and that is what happened. ${won?a:b} beat ${won?b:a}, in the popular vote and the Electoral College.`;
-    put('sign',['sign '+side,null,null],`<p id="vt">${esc(t)}</p><p id="vx">${esc(x)}</p><button id="back" type="button">Back to ${Y}</button>`);
-    put('scene',[`scene${u?'':' b1'}${s?'':' b2'}`,`--p:${COL[p]}`,`The White House in ${y}. Party pillar: ${u?'standing':'broken'}. Unemployment pillar: ${s?'standing':'broken'}.`],null);
-    const jobs=j===null?(s?"No recession, by Lichtman's rating.":"A recession, by Lichtman's rating."):s?`The biggest jump was ${j.toFixed(2)}.`:y===1976?'It was still up 0.93 in January from the last recession.':`It jumped ${j.toFixed(2)}.`;
-    put('lawn',kept.lawn[0],[['Was the party united?',u,why],['Was unemployment steady?',s,jobs]].map(([q,v,w])=>`<div><h2>${q}</h2><p class="ans">${v?'Yes':'No'}</p><p>${esc(w)}</p></div>`).join(''));
-  }
-  document.querySelectorAll('.yr').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===year));
+  const [,p,u,s,won,a,b,j,why,note]=by[y],ok=(u&&s?1:0)===won;
+  st.setAttribute('class',`scene${u?'':' b1'}${s?'':' b2'}`);st.setAttribute('style',`--p:${COL[p]}`);st.setAttribute('aria-label',`The White House in ${y}. Party pillar: ${u?'standing':'broken'}. Unemployment pillar: ${s?'standing':'broken'}.`);
+  const jobs=j===null?", by Lichtman's rating.":s?`The biggest jump was ${j.toFixed(2)}.`:y===1976?'It was still up 0.93 in January from the last recession.':`By ${j.toFixed(2)}, past the line of 0.50.`;
+  const row=(v,yes,no,w)=>`<li><svg viewBox="0 0 22 40" aria-hidden="true"><use href="#${v?'up':'down'}"/></svg><span><b>${v?yes:no}</b>${esc(w||'')}</span></li>`;
+  $('#tale').innerHTML=`<h3>${ok?`${y}: ${PN[p]} ${won?'stay':'are out'}`:`${y}: missed`}</h3><p>${esc(note||`The call was right. ${won?a:b} beat ${won?b:a}, in the popular vote and the Electoral College.`)}</p><ol>${row(u,'The party was united.','The party was split.',why&&' '+why)}${j===null?row(s,'There was no recession','There was a recession',jobs):row(s,'Unemployment was steady.','Unemployment jumped.',' '+jobs)}</ol>`;
+  document.querySelectorAll('.yr').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===y));
 }
 const pil=(x,ok,d)=>ok?`<path d="M${x} 16h8v18h-8z"/>`:`<path d="M${x} 34v-7l3 2 2-3 3 3v5z"/><path d="M0 0h8v6l-3 2-2-3-3 2z" transform="translate(${x+(d<0?-6:7)} ${17}) rotate(${d*24})"/>`;
 const mini=(p,u,s)=>`<svg viewBox="-3 0 54 40" fill="${COL[p]}" aria-hidden="true"><path d="M3 14 24 2l21 12v3H3z" transform="${!u&&!s?'translate(0 6)':!u?'rotate(-10 40 16)':!s?'rotate(10 8 16)':''}"/>${pil(9,u,-1)}${pil(31,s,1)}<path d="M3 34h42v4H3z"/></svg>`;
-[['#m1',1,1],['#m2',1,0],['#o1',0,1],['#o2',0,0]].forEach(([id,mod,hold])=>{$(id).innerHTML=E.filter(e=>(e[0]>=1952)==mod&&!!(e[2]&&e[3])==hold).map(e=>{const m=!!(e[2]&&e[3])!=!!e[4],v=!m&&!e[10];return `<button type="button" class="yr${m?' miss':v?' half':''}" data-y="${e[0]}" aria-pressed="false" aria-label="${e[0]}, ${PN[e[1]]} in power, ${e[4]?'won':'lost'}${m?', missed':v?', popular vote missed':''}">${mini(e[1],e[2],e[3])}${e[0]}${m?'<small>missed</small>':v?'<small>vote missed</small>':''}</button>`}).join('')});
-document.addEventListener('click',ev=>{
-  if(ev.target.closest('#back'))return show(Y);
-  const b=ev.target.closest('.yr');if(!b)return;show(+b.dataset.y);$('.sky').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+[['#m1',1],['#m2',0]].forEach(([id,hold])=>{$(id).innerHTML=E.filter(e=>!!(e[2]&&e[3])==hold).map(e=>{const m=!!(e[2]&&e[3])!=!!e[4],v=!m&&!e[10];return `<button type="button" class="yr${m?' miss':v?' half':''}${e[0]<1952?' o':''}" data-y="${e[0]}" aria-pressed="false" aria-label="${e[0]}, ${PN[e[1]]} in power, ${e[4]?'won':'lost'}${m?', missed':v?', popular vote missed':''}">${mini(e[1],e[2],e[3])}${e[0]}${m?'<small>missed</small>':v?'<small>vote missed</small>':''}</button>`}).join('')});
+document.addEventListener('click',ev=>{const b=ev.target.closest('.yr');if(!b)return;show(+b.dataset.y);$('.stage').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+show(E[E.length-1][0]);
 // the page looks for newer numbers when it opens (a browser may have kept an old copy) and when it is come back to
 async function fresh(){
   if(document.hidden)return;
@@ -260,10 +285,10 @@ async function fresh(){
     if(!n)return;const now=JSON.parse(n.textContent).now;if(now.checked!==at)return;
     if(now.page!==D.now.page&&sessionStorage.getItem('page')!==now.page){sessionStorage.setItem('page',now.page);return location.reload()}
     t.querySelectorAll('[data-live]').forEach(e=>{const o=document.getElementById(e.id);if(o)o.replaceWith(document.importNode(e,true))});
-    $('#data').textContent=n.textContent;D=read();keep();if(year!==Y)show(year);
+    $('#data').textContent=n.textContent;D=read();
   }catch(e){}
 }
-keep();fresh();document.addEventListener('visibilitychange',fresh);
+fresh();document.addEventListener('visibilitychange',fresh);
 }
 </script>
 </body>
