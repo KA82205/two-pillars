@@ -1,17 +1,31 @@
 {
  "saved": "2026-12-22",
- "checked": "2026-12-22T05:21Z",
+ "checked": "2026-12-22T05:23Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
   "date": "2026-12-18"
  },
  "odds": {
-  "read": "2026-12-22T05:21Z",
-  "markets": [
-   "Kalshi",
-   "Polymarket"
-  ],
+  "read": "2026-12-22T05:23Z",
+  "markets": {
+   "Kalshi": {
+    "J.D. Vance": 0.295,
+    "Marco Rubio": 0.205,
+    "Ron DeSantis": 0.115,
+    "John McEntee": 0.088,
+    "Thomas Massie": 0.03,
+    "Tucker Carlson": 0.026
+   },
+   "Polymarket": {
+    "J.D. Vance": 0.322,
+    "Marco Rubio": 0.21,
+    "Ron DeSantis": 0.126,
+    "John McEntee": 0.074,
+    "Thomas Massie": 0.036,
+    "Tucker Carlson": 0.029
+   }
+  },
   "names": [
    [
     "J.D. Vance",
@@ -48,10 +62,5 @@
   ]
  },
  "delegates": null,
- "trouble": {
-  "delegates": {
-   "since": "2026-12-22",
-   "what": "HTTP Error 404: Not Found"
-  }
- }
+ "trouble": {}
 }

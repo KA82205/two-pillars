@@ -81,8 +81,8 @@
     ],
     [
      "Interest rates",
-     "Lowest gap: 0.5 points",
-     "Ten-year rates minus three-month rates, at their closest in the past year. Below zero is the classic early warning of a jump."
+     "0.7-point gap",
+     "Ten-year rates minus three-month rates. The lowest in the past year was 0.5. Below zero is the classic early warning of a jump."
     ],
     [
      "Past months",
@@ -108,13 +108,11 @@
   "miss": 2.7,
   "first": 1976
  },
- "checked": "2026-12-22T05:21Z",
- "time": "12:21 AM ET",
+ "checked": "2026-12-22T05:23Z",
+ "time": "12:23 AM ET",
  "markets": [
   "Kalshi",
   "Polymarket"
  ],
- "trouble": [
-  "delegates"
- ]
+ "trouble": []
 }
