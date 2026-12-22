@@ -7,6 +7,8 @@
  "call": "D",
  "headline": "Leaning Democratic",
  "text": "Democrats have a 61% chance of winning the White House in 2028, and Republicans have 39%. Estimated vote: Democrats 51.3%, Republicans 48.7%.",
+ "say": "Democrats have a 61% chance of winning the White House in 2028, and Republicans have 39%.",
+ "note": "",
  "chance": {
   "R": 39,
   "D": 61
@@ -42,6 +44,16 @@
   }
  },
  "both": 40,
+ "hundred": {
+  "stood": {
+   "R": 34,
+   "D": 6
+  },
+  "broke": {
+   "R": 5,
+   "D": 55
+  }
+ },
  "how": "There is a 40% chance that both pillars hold.",
  "pillars_only": 43,
  "facts": {
@@ -78,6 +90,111 @@
    "known": null,
    "history": 0.6677733970615686,
    "markets": 0.746268656716418,
+   "why": "",
+   "race": "No clear favorite yet",
+   "odds": [
+    [
+     "Vance",
+     29
+    ],
+    [
+     "Rubio",
+     19
+    ],
+    [
+     "DeSantis",
+     12
+    ],
+    [
+     "McEntee",
+     8
+    ]
+   ],
+   "count": null,
+   "past": [
+    [
+     "With no president running, after a big midterm loss",
+     [
+      [
+       1860,
+       false
+      ],
+      [
+       1876,
+       false
+      ],
+      [
+       1884,
+       false
+      ],
+      [
+       1896,
+       false
+      ],
+      [
+       1908,
+       true
+      ],
+      [
+       1920,
+       false
+      ],
+      [
+       1952,
+       false
+      ],
+      [
+       1960,
+       true
+      ],
+      [
+       1968,
+       false
+      ],
+      [
+       2008,
+       true
+      ]
+     ]
+    ],
+    [
+     "When Republicans picked someone new, since 1972",
+     [
+      [
+       1980,
+       true
+      ],
+      [
+       1988,
+       true
+      ],
+      [
+       1996,
+       true
+      ],
+      [
+       2000,
+       true
+      ],
+      [
+       2008,
+       true
+      ],
+      [
+       2012,
+       true
+      ],
+      [
+       2016,
+       false
+      ],
+      [
+       2024,
+       true
+      ]
+     ]
+    ]
+   ],
    "question": "Will Republicans unite?",
    "answer": "70%",
    "parts": [
@@ -135,7 +252,108 @@
    "month": "November 2026",
    "peak": null,
    "seen": 0,
-   "forecast": 4.2
+   "forecast": 4.2,
+   "line": [
+    [
+     "2025-01",
+     4.1
+    ],
+    [
+     "2025-02",
+     4.1
+    ],
+    [
+     "2025-03",
+     4.13
+    ],
+    [
+     "2025-04",
+     4.2
+    ],
+    [
+     "2025-05",
+     4.23
+    ],
+    [
+     "2025-06",
+     4.2
+    ],
+    [
+     "2025-07",
+     4.23
+    ],
+    [
+     "2025-08",
+     4.23
+    ],
+    [
+     "2025-09",
+     4.33
+    ],
+    [
+     "2025-11",
+     4.45
+    ],
+    [
+     "2025-12",
+     4.45
+    ],
+    [
+     "2026-01",
+     4.4
+    ],
+    [
+     "2026-02",
+     4.37
+    ],
+    [
+     "2026-03",
+     4.33
+    ],
+    [
+     "2026-04",
+     4.33
+    ],
+    [
+     "2026-05",
+     4.3
+    ],
+    [
+     "2026-06",
+     4.27
+    ],
+    [
+     "2026-07",
+     4.2
+    ],
+    [
+     "2026-08",
+     4.13
+    ],
+    [
+     "2026-09",
+     4.13
+    ],
+    [
+     "2026-10",
+     4.13
+    ],
+    [
+     "2026-11",
+     4.1
+    ]
+   ],
+   "breaks": 4.6,
+   "views": [
+    [
+     2027,
+     4.261
+    ],
+    [
+     2028,
+     4.2
+    ]
+   ]
   }
  },
  "gap": {
@@ -147,32 +365,38 @@
   [
    "Start",
    "50.3%",
-   "What the party in power gets when nothing pushes either way."
+   "What the party in power gets when nothing pushes either way.",
+   "Where a party in power starts"
   ],
   [
    "Pillars",
    "−0.4",
-   "A 40% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one."
+   "A 40% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one.",
+   "40% chance that both hold"
   ],
   [
    "Growth",
    "−0.3",
-   "Expected: 1.5% a year per person from the midterms to the election. About 2% is neutral."
+   "Expected: 1.5% a year per person from the midterms to the election. About 2% is neutral.",
+   "1.5% a year expected, 2% is neutral"
   ],
   [
    "Unemployment",
    "−0.1",
-   "Expected: 0.1 points higher at the election than at the midterms."
+   "Expected: 0.1 points higher at the election than at the midterms.",
+   "0.1 points higher expected"
   ],
   [
    "President",
    "None",
-   "Running again after one term adds 0.5. No president is running this time."
+   "Running again after one term adds 0.5. No president is running this time.",
+   "None is running"
   ],
   [
    "Betting",
    "−0.8",
-   "On Kalshi the middle bet is Democrats by about 6. It counts for 33%, the share that fit best this far out in past elections."
+   "On Kalshi the middle bet is Democrats by about 6. It counts for 33%, the share that fit best this far out in past elections.",
+   "On Kalshi: Democrats by about 6"
   ]
  ],
  "bet": {
@@ -620,7 +844,7 @@
    }
   ]
  },
- "checked": "2026-12-22T20:15Z",
+ "checked": "2026-12-22T20:57Z",
  "next": "January 2027",
  "trouble": []
 }
