@@ -1,5 +1,5 @@
 name: Update
-run-name: "${{ github.event_name == 'schedule' && 'Is the jobs report out?' || github.event_name == 'push' && 'After a push' || 'Run by hand' }}"
+run-name: "${{ (github.event_name == 'schedule' || inputs.check == true) && 'Is the jobs report out?' || github.event_name == 'push' && 'After a push' || 'Run by hand' }}"
 
 on:
   schedule:
@@ -7,7 +7,16 @@ on:
     # Friday. These runs ask whether it is out and stop there if it is not. There are four a day because GitHub starts
     # scheduled runs late and skips many of them.
     - cron: "20 14,16,19,23 * * *"
-  workflow_dispatch:
+  workflow_dispatch:       # by hand, which rebuilds the page; or from the outside clock of the sister sites (README.md)
+    inputs:
+      check:
+        description: "Only ask whether the jobs report is out, as the timed runs do"
+        type: boolean
+        default: false
+      source:
+        description: "Who asked for this run (the outside clock sends: clock)"
+        required: false
+        default: "hand"
   push:
     branches: [main]
 
@@ -36,7 +45,7 @@ jobs:
 
       - name: Update if the jobs report is out
         id: update
-        run: python update.py ${{ github.event_name != 'schedule' && '--force' || '' }}
+        run: python update.py ${{ github.event_name != 'schedule' && inputs.check != true && '--force' || '' }}
 
       - name: Save to the repository
         if: steps.update.outputs.changed == 'true'

@@ -100,6 +100,8 @@ Once a month, when the jobs report comes out (8:30 in the morning, Eastern, usua
 
 `.github/workflows/update.yml` does it on GitHub, with nothing else needed. It runs four times a day to ask whether the report is out, and stops there if it is not. GitHub starts such runs late and skips many, so an update can come a day or so after the report. A change pushed to the repository, or a run started by hand, updates the page too.
 
+If GitHub's timer does not start them at all, the outside clock of the sister sites can ask as well ("The outside clock" in [The Margin's `RUNBOOK.md`](https://github.com/KA82205/the-margin/blob/main/RUNBOOK.md)): one more job like the other three, once a day, to `https://api.github.com/repos/KA82205/two-pillars/actions/workflows/update.yml/dispatches`, and this repository added to the clock's token. It sends the same request as they do, which only asks and rebuilds nothing.
+
 - **Unemployment:** FRED (`SAHMREALTIME`, `UNRATE`). If FRED cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it.
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
 - **Output per person:** FRED (`A939RX0Q048SBEA`), a new quarter every three months.
