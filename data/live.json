@@ -1,19 +1,19 @@
 {
  "saved": "2026-12-22",
- "checked": "2026-12-22T05:23Z",
+ "checked": "2026-12-22T05:24Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
   "date": "2026-12-18"
  },
  "odds": {
-  "read": "2026-12-22T05:23Z",
+  "read": "2026-12-22T05:24Z",
   "markets": {
    "Kalshi": {
     "J.D. Vance": 0.295,
     "Marco Rubio": 0.205,
     "Ron DeSantis": 0.115,
-    "John McEntee": 0.088,
+    "John McEntee": 0.09,
     "Thomas Massie": 0.03,
     "Tucker Carlson": 0.026
    },
@@ -41,7 +41,7 @@
    ],
    [
     "John McEntee",
-    0.081
+    0.082
    ],
    [
     "Thomas Massie",
