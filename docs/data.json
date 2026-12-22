@@ -1,0 +1,42 @@
+{
+ "year": 2028,
+ "party": "R",
+ "date": "2026-12-21",
+ "date_words": "December 21, 2026",
+ "kind": "lean",
+ "call": "D",
+ "headline": "Leaning Democratic",
+ "text": "About a 2 in 3 chance for 2028, as of December 21, 2026. Republicans have no nominee yet, so nobody knows if they will unite.",
+ "chance": 0.647,
+ "chance_words": "2 in 3",
+ "chance_note": "Parties with no president running unite about half the time (8 of 17 since 1860), and unemployment stayed steady in 12 of the last 19 election years. Both holding is about a 3 in 10 chance.",
+ "united": null,
+ "steady": null,
+ "steady_now": true,
+ "answer_party": "Not known yet. There is no nominee.",
+ "answer_jobs": "Yes so far. It was 4.0% in November 2026.",
+ "both_words": "3 in 10",
+ "broke_words": "7 in 10",
+ "estimates": {
+  "stood": {
+   "party": "R",
+   "margin": 4.8,
+   "votes": 316,
+   "other": 222
+  },
+  "broke": {
+   "party": "D",
+   "margin": 2.4,
+   "votes": 308,
+   "other": 230
+  }
+ },
+ "jump": -0.03,
+ "jump_words": "−0.03",
+ "jump_month": "November 2026",
+ "rate": 4.0,
+ "peak": null,
+ "seen": 0,
+ "checked": "2026-12-22T04:38Z",
+ "trouble": []
+}
