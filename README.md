@@ -21,9 +21,9 @@ When both pillars held, the party in power won 21 of 23 elections, and the popul
 
 **What to keep in mind.** The two rules were put together in 2026, when every one of these results was known. 2028 is the first real test. Before 1952 there is no usable monthly unemployment rate, so the older test uses Lichtman's own recession ratings, which he made in hindsight.
 
-## The live chances
+## The chances
 
-Until the answers are in, each pillar has a chance of holding. Nobody picks an answer; every number is read and worked out again on each update.
+Until the answers are in, each pillar has a chance of holding. Nobody picks an answer; every number is read and worked out again once a month.
 
 **Will the party unite?**
 
@@ -81,16 +81,16 @@ Guessing a tie every time misses by 3.0. The method was chosen in 2026, knowing 
 
 ## How it updates
 
-`.github/workflows/update.yml` runs on GitHub, with nothing else needed. It saves when something the page shows has changed, and at least once a day. An open page looks for new numbers every five minutes.
+Once a month, when the jobs report comes out (8:30 in the morning, Eastern, usually on the first Friday), everything is read again: the report, the forecasts, interest rates, the odds and, once people vote, the delegates. The one other update comes on the day the convention votes, because that settles the party's pillar. Between updates the numbers stand still.
 
-It asks for a run four times an hour, but GitHub's timer starts late and skips many. To make it hourly, let the outside clock of the sister sites ask too (`RUNBOOK.md` in [The Margin](https://github.com/KA82205/the-margin)): a fourth job like the other three, to `https://api.github.com/repos/KA82205/two-pillars/actions/workflows/update.yml/dispatches`, and this repository added to the clock's token.
+`.github/workflows/update.yml` does it on GitHub, with nothing else needed. It runs four times a day to ask whether the report is out, and stops there if it is not. GitHub starts such runs late and skips many, so an update can come a day or so after the report. A change pushed to the repository, or a run started by hand, updates the page too.
 
 - **Unemployment:** FRED (`SAHMREALTIME`, `UNRATE`). If FRED cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it.
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
 - **Forecasts:** the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia, four times a year), from the copy that [Misery and Momentum](https://github.com/KA82205/misery-and-momentum) keeps and checks.
-- **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out. Kalshi's odds on the White House itself (`KXPRESPARTY`) are shown beside the estimate, to compare; nothing is made from them.
+- **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out.
 - **Delegates:** [The Green Papers](https://www.thegreenpapers.com/).
-- A figure that fails a check is not used. The page keeps the last good one, and one run a day is marked as failed if that goes on for three days.
+- A figure that fails a check is not used. The page keeps the last good one and that source is asked again on the next runs. If that goes on for three days, or the report is not there by the 25th, Monday's runs are marked as failed.
 - Each run also compares the past jumps in `data/elections.csv` with the whole published series.
 
 **By hand, only if it happens** (`data/by_hand.json`): if the party fights in the open even though its nominee has two-thirds of the delegates, write what happened in `open_split`. The party pillar then breaks. If the first ballot cannot be read, `"united": true` or `false` settles it.
@@ -107,7 +107,7 @@ It asks for a run four times an hour, but GitHub's timer starts late and skips m
 | `data/monthly.csv` | unemployment, ten-year and three-month rates by month |
 | `data/survey.csv` | the professional forecasters' unemployment forecasts, every quarter since 1968 |
 | `data/map_2024.csv` | the 2024 result in every state |
-| `data/live.json`, `data/history.csv` | the last odds, rates and delegates read; one line for every day |
+| `data/live.json`, `data/history.csv` | the last odds, rates and delegates read; one line for every update |
 | `docs/` | the site, and `docs/data.json`, the current reading |
 | `tests/` | `python -m unittest discover tests` |
 

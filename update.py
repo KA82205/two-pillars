@@ -1,4 +1,5 @@
-"""Reads everything the page depends on, checks it, and rebuilds the site if anything is new.
+"""Keeps the site up to date: once a month, when the jobs report comes out, everything the page depends on is read, checked
+and put together again.
 
   unemployment     the Sahm rule as reported each month (FRED, SAHMREALTIME) and the unemployment rate (FRED, UNRATE). If FRED
                    cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it
@@ -7,17 +8,18 @@
   forecasts        unemployment as the Survey of Professional Forecasters expects it (Federal Reserve Bank of Philadelphia,
                    four times a year), from the copy that Misery and Momentum keeps and checks
   betting odds     who wins the party's nomination, on Polymarket and Kalshi: the average of the two, or the one that answers.
-                   From Kalshi also how many delegates each candidate will win, and who wins each state's primary. The odds on
-                   the White House itself are shown beside the estimate, to compare, and nothing is made from them
+                   From Kalshi also how many delegates each candidate will win, and who wins each state's primary
   delegates        The Green Papers' count for the party, and the convention's first ballot once it has voted
 
-A figure that fails a check is not used: the page keeps the last good one, and the run says so. Odds older than a week are
-left out. data/by_hand.json is the one thing entered by hand: if the party fights in the open even though its nominee has
-two-thirds of the delegates, write what happened in "open_split" and the party pillar breaks; "united" (true or false)
-settles the pillar if the convention's vote cannot be read.
+It runs a few times a day, but only to ask whether the report is out; if not, it stops there. From July of the election year
+it also asks whether the convention has voted, and updates the page the day it has. A figure that fails a check is not used:
+the page keeps the last good one (odds only for a week), and that source is asked again on the next runs. data/by_hand.json
+is the one thing entered by hand: if the party fights in the open even though its nominee has two-thirds of the delegates,
+write what happened in "open_split" and the party pillar breaks; "united" (true or false) settles the pillar if the
+convention's vote cannot be read.
 
-    python update.py             read, and save if anything the page shows has changed or the day has
-    python update.py --force     read and rebuild whatever happens
+    python update.py             update if the month's jobs report is out, or the convention has voted
+    python update.py --force     update whatever the day
 """
 import csv, datetime, html, io, json, os, re, sys, time, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
@@ -28,12 +30,13 @@ FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}'
 BLS = 'https://api.bls.gov/publicAPI/v2/timeseries/data/'
 POLYMARKET = f'https://gamma-api.polymarket.com/events?slug={M.ADJ[M.PARTY].lower()}-presidential-nominee-{M.YEAR}'
 KALSHI = 'https://api.elections.kalshi.com/trade-api/v2/events?limit=100&status=open&with_nested_markets=true&series_ticker='
-NOMINEE, COUNTS, STATES, WINNER = f'KXPRESNOM{M.PARTY}', f'KX{M.PARTY}PRESDELCOUNT', f'KX{M.PARTY}PRESPRIMARY', 'KXPRESPARTY'
+NOMINEE, COUNTS, STATES = f'KXPRESNOM{M.PARTY}', f'KX{M.PARTY}PRESDELCOUNT', f'KX{M.PARTY}PRESPRIMARY'
 SURVEY = 'https://raw.githubusercontent.com/KA82205/misery-and-momentum/main/data/economy/spf.csv'
 GREEN = f'https://www.thegreenpapers.com/P{M.YEAR % 100}/{M.PARTY}'
 AGENT = {'User-Agent': 'Mozilla/5.0 (compatible; two-pillars/1.0; +https://github.com/KA82205/two-pillars)'}
 KEEP_FROM = '2025-01'                                    # the months kept in data/jobs.csv
-PATIENCE = 3                                             # days a source may be out of reach before the run is marked as failed
+PATIENCE = 3                                             # days a source may be out of reach before a run is marked as failed
+CONVENTIONS = datetime.date(M.YEAR, 7, 1)                # from this day on every run asks whether the convention has voted
 STALE = 7                                                # days after which old odds are left out
 
 
@@ -253,13 +256,6 @@ def from_markets(read=get):
     return out, why
 
 
-def white_house(text):
-    """{'D': chance, 'R': chance} from Kalshi's market on which party wins the presidency, made to add up to one"""
-    lines = next((l for ticker, _, l in kalshi_events(text) if ticker == f'{WINNER}-{M.YEAR}'), {}); p = {s: next((v for n, (v, _) in lines.items() if n.startswith(M.ADJ[s])), None) for s in 'DR'}
-    if None in p.values() or not 0.85 <= sum(p.values()) <= 1.15: raise Held('Kalshi: no market on the White House')
-    return {s: round(v / sum(p.values()), 3) for s, v in p.items()}
-
-
 def renew(old, new, stamp, today):
     """The odds as read now. A part that did not answer is kept from before, for a week."""
     out, at = {}, {}
@@ -360,14 +356,9 @@ def save_table(path, head, rows):
     with open(path, 'w', encoding='utf-8', newline='') as f: w = csv.writer(f, lineterminator='\n'); w.writerow(head); w.writerows(rows)
 
 
-def face(d):
-    """What a visitor sees: if none of it has changed, there is nothing to save."""
-    return json.dumps([d.get(k) for k in ('headline', 'text', 'how', 'chance', 'vote', 'votes', 'cases', 'both', 'pillars_only', 'look_back', 'bettors')] + [[p.get('question'), p.get('answer'), p.get('parts')] for p in (d.get('pillars') or {}).values()], sort_keys=True)
-
-
 LOG = ('date', 'republican_chance', 'both_hold', 'party_unites', 'unemployment_steady', 'democratic_vote', 'democratic_electoral_votes', 'favorite', 'favorite_odds', 'jump', 'lowest_gap', 'delegate_markets', 'unemployment_forecast')
 def log(path, d, party, today):
-    """data/history.csv: one line a day, the last reading of the day."""
+    """data/history.csv: one line an update; a second one on the same day replaces the first."""
     rows = [list(r.values()) for r in M.table(path)] if os.path.exists(path) else []; top = ((party.get('markets') or {}).get('names') or [['', '']])[0]
     now = [today.isoformat(), d['chance']['R'], d['both'], M.whole(d['pillars']['party']['chance']), M.whole(d['pillars']['jobs']['chance']), d['vote']['D'], d['votes']['D'], *top, d['pillars']['jobs']['jump'], d['gap']['low'], '' if d['pillars']['party']['markets'] is None else M.whole(d['pillars']['party']['markets']), d['pillars']['jobs']['forecast'] or '']
     rows = [r for r in rows if r[0] != now[0]] + [now]; save_table(path, LOG, rows)
@@ -379,66 +370,82 @@ def out(name, value):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f: f.write(f'{name}={value}\n')
 
 
-def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), bettors=lambda: get(KALSHI + WINNER), root=HERE):
-    now = now or datetime.datetime.now(datetime.timezone.utc); local = now.astimezone(ZoneInfo('America/New_York')); today = local.date()
+def overdue(last, today):
+    """Is the report after month `last` missing? It comes out in the first days of the second month after it; by the 25th something is wrong."""
+    return today >= datetime.date.fromisoformat(step(last, 2) + '-25')
+
+
+def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), root=HERE):
+    now = now or datetime.datetime.now(datetime.timezone.utc); local = now.astimezone(ZoneInfo('America/New_York')); today = local.date(); stamp = now.strftime('%Y-%m-%dT%H:%MZ')
     data = lambda *p: os.path.join(root, 'data', *p); docs = os.path.join(root, 'docs'); rows = M.elections(data('elections.csv')); swings = M.midterm_swings(data('midterms.csv'))
     load = lambda path: json.loads(text_of(path)) if os.path.exists(path) else {}
-    live, shown, hand = load(data('live.json')), load(os.path.join(docs, 'data.json')), load(data('by_hand.json')); trouble, wrong = {}, []
+    live, shown, hand = load(data('live.json')), load(os.path.join(docs, 'data.json')), load(data('by_hand.json')); trouble, wrong, news = {}, [], []
+
+    # the jobs report
     old = load_jobs(data('jobs.csv')); jobs, months = old, load_monthly(data('monthly.csv'))
     try:
         jump, rate = fred(); wrong = check_history(jump, rows); jobs = check_jobs(jump, rate, old, today); months = merge(months, 'unemployment', rate, 0.35, 0)
     except Exception as first:
         try: jump, rate = bls(today); jobs = check_jobs(jump, rate, old, today); months = merge(months, 'unemployment', rate, 0.35, 0); print(f'FRED: {first}. The Bureau of Labor Statistics was read instead.')
-        except Exception as second: trouble['unemployment'] = f'{first}; then {second}'
+        except Exception as second: print(f'NOT READ  unemployment: {first}; then {second}')
     if not jobs or not months: raise SystemExit('No unemployment figure has ever been read; nothing can be shown.')
-    survey = [list(r.values()) for r in M.table(data('survey.csv'))]; had = len(survey)
-    try: survey = survey_rows(forecasts(), survey, today)
-    except Exception as err: trouble['forecasts'] = str(err)
-    save_table(data('survey.csv'), FORECASTS, survey); views = M.surveys(data('survey.csv')); gap = live.get('gap')
-    try:
-        ten, bill, daily = treasury(today); months = merge(merge(months, 'ten_year', ten, 0.3, 600), 'three_month', bill, 0.3, 600); gap = gap_now(M.Economy(monthly_rows(months), views), daily, today)
-    except Exception as err: trouble['interest rates'] = str(err)
-    eco = M.Economy(monthly_rows(months), views); stamp = now.strftime('%Y-%m-%dT%H:%MZ')
-    gap = gap or {'low': round(eco.low[eco.last], 2), 'now': None, 'date': None}
-    count = live.get('delegates')
-    try: count = check_count(green(delegates()), count, today)
-    except Exception as err:
-        if not (count or {}).get('ballot'): trouble['delegates'] = str(err)
-    united, reason = settle(count, hand); odds = live.get('odds')
-    if united is None:                                       # the markets close once there is a nominee, and are not needed then
+    if not old or jobs[-1][0] != old[-1][0]: news.append('unemployment for ' + M.month_name(jobs[-1][0]))
+
+    # the convention
+    count = live.get('delegates'); before = ((shown.get('pillars') or {}).get('party') or {}).get('known')
+    def read_count():
+        try: return check_count(green(delegates()), count, today)
+        except Exception as err:
+            if not (count or {}).get('ballot'): trouble['delegates'] = str(err)
+            return count
+    asked = before is None and today >= CONVENTIONS
+    if asked: count = read_count()
+    united, reason = settle(count, hand)
+    if united is not None and before is None: news.append("the convention's vote")
+    if '--force' in argv or not live: news = news or ['rebuilt by hand']
+
+    # a source that did not answer at the last update is asked again; the rest is read only when there is an update
+    behind = set(live.get('trouble') or {}) | ({'betting odds'} if (live.get('odds') or {}).get('missed') and (today - datetime.date.fromisoformat(live['saved'])).days <= PATIENCE else set())
+    want = lambda source: bool(news) or source in behind
+    if wrong: trouble['history'] = '; '.join(wrong)
+    survey = [list(r.values()) for r in M.table(data('survey.csv'))]; gap, odds = live.get('gap'), live.get('odds')
+    if want('forecasts'):
+        try: survey = survey_rows(forecasts(), survey, today)
+        except Exception as err: trouble['forecasts'] = str(err)
+    save_table(data('survey.csv'), FORECASTS, survey); views = M.surveys(data('survey.csv'))
+    if want('interest rates'):
+        try:
+            ten, bill, daily = treasury(today); months = merge(merge(months, 'ten_year', ten, 0.3, 600), 'three_month', bill, 0.3, 600); gap = gap_now(M.Economy(monthly_rows(months), views), daily, today)
+        except Exception as err: trouble['interest rates'] = str(err)
+    eco = M.Economy(monthly_rows(months), views); gap = gap or {'low': round(eco.low[eco.last], 2), 'now': None, 'date': None}
+    if want('delegates') and not asked: count = read_count(); united, reason = settle(count, hand)
+    if united is None and want('betting odds'):              # the markets close once there is a nominee, and are not needed then
         try: new, why = markets()
         except Exception as err: new, why = {}, {'betting odds': str(err)}
         odds = renew(odds, new, stamp, today)
+        if odds: odds['missed'] = sorted(why)
         if 'names' not in new: trouble['betting odds'] = '; '.join(why.values())
         else: [print(f'NOT READ  {k}: {v}') for k, v in why.items()]              # the page does without: one market is enough for the names, and past races for the chance
-    others = live.get('bettors')                             # what the betting says about the White House: shown beside the estimate, never used in it
-    try: others = dict(white_house(bettors()), read=stamp)
-    except Exception as err:
-        print(f'NOT READ  the White House market: {err}')
-        if others and (today - datetime.date.fromisoformat(others['read'][:10])).days > STALE: others = None
     if united is None and today >= datetime.date(M.YEAR, 9, 15): trouble['the convention'] = 'no first ballot could be read; write "united" in data/by_hand.json'
-    if wrong: trouble['history'] = '; '.join(wrong)
-    since = {k: (live.get('trouble', {}).get(k) or {}).get('since', today.isoformat()) for k in trouble}
-    late = [k for k, d in since.items() if k == 'history' or (today - datetime.date.fromisoformat(d)).days >= PATIENCE]
     for k, v in trouble.items(): print(f'NOT READ  {k}: {v}')
 
     party = {'united': united, 'why': reason, 'markets': odds, 'delegates': count if count and count['leader'] else None}
     d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))))
-    d['bettors'] = {s: M.whole(others[s]) for s in 'DR'} if others else None; news = []
-    if jobs != old: news.append('unemployment for ' + M.month_name(jobs[-1][0]) if not old or jobs[-1][0] != old[-1][0] else 'unemployment, revised')
-    if len(survey) != had: news.append(f'the {survey[-1][0]} forecasters')
-    if face(d) != face(shown): news.append('the numbers moved')
-    if live.get('saved') != today.isoformat(): news.append('daily check')
-    if '--force' in argv and not news: news.append('rebuilt by hand')
+    missed = lambda o: len(o.get('missed') or []) if o else 99
+    caught = [k for k in sorted(behind) if k not in trouble and (k != 'betting odds' or missed(odds) < missed(live.get('odds')))]
+    if caught and not news: news.append('caught up on ' + M.listed(caught))
+    since = {k: (live.get('trouble', {}).get(k) or {}).get('since', today.isoformat()) for k in trouble}
+    late = [k for k, day in since.items() if k in ('history', 'the convention') or (today - datetime.date.fromisoformat(day)).days >= PATIENCE] + (['unemployment'] if overdue(jobs[-1][0], today) else [])
     if news:
-        d.update(checked=stamp, time=f"{local.strftime('%I:%M %p').lstrip('0')} ET", trouble=sorted(trouble))
+        d.update(checked=stamp, next=M.month_name(step(jobs[-1][0], 2)), trouble=sorted(trouble))
         save_table(data('jobs.csv'), ('month', 'jump', 'rate'), [(m, f'{j:.2f}', f'{r:.1f}') for m, j, r in jobs])
         save_table(data('monthly.csv'), ('month',) + COLUMNS, [r.values() for r in monthly_rows(months)])
-        write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'bettors': others, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
+        write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
         page.build(rows, d, log(data('history.csv'), d, party, today), docs=docs)
         print('Saved:', ', '.join(news), '|', d['headline'], '|', d['text'])
-    else: print('Nothing new.')
-    out('changed', 'true' if news else 'false'); out('what', ', '.join(news)); out('alert', 'true' if late and live.get('saved') != today.isoformat() else 'false')          # once a day is enough
+    else: print(f'Nothing to do: the last report is for {M.month_name(jobs[-1][0])}.')
+    if late: print('LATE  ' + ', '.join(late))
+    out('changed', 'true' if news else 'false'); out('what', ', '.join(news)); out('alert', 'true' if late and today.weekday() == 0 else 'false')          # on Mondays only
     return news, trouble, late
 
 

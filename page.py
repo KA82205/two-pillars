@@ -4,9 +4,9 @@ import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'party_parts', 'jobs_parts', 'chart', 'fit_rows', 'marks', 'bettors')      # these are markup already
+RAW = ('data', 'party_parts', 'jobs_parts', 'chart', 'fit_rows', 'marks')      # these are markup already
 EDGES = (44, 60)                                         # the Republican share of the vote at the two ends of the chart of past estimates
-ENOUGH = 10                                              # days in the log before the line of past readings is drawn
+ENOUGH = 3                                               # updates in the log before the line of past readings is drawn
 safe = lambda s: html.escape(str(s), quote=True)
 
 
@@ -14,7 +14,7 @@ def parts(ps): return ''.join(f'<div><dt>{safe(a)}</dt><dd><b>{safe(b)}</b>{safe
 
 
 def chart(log, party):
-    """The chance of the party in power on every day it was read, as a line on a chart from 0 to 100%. Drawn twice, wide and for a phone."""
+    """The chance of the party in power at every update, as a line on a chart from 0 to 100%. Drawn twice, wide and for a phone."""
     if len(log) < ENOUGH: return ''
     who = M.NAME[party]; days = [M.datetime.date.fromisoformat(r[0]) for r in log]; p = [int(r[1]) if party == 'R' else 100 - int(r[1]) for r in log]; span = max(1, (days[-1] - days[0]).days)
     short = lambda d: f'{M.calendar.month_abbr[d.month]} {d.day}, {d.year}'; drawn = []
@@ -22,7 +22,7 @@ def chart(log, party):
         x = lambda d: 46 + (W - 106) * (d - days[0]).days / span; y = lambda v: 12 + (H - 44) * (1 - v / 100)
         grid = ''.join(f'<path d="M46 {y(v):.1f}H{W - 60}" class="{"mid" if v == 50 else "grid"}"/><text x="40" y="{y(v) + 5:.1f}" text-anchor="end">{v}%</text>' for v in (0, 25, 50, 75, 100))
         drawn.append(f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{who} went from {p[0]}% on {M.day_name(days[0])} to {p[-1]}% on {M.day_name(days[-1])}.">{grid}<polyline points="{" ".join(f"{x(d):.1f},{y(v):.1f}" for d, v in zip(days, p))}"/>'
-                     f'<circle cx="{x(days[-1]):.1f}" cy="{y(p[-1]):.1f}" r="6"/><text x="{x(days[-1]) + 11:.1f}" y="{y(p[-1]) + 7:.1f}" class="now">{p[-1]}%</text><text x="46" y="{H - 4}">{short(days[0])}</text><text x="{W - 60}" y="{H - 4}" text-anchor="end">{short(days[-1])}</text></svg>')
+                     + (''.join(f'<circle cx="{x(d):.1f}" cy="{y(v):.1f}" r="4"/>' for d, v in zip(days, p)) if len(p) <= 30 else '') + f'<circle cx="{x(days[-1]):.1f}" cy="{y(p[-1]):.1f}" r="6"/><text x="{x(days[-1]) + 11:.1f}" y="{y(p[-1]) + 7:.1f}" class="now">{p[-1]}%</text><text x="46" y="{H - 4}">{short(days[0])}</text><text x="{W - 60}" y="{H - 4}" text-anchor="end">{short(days[-1])}</text></svg>')
     return f'<div class="moved"><h3>How the chance for {who} has moved</h3>{"".join(drawn)}</div>'
 
 
@@ -44,7 +44,7 @@ def fields(rows, d, log=()):
     """Every figure and sentence the page's own text uses, by the name it has in site.html."""
     r = M.record(rows); of = lambda k: f'{r[k][0]} of {r[k][1]}'; one, two = d['pillars']['party'], d['pillars']['jobs']; look = d['look_back']
     f = {k: of(k) for k in ('new', 'old', 'all', 'vote_new', 'vote_all', 'stood_new', 'broke_new', 'stood_old', 'broke_old', 'stood', 'broke', 'stood_vote')}
-    f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], text=d['text'], date=d['date_words'], time=d.get('time', ''),
+    f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], text=d['text'], date=d['date_words'], next=d.get('next', ''),
              sign=('lean ' if d['kind'] in ('lean', 'likely') else '') + (d['call'] if d['kind'] != 'even' else 'even'), flag='--rep' if d['party'] == 'R' else '--dem', party=M.NAME[d['party']], rival=M.NAME[M.OTHER[d['party']]], side=d['party'],
              how=d['how'], both=d['both'], broken=100 - d['both'], look_right=look['right'], look_of=look['of'], look_miss=f"{look['miss']:.1f}", look_tie=f"{look['tie']:.1f}", look_first=look['first'], ahead=M.far(look['ahead']) if look['ahead'] > 0 else 'right',
              usual=f"{d['usual']:.1f}", most=f"{d['most']:.1f}", middle=f'{place(50):.2f}',
@@ -56,7 +56,6 @@ def fields(rows, d, log=()):
     f.update({k: f'{v[0]} of {v[1]}' for k, v in d['facts'].items() if k != 'both'}, nudge=f'Together, the two facts move {us} from {was}% to {now}%.' if was != now else f'Together, the two facts leave {us} at {now}%.',
              room=f"The average miss is bigger than the {lead:.1f}-point edge it gives {M.NAME[max('DR', key=lambda s: d['vote'][s])]} now, so the vote could still go either way." if 0 < lead < look['miss'] else 'It calls the popular vote a tie for now.' if lead <= 0 else '')
     missed = [str(l[0]) for l in look['lines'] if (l[2] > 0.5) != l[5]]; f['look_wrong'] = f'It missed {M.listed(missed)}.' if missed else 'It missed none.'
-    b = d.get('bettors'); top = max('DR', key=lambda s: b[s]) if b else ''; f['bettors'] = f'<span>Bettors on Kalshi: {M.NAME[top]} {b[top]}%</span>' if b else ''
     f.update(fit_rows=fit_rows(look['lines']), marks=''.join(f'<span style="left:{place(x):.2f}%">{w}</span>' for x, w in MARKS), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']), chart=chart(log, d['party']))
     f.update(chance_d=d['chance']['D'], chance_r=d['chance']['R'], vote_d=f"{d['vote']['D']:.1f}", vote_r=f"{d['vote']['R']:.1f}", votes_d=d['votes']['D'], votes_r=d['votes']['R'], votes_w=f"{100 * d['votes']['D'] / sum(d['votes'].values()):.1f}")
     for k, c in d['cases'].items():

@@ -1,23 +1,13 @@
 name: Update
-run-name: "${{ inputs.source == 'clock' && 'Check: outside clock' || github.event_name == 'schedule' && 'Check: schedule' || github.event_name == 'repository_dispatch' && 'Check: outside clock' || github.event_name == 'push' && 'After a push' || 'Run by hand' }}"
+run-name: "${{ github.event_name == 'schedule' && 'Is the jobs report out?' || github.event_name == 'push' && 'After a push' || 'Run by hand' }}"
 
 on:
   schedule:
-    # Four times an hour. GitHub starts scheduled runs late and skips many of them, so far fewer come out of it. A run that
-    # finds nothing new saves nothing.
-    - cron: "8,23,38,53 * * * *"
-  repository_dispatch:
-    types: [heartbeat]
-  workflow_dispatch:       # the outside clock of the sister sites can ask here too, with the same request (README.md)
-    inputs:
-      check:
-        description: "Run as a timed check does: save nothing if nothing is new"
-        type: boolean
-        default: false
-      source:
-        description: "Who asked for this run (the outside clock sends: clock)"
-        required: false
-        default: "hand"
+    # The page is updated once a month, when the jobs report comes out: 8:30 in the morning, Eastern, usually on the first
+    # Friday. These runs ask whether it is out and stop there if it is not. There are four a day because GitHub starts
+    # scheduled runs late and skips many of them.
+    - cron: "20 14,16,19,23 * * *"
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -44,9 +34,9 @@ jobs:
       - name: Test the model, the updater and the page
         run: python -m unittest discover tests
 
-      - name: Read the sources and rebuild if anything is new
+      - name: Update if the jobs report is out
         id: update
-        run: python update.py ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.check != true) && '--force' || '' }}
+        run: python update.py ${{ github.event_name != 'schedule' && '--force' || '' }}
 
       - name: Save to the repository
         if: steps.update.outputs.changed == 'true'
