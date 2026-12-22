@@ -1,5 +1,5 @@
 """python -m unittest discover tests"""
-import datetime, gzip, io, json, os, re, shutil, sys, tempfile, unittest
+import datetime, gzip, io, json, os, re, shutil, sys, tempfile, unittest, urllib.error
 from contextlib import redirect_stdout
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 import model as M, page, update as U
@@ -151,13 +151,15 @@ class Reads(unittest.TestCase):
         poly = json.dumps([{'markets': [market('J.D. Vance', .31, .33), market('Marco Rubio', .2, .4, '0.25'), market('Ron DeSantis', .14, .16), market('Person A', .1, .12), market('Other', .1, .12), market('Robert F. Kennedy Jr.', .4, .42, archived=True)]}])
         p = U.polymarket(poly); self.assertEqual({k: round(v, 2) for k, v in p.items()}, {'J.D. Vance': .32, 'Marco Rubio': .25, 'Ron DeSantis': .15})
         kal = json.dumps({'events': [{'event_ticker': 'KXPRESNOMR-28', 'markets': [{'yes_sub_title': n, 'yes_bid_dollars': b, 'yes_ask_dollars': a, 'last_price_dollars': '0.3000', 'status': 'active'} for n, b, a in (('JD Vance', '0.3300', '0.3500'), ('Marco Rubio', '0.2500', '0.2700'), ('Ron DeSantis', '0.1500', '0.1700'), ('Nikki Haley', '0.0100', '0.0200'))]}, {'event_ticker': 'KXPRESNOMR-24', 'markets': [{'yes_sub_title': 'Old', 'yes_bid_dollars': '0.9', 'yes_ask_dollars': '0.95'}]}]})
-        k = U.kalshi(kal); self.assertNotIn('Old', k); joined = U.join_odds({'Polymarket': p, 'Kalshi': k}); self.assertEqual(joined[0], ['J.D. Vance', .33]); self.assertEqual([n for n, _ in joined], ['J.D. Vance', 'Marco Rubio', 'Ron DeSantis'])
+        k = U.kalshi(kal); self.assertNotIn('Old', k); joined = U.join_odds({'Polymarket': p, 'Kalshi': k}); self.assertEqual(joined[0], ['J.D. Vance', .33]); self.assertEqual([n for n, _ in joined], ['J.D. Vance', 'Marco Rubio', 'Ron DeSantis', 'Nikki Haley'])
+        self.assertEqual([U.price(.3, .34), U.price(0, .15, .4), U.price(.2, .5, .3), U.price(None, None, .3), U.price(.2, .5)], [.32, .15, .3, .3, None])
+        self.assertEqual(U.join_odds({'a': {'J.D. Vance': .3, 'Only Here': .08}, 'b': {'JD Vance': .4}}), [['J.D. Vance', .35], ['Only Here', .04]])
         with self.assertRaises(U.Held): U.check_odds({'A': .3, 'B': .1}, 'x')
         with self.assertRaises(U.Held): U.check_odds({'A': .1, 'B': .1, 'C': .1}, 'x')
         def one(url):
             if 'polymarket' in url: raise OSError('down')
             return kal
-        names, read, why = U.from_markets(one); self.assertEqual((read, len(why)), (['Kalshi'], 1)); self.assertEqual(names[0][0], 'JD Vance')
+        names, read, why = U.from_markets(one); self.assertEqual((list(read), len(why)), (['Kalshi'], 1)); self.assertEqual(read['Kalshi']['Marco Rubio'], .26); self.assertEqual(names[0][0], 'JD Vance')
 
     def test_delegate_pages(self):
         self.assertEqual(green('2016_R'), {'leader': 'Donald Trump', 'won': 1441, 'awarded': 2472, 'total': 2472, 'ballot': ['Donald Trump', 1725]}); self.assertIsNone(U.green('<html>nothing yet</html>'))
@@ -166,6 +168,10 @@ class Reads(unittest.TestCase):
         with self.assertRaises(U.Held): U.check_count(None, None, datetime.date(2028, 3, 2))
         with self.assertRaises(U.Held): U.check_count({'won': 10, 'awarded': 20, 'total': 2480}, {'won': 500, 'awarded': 900, 'total': 2480}, datetime.date(2028, 3, 2))
         self.assertIsNone(U.check_count(None, None, DAY))
+        def missing(url): raise urllib.error.HTTPError(url, 404, 'Not Found', None, None)
+        def broken(url): raise urllib.error.HTTPError(url, 500, 'Server error', None, None)
+        self.assertIsNone(U.green(U.from_green(missing)))
+        with self.assertRaises(urllib.error.HTTPError): U.from_green(broken)
 
     def test_history_is_checked(self):
         s = {f"{e['year']}-{m:02d}": (e['jump'] if m == (e['jump_month'] or 3) else 0.0) for e in ROWS if e['year'] >= 1960 for m in range(1, 11)}
@@ -187,7 +193,7 @@ class Whole(unittest.TestCase):
         while M.month(i) <= month: more[M.month(i)] = (jump, rate); i += 1
         good = lambda: ({'2026-11': -.03, **{m: v[0] for m, v in more.items()}}, {**{r['month']: float(r['unemployment']) for r in self.rows if r['unemployment']}, **{m: v[1] for m, v in more.items()}})
         column = lambda c, new: {**{r['month']: float(r[c]) for r in self.rows if r[c]}, **{m: new for m in more}}
-        k = {'fred': good, 'bls': self.down, 'treasury': lambda today: (column('ten_year', 4.9), column('three_month', 3.7), {}), 'markets': lambda: (odds, ['Kalshi', 'Polymarket'], []), 'delegates': lambda: count, **k}
+        k = {'fred': good, 'bls': self.down, 'treasury': lambda today: (column('ten_year', 4.9), column('three_month', 3.7), {}), 'markets': lambda: (odds, {'Kalshi': dict(odds), 'Polymarket': dict(odds)}, []), 'delegates': lambda: count, **k}
         with redirect_stdout(io.StringIO()): return U.main(list(argv), now=now, root=self.root, **k)
     def page(self, name='index.html'): return U.text_of(os.path.join(self.root, 'docs', name))
     def data(self): return json.loads(self.page('data.json'))

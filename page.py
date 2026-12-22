@@ -32,7 +32,7 @@ def fields(rows, d, log=()):
     f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], text=d['text'], date=d['date_words'], time=d.get('time', ''),
              sign=('lean ' if d['kind'] in ('lean', 'likely') else '') + (d['call'] if d['kind'] != 'even' else 'even'), flag='--rep' if d['party'] == 'R' else '--dem', party=M.NAME[d['party']], rival=M.NAME[M.OTHER[d['party']]], side=d['party'],
              how=d['how'], both=d['both'], broken=100 - d['both'], look_right=look['right'], look_of=look['of'], look_miss=f"{look['miss']:.1f}", look_first=look['first'],
-             jump=M.signed(max(two['jump'], 0) if abs(two['jump']) < 0.05 else two['jump']), jump_at=f"{min(1, max(0, two['jump'] / 0.6)) * 100:.1f}", markets=M.listed(d['markets']) if d.get('markets') else 'Polymarket and Kalshi')
+             jump=M.signed(max(two['jump'], 0) if abs(two['jump']) < 0.05 else two['jump']), jump_at=f"{min(1, max(0, two['jump'] / 0.6)) * 100:.1f}")
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'
         f.update({f'q{n}': p['question'], f'answer{n}': p['answer'], f'fill{n}_y': f'{414 - tall:.1f}', f'fill{n}_h': f'{tall:.1f}', f'state{n}': f'{state}{n}' if state else ''})

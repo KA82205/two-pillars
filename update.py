@@ -160,11 +160,12 @@ def key(name): return re.sub(r'[^a-z]', '', name.lower())
 
 
 def price(bid, ask, *rest):
-    """Halfway between the best offer to buy and to sell, or the last price if the two are far apart or missing."""
+    """Halfway between the best offer to buy and to sell. If the two are far apart or one is missing, the last price, kept between them."""
     number = lambda x: float(x) if x not in (None, '') else 0.0
     bid, ask = number(bid), number(ask)
     if 0 < bid < ask < 1 and ask - bid <= 0.1: return (bid + ask) / 2
-    return next((number(x) for x in rest if 0 < number(x) < 1), None)
+    last = next((number(x) for x in rest if 0 < number(x) < 1), None)
+    return None if last is None else max(bid, min(last, ask if 0 < ask < 1 else 1))
 
 
 def polymarket(text):
@@ -198,11 +199,11 @@ def check_odds(p, who):
 
 
 def join_odds(markets):
-    """[[name, chance]] from the favorite down: the average over the markets that list the name."""
+    """[[name, chance]] from the favorite down: the average over the markets that were read. A name one of them does not list counts as nothing there."""
     names, prices = {}, {}
     for p in markets.values():
         for n, v in p.items(): names.setdefault(key(n), n); prices.setdefault(key(n), []).append(v)
-    return sorted(([names[k], round(sum(v) / len(v), 3)] for k, v in prices.items() if len(v) == len(markets) or max(v) >= 0.05), key=lambda t: -t[1])[:8]
+    return sorted(([names[k], round(sum(v) / len(markets), 3)] for k, v in prices.items()), key=lambda t: -t[1])[:8]
 
 
 def from_markets(read=get):
@@ -211,7 +212,7 @@ def from_markets(read=get):
         try: got[who] = check_odds(parse(read(url)), who)
         except Exception as err: why.append(f'{who}: {err}')
     if not got: raise Held('; '.join(why))
-    return join_odds(got), sorted(got), why
+    return join_odds(got), {w: dict(sorted(((n, round(v, 3)) for n, v in p.items()), key=lambda t: -t[1])[:6]) for w, p in sorted(got.items())}, why
 
 
 # ---------------------------------------------------------------- the delegates
@@ -247,6 +248,14 @@ def green(text):
     if not total or not (hard or floor): return None
     top = max(hard, key=hard.get) if hard else None; voted = max(floor, key=floor.get) if floor else None
     return {'leader': full_name(top) if top else None, 'won': hard.get(top, 0), 'awarded': sum(hard.values()) + loose, 'total': total, 'ballot': [full_name(voted), floor[voted]] if voted and floor[voted] > total / 2 else None}
+
+
+def from_green(read=get):
+    """The Green Papers' page, or nothing while it has not opened a page for this election."""
+    try: return read(GREEN)
+    except urllib.error.HTTPError as err:
+        if err.code == 404: return ''
+        raise
 
 
 def check_count(got, old, today):
@@ -296,7 +305,7 @@ def out(name, value):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f: f.write(f'{name}={value}\n')
 
 
-def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=lambda: get(GREEN), root=HERE):
+def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, root=HERE):
     now = now or datetime.datetime.now(datetime.timezone.utc); local = now.astimezone(ZoneInfo('America/New_York')); today = local.date()
     data = lambda *p: os.path.join(root, 'data', *p); docs = os.path.join(root, 'docs'); rows = M.elections(data('elections.csv')); swings = M.midterm_swings(data('midterms.csv'))
     load = lambda path: json.loads(text_of(path)) if os.path.exists(path) else {}
@@ -337,7 +346,7 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
     if live.get('saved') != today.isoformat(): news.append('daily check')
     if '--force' in argv and not news: news.append('rebuilt by hand')
     if news:
-        d.update(checked=stamp, time=f"{local.strftime('%I:%M %p').lstrip('0')} ET", markets=odds['markets'] if odds else [], trouble=sorted(trouble))
+        d.update(checked=stamp, time=f"{local.strftime('%I:%M %p').lstrip('0')} ET", markets=list(odds['markets']) if odds else [], trouble=sorted(trouble))
         save_table(data('jobs.csv'), ('month', 'jump', 'rate'), [(m, f'{j:.2f}', f'{r:.1f}') for m, j, r in jobs])
         save_table(data('monthly.csv'), ('month',) + COLUMNS, [r.values() for r in monthly_rows(months)])
         write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
