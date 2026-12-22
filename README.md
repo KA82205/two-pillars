@@ -47,7 +47,7 @@ Run the same way before each election since 1976, from what was known then and w
 
 | | Winners picked | Vote share missed by |
 |---|---|---|
-| Two years before | 9 of 13 | 2.6 points on average |
+| Two years before | 10 of 13 | 2.7 points on average |
 | The December before | 10 of 13 | 2.3 |
 | March of the year | 11 of 13 | 2.1 |
 | Both answers in | 12 of 13 | 1.8 |
@@ -65,7 +65,7 @@ Run the same way before each election since 1976, from what was known then and w
 - **Unemployment:** FRED (`SAHMREALTIME`, `UNRATE`). If FRED cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it.
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
 - **Betting odds:** Polymarket and Kalshi, averaged. If only one answers, it is used alone. Odds older than a week are left out.
-- **Delegates:** [The Green Papers](https://www.thegreenpapers.com/P28/R).
+- **Delegates:** [The Green Papers](https://www.thegreenpapers.com/).
 - A figure that fails a check is not used. The page keeps the last good one, and the run is marked as failed if that goes on for three days.
 - Each run also compares the past jumps in `data/elections.csv` with the whole published series.
 
@@ -88,4 +88,4 @@ Run the same way before each election since 1976, from what was known then and w
 
 ## Sources
 
-[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/markets/kxpresnomr), [The Green Papers](https://www.thegreenpapers.com/P28/R), and the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state). Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).
+[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/markets/kxpresnomr), [The Green Papers](https://www.thegreenpapers.com/), and the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state). Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).
