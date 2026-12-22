@@ -216,7 +216,7 @@ const mini=(p,u,s)=>`<svg viewBox="-3 0 54 40" fill="${COL[p]}" aria-hidden="tru
 document.addEventListener('click',ev=>{
   if(ev.target.closest('#back'))return show(Y);
   const b=ev.target.closest('.yr');if(!b)return;show(+b.dataset.y);$('.sky').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-// an open page looks for new numbers every five minutes, and when it is come back to
+// the page looks for newer numbers when it opens (a browser may have kept an old copy), every five minutes, and when it is come back to
 async function fresh(){
   if(document.hidden)return;
   try{
@@ -227,7 +227,7 @@ async function fresh(){
     $('#data').textContent=n.textContent;D=read();keep();if(year!==Y)show(year);
   }catch(e){}
 }
-keep();setInterval(fresh,3e5);document.addEventListener('visibilitychange',fresh);
+keep();fresh();setInterval(fresh,3e5);document.addEventListener('visibilitychange',fresh);
 }
 </script>
 </body>
