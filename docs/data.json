@@ -16,8 +16,8 @@
   "R": 49.7
  },
  "votes": {
-  "D": 277,
-  "R": 261
+  "D": 276,
+  "R": 262
  },
  "cases": {
   "stood": {
@@ -69,10 +69,10 @@
    ]
   },
   "jobs": {
-   "chance": 0.6088116745775103,
+   "chance": 0.6181429034355179,
    "known": null,
    "question": "Will unemployment stay steady?",
-   "answer": "61%",
+   "answer": "62%",
    "parts": [
     [
      "Unemployment",
@@ -86,7 +86,7 @@
     ],
     [
      "Past months",
-     "61%",
+     "62%",
      "How often unemployment stayed steady from a point like this one, going by every month since the 1950s."
     ]
    ],
@@ -105,11 +105,11 @@
  "look_back": {
   "right": 10,
   "of": 13,
-  "miss": 2.7,
+  "miss": 2.6,
   "first": 1976
  },
- "checked": "2026-12-22T05:27Z",
- "time": "12:27 AM ET",
+ "checked": "2026-12-22T05:28Z",
+ "time": "12:28 AM ET",
  "markets": [
   "Kalshi",
   "Polymarket"
