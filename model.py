@@ -20,8 +20,12 @@ Until the answers are in, each pillar has a chance of holding, worked out again 
 
 Out of the two comes the chance of winning: how often parties won when both held, and when one broke. Two more facts then
 move it, by half of what they were worth in the past: whether a president is running, and whether the party has been in
-office for just one term. The two-party vote and the electoral votes lean the way the pillars do: a tie when they are even,
-and the size of a usual win once one side is well ahead.
+office for just one term.
+
+The size of the win is a second question. The two-party vote starts from which way the pillars point, and then asks how
+much the economy grows and how far unemployment moves from the midterms to the election (expected, until the numbers are
+in), and whether a president is running again after one term. What each is worth is learned from every election since 1948.
+The electoral votes follow from the vote, state by state.
 
     python model.py      print the record and the reading
 """
@@ -36,11 +40,13 @@ DELEGATES = 2520                                         # at the party's conven
 NATION = -1.50                                           # the Democratic margin in the last popular vote, two-party
 LINE = 0.50                                              # the Sahm rule's own line
 MONTHS = range(1, 11)                                    # January to October: what is out before the vote
-HALF, EVEN = 12, 3                                       # vote size: years in which an election's weight halves, and the number of tied elections mixed in
+HALF, PULL = 12, 3.0                                     # the vote: years in which an election's weight halves, and how hard each number is held to zero
+NEUTRAL = 2.0                                            # yearly growth per person that neither helps nor hurts: about the average since 1950
+STATE = 4.0                                              # how far a state's margin usually strays from the nation's move, in points
 CURVE = (-0.5, 1.5)                                       # points between which the interest rate gap counts: a deeper dip or a wider gap says nothing more
 ODDS = 0.5                                               # the weight of the betting markets beside past races, when their prices are tight
 EXTRA = 0.5                                              # how much of what one term and no president running were worth is used
-LEAN = 4                                                 # how fast the vote estimate goes from a tie to the size of a usual win
+LEAN = 4                                                 # how fast the pillars' part of the vote goes from nothing to all of it as their chance leaves 50%
 SPREAD = 0.20                                            # how far the leader's share of the delegates still to come usually lands from what is expected
 NAME = {'R': 'Republicans', 'D': 'Democrats'}
 ADJ = {'R': 'Republican', 'D': 'Democratic'}
@@ -111,6 +117,12 @@ def solve(A, b):
     x = [0.0] * n
     for i in reversed(range(n)): x[i] = (A[i][n] - sum(A[i][c] * x[c] for c in range(i + 1, n))) / A[i][i]
     return x
+
+
+def line_fit(X, y, w, pull):
+    """A weighted straight-line fit, each number held to zero by its pull."""
+    k = len(X[0]); A = [[sum(wi * r[i] * r[j] for r, wi in zip(X, w)) + (pull[i] if i == j else 0.0) for j in range(k)] for i in range(k)]
+    return solve(A, [sum(wi * r[i] * v for r, v, wi in zip(X, y, w)) for i in range(k)])
 
 
 def expit(z): return 1 / (1 + math.exp(-max(-700, min(700, z))))
@@ -202,23 +214,30 @@ def lowest(gap, i):
 
 def surveys(path=os.path.join(D, 'survey.csv')):
     """The Survey of Professional Forecasters, oldest first: [(survey, first month it counts, unemployment last quarter, five
-    quarters on, {year: its average})]. A survey comes out in the middle of its quarter and counts from that month."""
+    quarters on, {year: its average}, growth over the next year)]. A survey comes out in the middle of its quarter and counts
+    from that month."""
     out = []; number = lambda x: float(x) if x not in ('', None) else None
     for r in table(path):
         y, q = int(r['survey'][:4]), int(r['survey'][5]); years = {y + k: number(r[c]) for k, c in enumerate(('this_year', 'next_year', 'in_two_years', 'in_three_years'))}
-        out.append((r['survey'], y * 12 + (q - 1) * 3 + 1, number(r['last_quarter']), number(r['five_quarters_on']), {k: v for k, v in years.items() if v is not None}))
+        out.append((r['survey'], y * 12 + (q - 1) * 3 + 1, number(r['last_quarter']), number(r['five_quarters_on']), {k: v for k, v in years.items() if v is not None}, number(r['growth'])))
     return sorted(out, key=lambda t: t[1])
 
 
+def outputs(path=os.path.join(D, 'output.csv')):
+    """Real output (GDP) per person: {quarter: dollars}, quarters counted from the year 0, so that month i lies in quarter i // 3"""
+    return {4 * int(r['quarter'][:4]) + int(r['quarter'][5]) - 1: float(r['gdp_per_person']) for r in table(path)}
+
+
 class Economy:
-    """The monthly figures: the unemployment rate, its jump, the gap between ten-year and three-month interest rates, and the
-    change in unemployment that forecasters expected."""
-    def __init__(self, rows=None, forecasts=None):
+    """The figures by month: the unemployment rate, its jump, the gap between ten-year and three-month interest rates, and what
+    professional forecasters expected. Output per person comes by the quarter."""
+    def __init__(self, rows=None, forecasts=None, output=None):
         rows = rows if rows is not None else table(os.path.join(D, 'monthly.csv')); number = lambda x: float(x) if x not in ('', None) else None; self.surveys = surveys() if forecasts is None else forecasts
         self.rate = {r['month']: number(r['unemployment']) for r in rows if number(r['unemployment']) is not None}
         self.gap = {index(r['month']): number(r['ten_year']) - number(r['three_month']) for r in rows if number(r['ten_year']) is not None and number(r['three_month']) is not None}
         self.jump = {index(m): j for m, j in jumps(self.rate).items()}; self.last = max(self.jump)
         self.low = {i: lowest(self.gap, i) for i in self.jump}; self.expected = {i: self.change(i) for i in self.jump}
+        self.output = outputs() if output is None else output; self.at = {index(m): r for m, r in self.rate.items()}; self.known = {}
 
     def survey(self, i): return next((s for s in reversed(self.surveys) if s[1] <= i), None)          # the newest survey out by month i
     def change(self, i):
@@ -251,6 +270,58 @@ class Economy:
         return expit(sum(a * c for a, c in zip(at(here), b)))
 
 
+    # ---- how much the economy moves from the midterms to the election
+    def facts(self, i):
+        """What forecasters expect of growth and of unemployment over the next year, and the smallest interest rate gap of the past one."""
+        if i not in self.known:
+            s = self.survey(i); low = lowest(self.gap, i); self.known[i] = s[5] if s else None, self.change(i), None if low is None else min(max(low, CURVE[0]), CURVE[1])
+        return self.known[i]
+
+    def quarter(self, i): return min(i // 3 - 1, max(self.output))                                   # the last quarter whose output is out once the unemployment rate for month i is
+
+    def ahead(self, i, n, what):
+        """What to expect over the n quarters (yearly growth per person) or n months (change in unemployment) after month i, from
+        every stretch as long that was over by then, by the three facts; and how much worse than expected the stretches went that
+        had a jump in what would be the election year, against those that did not."""
+        if (i, n, what) in self.known: return self.known[i, n, what]
+        grows = what == 'growth'; past = []
+        for j in range(index('1955-01'), i, 3):
+            if grows:
+                a = j // 3 - 1; end = 3 * (a + n) + 2
+                if a + n > self.quarter(i): break
+                v = min(max(100 * ((self.output[a + n] / self.output[a]) ** (4 / n) - 1), -3), 7)
+            else:
+                end = j + n
+                if end > i: break
+                if j not in self.at or end not in self.at: continue
+                v = min(max(self.at[end] - self.at[j], -3), 3)
+            year = [self.jump[k] for k in range(end - 8, end + 2) if k in self.jump and k <= i]; past.append((self.facts(j), v, max(year) >= LINE if year else False))
+        scale = []
+        for k in range(3):
+            x = [p[k] for p, *_ in past if p[k] is not None]
+            if len(x) < 2: scale.append((0.0, 1.0)); continue
+            mean = sum(x) / len(x); scale.append((mean, math.sqrt(sum((v - mean) ** 2 for v in x) / len(x)) or 1.0))
+        z = lambda f: [0.0 if v is None else (v - c) / d for v, (c, d) in zip(f, scale)]; usual = sum(v for _, v, _ in past) / len(past); w = 1 / (n if grows else max(1.0, n / 3))      # stretches that overlap share most of what happened
+        b = line_fit([z(f) for f, _, _ in past], [v - usual for _, v, _ in past], [w] * len(past), [5.0] * 3); guess = lambda f: usual + sum(p * q for p, q in zip(b, z(f)))
+        off = {True: [], False: []}; [off[j].append(v - guess(f)) for f, v, j in past]; worse = sum(off[True]) / len(off[True]) - sum(off[False]) / len(off[False]) if off[True] and off[False] else 0.0
+        self.known[i, n, what] = guess(self.facts(i)), worse; return self.known[i, n, what]
+
+    def since_midterms(self, year, i):
+        """{'growth': yearly growth per person, 'rise': change in unemployment} from the summer of the midterm year to the summer of
+        the election year, as known in month i and expected for what is left of it; each with what a jump would add to it."""
+        a, b, k = 4 * year - 6, 4 * year + 2, self.quarter(i); out = {}                       # third quarter to third quarter
+        if a not in self.output and k >= a: out['growth'] = NEUTRAL, 0.0                                 # 1948: output is not counted that far back
+        elif k >= b: out['growth'] = 100 * ((self.output[b] / self.output[a]) ** (4 / (b - a)) - 1), 0.0
+        else:
+            left = b - max(k, a); g, worse = self.ahead(i, b - k, 'growth'); done = math.log(self.output[k] / self.output[a]) if k > a else 0.0
+            out['growth'] = 100 * (math.exp((done + left / 4 * math.log(1 + g / 100)) * 4 / (b - a)) - 1), worse * left / (b - a)
+        a, b = 12 * year - 16, 12 * year + 8; here = max((m for m in self.at if m <= i), default=None)          # September to September
+        if a not in self.at and i >= a: out['rise'] = 0.0, 0.0
+        elif i >= b: out['rise'] = self.at[b] - self.at[a], 0.0
+        else: u, worse = self.ahead(here, b - here, 'rise'); out['rise'] = u + (self.at[here] - self.at[a] if here > a else 0.0), worse
+        return out
+
+
 # ---------------------------------------------------------------- the two together
 def wins(rows, year=YEAR):
     """How often the party in power won, before `year`, when both pillars held and when one broke."""
@@ -271,37 +342,56 @@ def chance(rows, both, year=YEAR, one_term=None, open_race=None):
     a, b = wins(rows, year); p = both * a + (1 - both) * b; return p, expit(logit(p) + EXTRA * extra(rows, year, one_term, open_race))
 
 
-def size(rows, year=YEAR, even=EVEN):
-    """The popular vote margin of the party in power: won by this much if both pillars hold, lost by this much if one breaks.
-    Recent elections count more, and a few tied ones are mixed in, because smaller guesses have come closer."""
-    past = [(0.5 ** ((year - e['year']) / HALF), e['vote'] if held(e) else -e['vote']) for e in rows if e['year'] < year]
-    return sum(w * v for w, v in past) / (sum(w for w, _ in past) + even)
+def lean(rows, pillars, year=YEAR):
+    """Which way the pillars point, from -1 (a loss) through 0 (even) to 1 (a win), given the chance they alone give."""
+    a, b = wins(rows, year); return max(-1.0, min(1.0, LEAN * 2 * (pillars - 0.5) / (a - b)))
 
 
-def lean(rows, pillars, final, year=YEAR):
-    """Where the estimate stands between losing (-1), a tie (0) and winning (1) by the usual size. It follows the pillars' chance,
-    and stays at a tie rather than contradict the final one."""
-    a, b = wins(rows, year); x = max(-1.0, min(1.0, LEAN * 2 * (pillars - 0.5) / (a - b)))
-    return x if (x > 0) == (final > 0.5) else 0.0
+FIRST_VOTE = 1948                                        # the vote is learned from here on: the first election with monthly unemployment
+def pushes(pillars, growth, rise, again):
+    """What the vote is worked out from: a constant, which way the pillars point, growth above or below neutral, falling
+    unemployment, and a president running again after one term. A boom, a slump or a leap counts only up to a point."""
+    return [1.0, pillars, min(max(growth, -1.0), 5.0) - NEUTRAL, -min(max(rise, -2.0), 2.0), float(again)]
+
+
+def worth(rows, eco, year=YEAR):
+    """What each of the pushes was worth, in points of the vote, in the elections before `year`. Recent ones count more."""
+    past = [e for e in rows if FIRST_VOTE <= e['year'] < year]; X = []
+    for e in past:
+        m = eco.since_midterms(e['year'], index(f"{e['year']}-12")); X.append(pushes(1.0 if held(e) else -1.0, m['growth'][0], m['rise'][0], e['years'] == 4 and e['president_ran']))
+    return line_fit(X, [e['vote'] / 2 for e in past], [0.5 ** ((year - e['year']) / HALF) for e in past], [PULL] * 5)
+
+
+def vote_share(b, *facts): return 50 + sum(p * q for p, q in zip(b, pushes(*facts)))              # of the party in power, in percent of the two parties' vote
 
 
 def states(path=os.path.join(D, LAST_MAP)):
-    return [(r['state'], int(r['electoral_votes']), float(r['democratic_margin'])) for r in table(path)]
+    """The last map: [(state, electoral votes, its Democratic margin less the nation's)]"""
+    return [(r['state'], int(r['electoral_votes']), float(r['democratic_margin']) - NATION) for r in table(path)]
+
+
+def past_maps(path=os.path.join(D, 'past_maps.csv')):
+    """{year: ({state: electoral votes}, {state: its Democratic margin less the nation's}, Democratic electoral votes)} since 1972. The
+    electoral votes are the ones the states cast by their vote, without the few electors who broke ranks."""
+    out = {}
+    for r in table(path):
+        v, lead, d = out.setdefault(int(r['year']), ({}, {}, [0.0])); n, s = float(r['electoral_votes']), float(r['democratic_share']); v[r['state']] = n; lead[r['state']] = 2 * (s - float(r['nation'])); d[0] += n * (s > 50)
+    return {y: (v, lead, d[0]) for y, (v, lead, d) in out.items()}
 
 
 def electoral_votes(democratic_margin, last=None):
-    """(Democratic, Republican) electoral votes if every state moves from the last map by as much as the nation."""
-    last = last or states(); move = democratic_margin - NATION
-    d = sum(v for _, v, m in last if m + move > 0)
-    return d, sum(v for _, v, _ in last) - d
+    """(Democratic, Republican) electoral votes to expect if every state moves with the nation from the last map. A state close to
+    the line counts for both sides, by how often it would fall to each when states stray by the usual amount (STATE)."""
+    last = last or states(); total = sum(v for _, v, _ in last); d = round(sum(v * NormalDist().cdf((lead + democratic_margin) / STATE) for _, v, lead in last)); return d, round(total) - d
 
 
 FIRST_LOOK = 1976                                        # the first election with enough months before it to read
-def look_back(rows, noms, swings, eco, t, settled=False):
+def look_back(rows, noms, swings, eco, t, settled=False, maps=None):
     """The same reading, as far ahead of each election since 1976 as this one is of its own, from what came before it. The
     betting markets and the delegate count are not in it: there is no long record of either. One line an election: year,
-    party in power, its chance, the share of the vote guessed for it, the share it got, did it win."""
-    out = []
+    party in power, its chance, the share of the vote guessed for it and the share it got, did it win, the electoral votes
+    guessed for it and the ones it got."""
+    out = []; maps = maps or past_maps()
     for e in (e for e in rows if e['year'] >= FIRST_LOOK):
         y = e['year']; at = t - 12 * (YEAR - y); start = index(f'{y}-01'); seen = max(0, min(len(MONTHS), at - start + 1))
         if e['jump_month'] and e['jump_month'] <= seen: p2 = 0.0
@@ -309,7 +399,10 @@ def look_back(rows, noms, swings, eco, t, settled=False):
         else: p2 = eco.steady(at, max(1, start - at), len(MONTHS) - seen)
         ran = e['president_ran'] or month(at) < RAN_UNTIL.get(y, '')
         both = p2 * (float(e['united']) if settled else unite(noms, y, e['party'], not ran, swings.get((y, e['party']))))
-        pillars, p = chance(rows, both, y, e['years'] == 4, not e['president_ran']); out.append([y, e['party'], round(p, 3), round(50 + size(rows, y) * lean(rows, pillars, p, y) / 2, 1), round(50 + e['vote'] / 2, 1), e['won']])
+        pillars, p = chance(rows, both, y, e['years'] == 4, not e['president_ran']); m = eco.since_midterms(y, at)
+        v = vote_share(worth(rows, eco, y), lean(rows, pillars, y), m['growth'][0], m['rise'][0], e['years'] == 4 and ran); sign = 1 if e['party'] == 'D' else -1
+        now, before = maps[y], maps[y - 4]; d, r = electoral_votes(sign * 2 * (v - 50), [(s, n, before[1][s]) for s, n in now[0].items() if s in before[1]]); got = now[2] if sign == 1 else sum(now[0].values()) - now[2]
+        out.append([y, e['party'], round(p, 3), round(v, 1), round(50 + e['vote'] / 2, 1), e['won'], d if sign == 1 else r, round(got)])
     return out
 
 
@@ -318,11 +411,11 @@ def whole(p): return min(99, max(1, round(100 * p)))     # a chance in whole per
 def day_name(d): return f'{calendar.month_name[d.month]} {d.day}, {d.year}'
 def month_name(m): return f'{calendar.month_name[int(m[5:7])]} {m[:4]}'
 def an(n): return f"{'an' if str(n)[0] == '8' or n in (11, 18) else 'a'} {n}%"
+def plus(x): return 'No effect' if abs(x) < 0.05 else ('+' if x > 0 else '\u2212') + f'{abs(x):.1f}'
 def signed(x, places=2): return f'{0.0 if abs(x) < 0.5 * 10 ** -places else x:.{places}f}'.replace('-', '\u2212')
 def far(n):
     """So many months, the way people say it."""
-    if n % 12 == 0 and n: return {12: 'a year', 24: 'two years', 36: 'three years'}.get(n, f'{n // 12} years')
-    return f'{n} months' if n != 1 else 'a month'
+    return {1: 'One month', 12: 'One year', 24: 'Two years'}.get(n, f'{n} months')
 def listed(words): return words[0] if len(words) == 1 else ', '.join(words[:-1]) + ' and ' + words[-1]
 
 
@@ -380,6 +473,27 @@ def jobs_pillar(eco, jobs, gap):
             'jump': jump, 'rate': rate, 'month': month_name(m), 'peak': peak, 'seen': seen, 'forecast': ahead}
 
 
+def vote_now(rows, eco, t, both, steady, pillars):
+    """The vote of the party in power: (its share now, its share if both pillars hold, its share if one breaks, where the first
+    comes from). If both hold there was no jump, so the economy did better than expected; if one breaks it likely did worse."""
+    b = worth(rows, eco); x = lean(rows, pillars); m = eco.since_midterms(YEAR, t); (g, dg), (u, du) = m['growth'], m['rise']; again = YEARS == 4 and not OPEN
+    calm = [v - (1 - steady) * d for v, d in m.values()]; rough = [(v - both * c) / (1 - both) if both < 0.999 else v + d for (v, d), c in zip(m.values(), calm)]
+    now, stood, broke = vote_share(b, x, g, u, again), vote_share(b, 1.0, *calm, again), vote_share(b, -1.0, *rough, again)
+    _, _, grow, fall, _ = pushes(x, g, u, again); worths = [round(b[1] * x, 1), round(b[2] * grow, 1), round(b[3] * fall, 1), round(b[4] * again, 1)]; soon = eco.quarter(t) < 4 * YEAR + 2; due = 'Expected: ' if soon else ''
+    parts = [['Start', f'{round(now, 1) - sum(worths):.1f}%', 'What the party in power gets when nothing pushes either way.'],
+             ['Pillars', plus(worths[0]), f'{an(whole(both)).capitalize()} chance that both hold. Holding adds {b[1]:.1f}, breaking takes off {b[1]:.1f}, and the estimate leans to the likelier one.' if 0 < both < 1 else 'Both held.' if both else 'One broke.'],
+             ['Growth', plus(worths[1]), f"{due}{signed(g, 1)}% a year per person from the midterms to the election. About {NEUTRAL:.0f}% is neutral."],
+             ['Unemployment', plus(worths[2]), due + ('about the same' if abs(u) < 0.05 else f"{abs(u):.1f} points {'higher' if u > 0 else 'lower'}") + (' at the election as at the midterms.' if abs(u) < 0.05 else ' at the election than at the midterms.')],
+             ['President', plus(worths[3]) if again else 'None', f'Running again after one term adds {b[4]:.1f}.' + ('' if again else ' No president is running this time.')]]
+    return now, stood, broke, parts
+
+
+def tested(lines):
+    """The record of one set of past readings."""
+    n = len(lines); mean = lambda v: sum(v) / n
+    return {'lines': lines, 'of': n, 'right': sum((l[2] > 0.5) == l[5] for l in lines), 'missed': [l[0] for l in lines if (l[2] > 0.5) != l[5]], 'miss': round(mean([abs(l[3] - l[4]) for l in lines]), 1), 'near': sum(abs(l[3] - l[4]) <= 2 for l in lines), 'votes_miss': round(mean([abs(l[6] - l[7]) for l in lines]))}
+
+
 def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None):
     """Everything the page shows about the next election.
     party   {'united': None, True or False, 'why': a sentence, 'markets': None or {'names': [[name, chance of the nomination]] from
@@ -388,13 +502,11 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None):
             {'leader', 'won', 'awarded', 'total'}}
     jobs    [(YYYY-MM, jump, unemployment rate)], oldest first
     gap     {'low': the smallest gap of the past twelve months, 'now': the latest, 'date': its day}"""
-    swings = swings or midterm_swings(); noms = noms or nominations(rows, swings); r = record(rows); us, rival = PARTY, OTHER[PARTY]
+    swings = swings or midterm_swings(); noms = noms or nominations(rows, swings); r = record(rows); us, rival = PARTY, OTHER[PARTY]; t = index(jobs[-1][0])
     one, two = party_pillar(noms, swings, party), jobs_pillar(eco, jobs, gap); both = one['chance'] * two['chance']; pillars, p = chance(rows, both)
-    c = size(rows); sign = 1 if PARTY == 'D' else -1; cases = {}
-    for key, m in (('stood', sign * c), ('broke', -sign * c)):
-        d, rep = electoral_votes(m); cases[key] = {'vote': {'D': round(50 + m / 2, 1), 'R': round(50 - m / 2, 1)}, 'votes': {'D': d, 'R': rep}}
-    x = lean(rows, pillars, p); d = round((1 + x) / 2 * cases['stood']['votes']['D'] + (1 - x) / 2 * cases['broke']['votes']['D']); total = sum(cases['stood']['votes'].values())
-    vote = {'D': round(50 + sign * c * x / 2, 1)}; vote['R'] = round(100 - vote['D'], 1); votes = {'D': d, 'R': total - d}
+    now, stood, broke, vote_parts = vote_now(rows, eco, t, both, two['chance'], pillars); sign = 1 if PARTY == 'D' else -1
+    shares = lambda v: {us: round(v, 1), rival: round(100 - round(v, 1), 1)}; seats = lambda v: dict(zip('DR', electoral_votes(sign * 2 * (v - 50))))
+    cases = {k: {'vote': shares(v), 'votes': seats(v)} for k, v in (('stood', stood), ('broke', broke))}; vote, votes = shares(now), seats(now); total = sum(votes.values())
     odds = {us: whole(p)}; odds[rival] = 100 - odds[us]; side = max('RD', key=lambda s: odds[s]); top = odds[side]
     if top > 50: votes[side] = max(votes[side], total // 2 + 1); votes[OTHER[side]] = total - votes[side]          # never more electoral votes for the side with the smaller chance
     called = one['known'] is False or two['known'] is False or (one['known'] and two['known'])
@@ -407,10 +519,12 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None):
     else: text = f"{NAME[side]} have {an(top)} chance of winning the White House in {YEAR}, and {NAME[OTHER[side]]} have {100 - top}%."
     text += f" Estimated vote: {NAME[side]} {vote[side]:.1f}%, {NAME[OTHER[side]]} {vote[OTHER[side]]:.1f}%." if vote['D'] != vote['R'] else ' Estimated vote: a tie.'
     how = 'Both pillars held.' if called and one['known'] and two['known'] else 'A pillar has broken.' if called else f'There is {an(whole(both))} chance that both pillars hold.'
-    t = index(jobs[-1][0]); look = look_back(rows, noms, swings, eco, t, one['known'] is not None)
+    if max('RD', key=lambda s: vote[s]) != side and vote['D'] != vote['R']: how += ' The vote and the White House lean different ways here, which can happen when a race is this close.'
+    ahead, settled = index(f'{YEAR}-11') - t, one['known'] is not None; past = lambda i, s: tested(look_back(rows, noms, swings, eco, i, s))
+    looks = [dict(past(t, settled), when=f'{far(ahead)} before' if ahead > 1 else 'Right before')] + ([dict(past(index(f'{YEAR - 1}-11'), False), when='One year before')] if ahead > 14 else []) + ([dict(past(index(f'{YEAR}-10'), True), when='Right before')] if ahead > 1 else [])
     return {'year': YEAR, 'party': PARTY, 'date': today.isoformat(), 'date_words': day_name(today), 'kind': kind, 'call': side, 'headline': head, 'text': text, 'chance': odds, 'vote': vote, 'votes': votes, 'cases': cases,
-            'both': whole(both) if not called else round(100 * both), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap,
-            'look_back': {'right': sum((l[2] > 0.5) == l[5] for l in look), 'of': len(look), 'miss': round(sum(abs(l[3] - l[4]) for l in look) / len(look), 1), 'tie': round(sum(abs(50 - l[4]) for l in look) / len(look), 1), 'first': FIRST_LOOK, 'ahead': index(f'{YEAR}-11') - t, 'lines': look}, 'usual': round(50 + size(rows, even=0) / 2, 1), 'most': round(50 + c / 2, 1)}
+            'both': whole(both) if not called else round(100 * both), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts,
+            'look_back': {'first': FIRST_LOOK, 'ahead': ahead, 'tie': round(sum(abs(50 - l[4]) for l in looks[0]['lines']) / looks[0]['of'], 1), 'sets': looks}}
 
 
 BARRED = (1960, 1988, 2000, 2008, 2016)                  # the president could not run again: the 22nd Amendment

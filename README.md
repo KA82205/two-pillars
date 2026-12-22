@@ -53,31 +53,46 @@ It starts from how often parties won when both pillars held (21 of 23) and when 
 | One term in office | 7 of 10 |
 | Two terms or more | 1 of 9 |
 
-Both at once, as in 2028, has happened twice since 1860: in 1896 and 2024. The party in power lost both times. The two facts are weighed on every election since 1860 and used at half strength. That made the chance closer at every distance tested, but the evidence is thin: shuffled at random, they did as well 9% of the time. They made the vote share worse, so they are not used there.
+Both at once, as in 2028, has happened twice since 1860: in 1896 and 2024. The party in power lost both times. The two facts are weighed on every election since 1860 and used at half strength. That made the chance closer at every distance tested, but the evidence is thin: shuffled at random, they did as well 9% of the time. For the vote share only one combination helped, a president running again after one term, so that is the one used there.
 
 ## The vote share and the electoral votes
 
-- **Two-party vote.** It starts from a tie and moves toward the side that the pillars favor. It stops at the size of a usual win: past margins when the pillars did the same, with recent ones counting more (the weight halves every 12 years), mixed with three tied elections. That trims a usual win from 52.0% to 51.1%, because trimmed estimates came closer in the past. The full size is reached when the chance is about 60%. It never gives the vote to one party and the White House to the other.
-- **Electoral votes.** The 2024 map with every state moved by as much as the nation, once for a usual win and once for a usual loss. The estimate stands between the two as far as the vote does.
+**Two-party vote.** The pillars say who is favored. The economy since the midterms says by how much. Five numbers, for the party in power:
 
-Run the same way before each election since 1976, from what was known then and without the betting markets or the delegates:
+| | Worth in December 2026 |
+|---|---|
+| Start: what it gets when nothing pushes either way | 50.3% |
+| Pillars: both hold, or one breaks | +0.5 or -0.5 |
+| Growth: output per person from the midterms to the election, for every point a year above 2% | +0.7 |
+| Unemployment: its change from the midterms to the election, for every point it falls | +0.8 |
+| A president running again after one term | +0.5 |
 
-| | Winners picked | Vote share missed by |
-|---|---|---|
-| Two years before | 10 of 13 | 2.2 points on average |
-| June of the year before | 11 of 13 | 2.0 |
-| The December before | 10 of 13 | 1.9 |
-| March of the year | 11 of 13 | 1.6 |
-| Both answers in | 12 of 13 | 1.8 |
+They are learned from every election since 1948. Recent ones count more (the weight halves every 12 years), and each number is pulled toward zero, so that a few elections cannot make it large. Until the pillars are settled, their part leans to the likelier side; the full size is reached when the chance is about 60%.
 
-Guessing a tie every time misses by 3.0. The method was chosen in 2026, knowing these results, so expect bigger misses from now on.
+Growth and unemployment are expectations until the numbers are in. What professional forecasters expect for the next year and the gap between long and short interest rates are turned into an expectation for the whole stretch, by what followed in the past. Two years ahead that misses growth by 1.3 points a year, where the plain average misses by 1.6, and the change in unemployment by 1.2 points, against 1.5. If both pillars hold there was no jump, so that case expects a better economy; if one breaks, a worse one.
+
+**Electoral votes.** Every state moves with the nation from the 2024 map. Each state's votes are split by the chance that either side carries it, with an error of 4 points in the margin, so close states count for both. The side with the better chance of winning never gets fewer than 270.
+
+Run the same way before each election since 1976, with only numbers from before that point and without the betting markets or the delegates:
+
+| | Winners picked | Vote share missed by | Within 2 points | Electoral votes missed by |
+|---|---|---|---|---|
+| Two years before | 10 of 13 | 2.1 points on average | 8 of 13 | 63 on average |
+| June of the year before | 11 of 13 | 1.7 | 8 of 13 | 48 |
+| One year before | 10 of 13 | 1.4 | 8 of 13 | 46 |
+| March of the year | 11 of 13 | 1.4 | 9 of 13 | 43 |
+| Right before | 12 of 13 | 1.1 | 12 of 13 | 27 |
+
+Guessing a tie every time misses by 3.0. The one big miss right before the vote is 2000 (4.1 points). The economic numbers are today's, corrected since, and the method was chosen in 2026, knowing these results, so expect bigger misses from now on.
+
+**What growth and unemployment added.** At first the vote went by the pillars alone. Right before the vote that missed by 1.8 points; now it misses by 1.1 and is closer in 9 of 13 elections. Two years before, nobody knows the economy yet, and the gain is small: 2.2 to 2.1, closer in 6 of 13. Shuffled at random among the elections, growth did as well in 0.5% of tries, and the two together in 0.1%.
 
 ## What was tried and left out
 
 - **Time in office as a third pillar.** Making the party be in its first term fixes 2000 but breaks 1988 (still 18 of 19), and drops the older test from 20 of 23 to 12. It only moves the chance a little, as above.
 - **The favorite's odds.** In the 18 open races since 1972, the size of an early lead did not tell which parties would unite. The page shows the odds, but only the delegate markets count.
 - **Other factors.** Of 44 tested, a united party and no recession were the only two that held up both before and after 1950.
-- **Growth, unemployment change and the rest in the vote share.** Adding the change in unemployment helped the average, but only by fixing 1976, 1984 and 2008; it was better in 7 of 17 elections, so it was left out.
+- **Other facts for the vote share.** Approval ratings, inflation, consumer sentiment, stock prices and the last election's result added little or nothing once growth and unemployment were in. The midterm vote for the House helped a little two years ahead and hurt closer in.
 
 ## How it updates
 
@@ -87,6 +102,7 @@ Once a month, when the jobs report comes out (8:30 in the morning, Eastern, usua
 
 - **Unemployment:** FRED (`SAHMREALTIME`, `UNRATE`). If FRED cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it.
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
+- **Output per person:** FRED (`A939RX0Q048SBEA`), a new quarter every three months.
 - **Forecasts:** the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia, four times a year), from the copy that [Misery and Momentum](https://github.com/KA82205/misery-and-momentum) keeps and checks.
 - **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out.
 - **Delegates:** [The Green Papers](https://www.thegreenpapers.com/).
@@ -105,12 +121,13 @@ Once a month, when the jobs report comes out (8:30 in the morning, Eastern, usua
 | `data/elections.csv` | all 42 elections: both pillars, the jump, the result and the popular vote |
 | `data/midterms.csv`, `data/open_races.csv` | House seats before and after each midterm; every open nomination since 1972 |
 | `data/monthly.csv` | unemployment, ten-year and three-month rates by month |
-| `data/survey.csv` | the professional forecasters' unemployment forecasts, every quarter since 1968 |
-| `data/map_2024.csv` | the 2024 result in every state |
+| `data/output.csv` | real output per person, every quarter since 1947 |
+| `data/survey.csv` | what professional forecasters expected for unemployment and growth, every quarter since 1968 |
+| `data/map_2024.csv`, `data/past_maps.csv` | the 2024 result in every state; the results in every state since 1972 |
 | `data/live.json`, `data/history.csv` | the last odds, rates and delegates read; one line for every update |
 | `docs/` | the site, and `docs/data.json`, the current reading |
 | `tests/` | `python -m unittest discover tests` |
 
 ## Sources
 
-[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/category/elections/2028/overview), [The Green Papers](https://www.thegreenpapers.com/), and the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state). Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).
+[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [output per person](https://fred.stlouisfed.org/series/A939RX0Q048SBEA) (Bureau of Economic Analysis), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/category/elections/2028/overview), [The Green Papers](https://www.thegreenpapers.com/), the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state), and past results by state from [The Margin](https://github.com/KA82205/the-margin), with New York from 1976 to 2016 taken from [The Economist's table](https://github.com/TheEconomist/us-potus-model), because there a candidate's votes are spread over several party lines. Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).

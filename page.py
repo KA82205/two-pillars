@@ -4,7 +4,7 @@ import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'party_parts', 'jobs_parts', 'chart', 'fit_rows', 'marks')      # these are markup already
+RAW = ('data', 'party_parts', 'jobs_parts', 'chart', 'fit_rows', 'marks', 'vote_parts', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
 EDGES = (44, 60)                                         # the Republican share of the vote at the two ends of the chart of past estimates
 ENOUGH = 3                                               # updates in the log before the line of past readings is drawn
 safe = lambda s: html.escape(str(s), quote=True)
@@ -30,33 +30,42 @@ MARKS = ((45, 'D 55%'), (50, '50%'), (55, 'R 55%'), (60, '60%'))
 def place(share): return 100 * (min(max(share, EDGES[0]), EDGES[1]) - EDGES[0]) / (EDGES[1] - EDGES[0])
 
 
-def fit_rows(lines):
-    """One row for every past election, the newest first: where the estimate was, where the result came out, how far apart they were."""
-    out = []
-    for year, party, _, guess, got, _ in sorted(lines, reverse=True):
-        r = lambda x: x if party == 'R' else 100 - x; a, b = place(r(guess)), place(r(got)); side = 'R' if r(got) > 50 else 'D'
-        words = lambda x: f"{M.NAME['R' if x >= 50 else 'D']} {max(x, 100 - x):.1f}%"
-        out.append(f'<tr><th scope="row">{year}</th><td><div class="plot"><span class="seen">Estimate: {words(r(guess))}. Result: {words(r(got))}.</span><i style="left:{min(a, b):.1f}%;width:{abs(a - b):.1f}%"></i><b class="dot {side}" style="left:{b:.1f}%"></b><b class="dot g{f" {side}" if abs(guess - got) < 0.35 else ""}" style="left:{a:.1f}%"></b></div></td><td>{abs(guess - got):.1f}</td></tr>')
+def each(texts): return safe(texts[0]) if len(set(texts)) == 1 else ''.join(f'<span class="s{k}">{safe(t)}</span>' for k, t in enumerate(texts))          # one text for every distance; the page shows the one that is picked
+
+
+def fit_rows(sets):
+    """One row for every past election, the newest first: where the estimate was at each distance, where the result came out, how far apart they were."""
+    out = []; words = lambda x: f"{M.NAME['R' if x >= 50 else 'D']} {max(x, 100 - x):.1f}%"
+    for same in sorted(zip(*(s['lines'] for s in sets)), reverse=True):
+        year, party, _, _, got, *_ = same[0]; r = lambda x: x if party == 'R' else 100 - x; b = place(r(got)); css, text = [], []
+        for k, line in enumerate(same):
+            a = place(r(line[3])); css.append(f'--g{k}:{a:.1f}%;--l{k}:{min(a, b):.1f}%;--n{k}:{abs(a - b):.1f}%'); text.append(f'Estimate: {words(r(line[3]))}.')
+        out.append(f'<tr><th scope="row">{year}</th><td><div class="plot" style="{";".join(css)}"><span class="seen">{each(text)} Result: {words(r(got))}.</span><i></i><b class="dot g"></b><b class="dot {"R" if r(got) > 50 else "D"}" style="left:{b:.1f}%"></b></div></td><td>{each([f"{abs(l[3] - got):.1f}" for l in same])}</td></tr>')
     return ''.join(out)
+
+
+def when(sets):
+    """The choice of how long before the vote, as a row of buttons."""
+    if len(sets) < 2: return ''
+    return '<fieldset class="when"><legend class="seen">How long before the vote</legend>' + ''.join(f'<label><input type="radio" name="when" id="w{k}"{"" if k else " checked"}>{safe(s["when"])}</label>' for k, s in enumerate(sets)) + '</fieldset>'
 
 
 def fields(rows, d, log=()):
     """Every figure and sentence the page's own text uses, by the name it has in site.html."""
-    r = M.record(rows); of = lambda k: f'{r[k][0]} of {r[k][1]}'; one, two = d['pillars']['party'], d['pillars']['jobs']; look = d['look_back']
+    r = M.record(rows); of = lambda k: f'{r[k][0]} of {r[k][1]}'; one, two = d['pillars']['party'], d['pillars']['jobs']; look = d['look_back']; sets = look['sets']
     f = {k: of(k) for k in ('new', 'old', 'all', 'vote_new', 'vote_all', 'stood_new', 'broke_new', 'stood_old', 'broke_old', 'stood', 'broke', 'stood_vote')}
     f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], text=d['text'], date=d['date_words'], next=d.get('next', ''),
              sign=('lean ' if d['kind'] in ('lean', 'likely') else '') + (d['call'] if d['kind'] != 'even' else 'even'), flag='--rep' if d['party'] == 'R' else '--dem', party=M.NAME[d['party']], rival=M.NAME[M.OTHER[d['party']]], side=d['party'],
-             how=d['how'], both=d['both'], broken=100 - d['both'], look_right=look['right'], look_of=look['of'], look_miss=f"{look['miss']:.1f}", look_tie=f"{look['tie']:.1f}", look_first=look['first'], ahead=M.far(look['ahead']) if look['ahead'] > 0 else 'right',
-             usual=f"{d['usual']:.1f}", most=f"{d['most']:.1f}", middle=f'{place(50):.2f}',
+             how=d['how'], both=d['both'], broken=100 - d['both'], first_vote=M.FIRST_VOTE, vote_us=f"{d['vote'][d['party']]:.1f}", look_of=sets[0]['of'], look_tie=f"{look['tie']:.1f}", look_first=look['first'], off_vote=f"{sets[0]['miss']:.1f} points", off_votes=sets[0]['votes_miss'], middle=f'{place(50):.2f}',
              jump=M.signed(max(two['jump'], 0) if abs(two['jump']) < 0.05 else two['jump']), jump_at=f"{min(1, max(0, two['jump'] / 0.6)) * 100:.1f}")
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'
         f.update({f'q{n}': p['question'], f'answer{n}': p['answer'], f'fill{n}_y': f'{414 - tall:.1f}', f'fill{n}_h': f'{tall:.1f}', f'state{n}': f'{state}{n}' if state else ''})
-    lead = max(d['vote'].values()) - 50; us, was, now = M.NAME[d['party']], d['pillars_only'], d['chance'][d['party']]
-    f.update({k: f'{v[0]} of {v[1]}' for k, v in d['facts'].items() if k != 'both'}, nudge=f'Together, the two facts move {us} from {was}% to {now}%.' if was != now else f'Together, the two facts leave {us} at {now}%.',
-             room=f"The average miss is bigger than the {lead:.1f}-point edge it gives {M.NAME[max('DR', key=lambda s: d['vote'][s])]} now, so the vote could still go either way." if 0 < lead < look['miss'] else 'It calls the popular vote a tie for now.' if lead <= 0 else '')
-    missed = [str(l[0]) for l in look['lines'] if (l[2] > 0.5) != l[5]]; f['look_wrong'] = f'It missed {M.listed(missed)}.' if missed else 'It missed none.'
-    f.update(fit_rows=fit_rows(look['lines']), marks=''.join(f'<span style="left:{place(x):.2f}%">{w}</span>' for x, w in MARKS), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']), chart=chart(log, d['party']))
+    us, was, now = M.NAME[d['party']], d['pillars_only'], d['chance'][d['party']]
+    f.update({k: f'{v[0]} of {v[1]}' for k, v in d['facts'].items() if k != 'both'}, nudge=f'Together, the two facts move {us} from {was}% to {now}%.' if was != now else f'Together, the two facts leave {us} at {now}%.')
+    picked = lambda s: f"It picked {s['right']} of {s['of']} White House winners" + (f" and missed {M.listed([str(y) for y in s['missed']])}." if s['missed'] else '.')
+    f.update(fit_rows=fit_rows(sets), when=when(sets), look_miss=each([f"{s['miss']:.1f}" for s in sets]), look_near=each([str(s['near']) for s in sets]), look_right=each([picked(s) for s in sets]))
+    f.update(vote_parts=''.join(f'<div><dt>{safe(a)}</dt><dd>{safe(b)}</dd><dd>{safe(c)}</dd></div>' for a, b, c in d['vote_parts']), marks=''.join(f'<span style="left:{place(x):.2f}%">{w}</span>' for x, w in MARKS), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']), chart=chart(log, d['party']))
     f.update(chance_d=d['chance']['D'], chance_r=d['chance']['R'], vote_d=f"{d['vote']['D']:.1f}", vote_r=f"{d['vote']['R']:.1f}", votes_d=d['votes']['D'], votes_r=d['votes']['R'], votes_w=f"{100 * d['votes']['D'] / sum(d['votes'].values()):.1f}")
     for k, c in d['cases'].items():
         s = max('DR', key=lambda x: c['vote'][x]); f.update({f'if_{k}_who': M.NAME[s], f'if_{k}_side': s, f'if_{k}_vote': f"{c['vote'][s]:.1f}", f'if_{k}_votes': c['votes'][s]})

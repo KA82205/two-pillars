@@ -5,8 +5,9 @@ and put together again.
                    cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it
   interest rates   ten-year and three-month Treasury rates: by the month (FRED, GS10 and TB3MS), and by the day for the month
                    that is not over (DGS10 and DTB3)
-  forecasts        unemployment as the Survey of Professional Forecasters expects it (Federal Reserve Bank of Philadelphia,
-                   four times a year), from the copy that Misery and Momentum keeps and checks
+  output           real GDP per person, by the quarter (FRED, A939RX0Q048SBEA)
+  forecasts        unemployment and growth as the Survey of Professional Forecasters expects them (Federal Reserve Bank of
+                   Philadelphia, four times a year), from the copy that Misery and Momentum keeps and checks
   betting odds     who wins the party's nomination, on Polymarket and Kalshi: the average of the two, or the one that answers.
                    From Kalshi also how many delegates each candidate will win, and who wins each state's primary
   delegates        The Green Papers' count for the party, and the convention's first ballot once it has voted
@@ -130,6 +131,26 @@ def from_treasury(today, read=get):
     since = (today.replace(day=1) - datetime.timedelta(days=70)).isoformat()
     ten, bill = by_day(read(FRED.format('DGS10', since)), 'DGS10'), by_day(read(FRED.format('DTB3', since)), 'DTB3')
     return series(read(FRED.format('GS10', '1953-04-01')), 'GS10'), series(read(FRED.format('TB3MS', '1948-01-01')), 'TB3MS'), {d: round(ten[d] - bill[d], 2) for d in ten if d in bill}
+
+
+# ---------------------------------------------------------------- output
+def from_output(read=get):
+    """Real GDP per person, {'YYYYQn': dollars}"""
+    return {f'{m[:4]}Q{(int(m[5:]) + 2) // 3}': v for m, v in series(read(FRED.format('A939RX0Q048SBEA', '1947-01-01')), 'A939RX0Q048SBEA').items()}
+
+
+def check_output(new, old, today):
+    """The quarters as [(quarter, dollars)], after the checks. The whole series is restated every few years, in the dollars of a
+    later year, so what is compared with the kept one is growth."""
+    num = lambda q: 4 * int(q[:4]) + int(q[5]) - 1; rows = sorted(new.items()); had = {q: float(v) for q, v in old}
+    if len(rows) < 300 or [num(q) for q, _ in rows] != list(range(num(rows[0][0]), num(rows[0][0]) + len(rows))): raise Held('output: quarters are missing')
+    for (_, a), (q, b) in zip(rows, rows[1:]):
+        if a <= 0 or not 0.85 < b / a < 1.15: raise Held(f'output: {q} cannot be right')
+    for (p, a), (q, b) in zip(rows[:-16], rows[8:-8]):
+        if p in had and q in had and abs(b / a - had[q] / had[p]) > 0.03: raise Held(f'output: growth up to {q} has changed by more than it should')
+    if old and num(rows[-1][0]) < num(old[-1][0]): raise Held(f'output: the download stops at {rows[-1][0]}, before the quarter already held')
+    if M.index(today.isoformat()) // 3 - num(rows[-1][0]) > 2: raise Held(f'output: nothing newer than {rows[-1][0]}')
+    return [(q, f'{v:g}') for q, v in rows]
 
 
 def merge(old, what, new, most, least):
@@ -266,19 +287,21 @@ def renew(old, new, stamp, today):
 
 
 # ---------------------------------------------------------------- the forecasters
-FORECASTS = ('survey', 'last_quarter', 'five_quarters_on', 'this_year', 'next_year', 'in_two_years', 'in_three_years')
+FORECASTS = ('survey', 'last_quarter', 'five_quarters_on', 'this_year', 'next_year', 'in_two_years', 'in_three_years', 'growth')
 def survey_rows(text, old, today):
-    """The lines of data/survey.csv from the survey's file: every median forecast of unemployment since 1968."""
+    """The lines of data/survey.csv from the survey's file: every median forecast of unemployment, and of growth over the next year, since 1968."""
     rows = []
     for r in csv.DictReader(io.StringIO(text)):
         if not re.fullmatch(r'\d{4}Q[1-4]', r.get('survey') or ''): raise Held('forecasts: the file is not the one expected')
         v = [r[c] for c in ('UNEMP1', 'UNEMP6', 'UNEMPA', 'UNEMPB', 'UNEMPC', 'UNEMPD')]
         if any(x and not 1 <= float(x) <= 25 for x in v): raise Held(f"forecasts: {r['survey']} has a rate that cannot be right")
-        rows.append([r['survey'], *('' if not x else f'{float(x):g}' for x in v)])
+        a, b, c = (float(r[k]) if r[k] else None for k in ('RGDP1', 'RGDP2', 'RGDP6')); grow = 100 * (c / b - 1) if b and c else 80 * (c / a - 1) if a and c else None      # early surveys sometimes lack the quarter they were taken in
+        if grow is not None and not -10 < grow < 15: raise Held(f"forecasts: {r['survey']} has a growth that cannot be right")
+        rows.append([r['survey'], *('' if not x else f'{float(x):g}' for x in v), '' if grow is None else f'{grow:.2f}'])
     had = {r[0]: r for r in old}
     if len(rows) < max(200, len(old)): raise Held(f'forecasts: only {len(rows)} surveys came back')
     for r in rows:
-        if r[0] in had and any(a and b and abs(float(a) - float(b)) > 0.05 for a, b in zip(r[1:], had[r[0]][1:])): raise Held(f'forecasts: the {r[0]} survey has changed')
+        if r[0] in had and any(a and b and abs(float(a) - float(b)) > 0.06 for a, b in zip(r[1:], had[r[0]][1:])): raise Held(f'forecasts: the {r[0]} survey has changed')
     y, q = int(rows[-1][0][:4]), int(rows[-1][0][5])                                       # a new one comes out every three months
     if M.index(today.isoformat()) - (12 * y + 3 * q - 2) > 4: raise Held(f'forecasts: nothing newer than {rows[-1][0]}')
     return rows
@@ -375,7 +398,7 @@ def overdue(last, today):
     return today >= datetime.date.fromisoformat(step(last, 2) + '-25')
 
 
-def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), root=HERE):
+def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), output=from_output, root=HERE):
     now = now or datetime.datetime.now(datetime.timezone.utc); local = now.astimezone(ZoneInfo('America/New_York')); today = local.date(); stamp = now.strftime('%Y-%m-%dT%H:%MZ')
     data = lambda *p: os.path.join(root, 'data', *p); docs = os.path.join(root, 'docs'); rows = M.elections(data('elections.csv')); swings = M.midterm_swings(data('midterms.csv'))
     load = lambda path: json.loads(text_of(path)) if os.path.exists(path) else {}
@@ -412,12 +435,16 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
     if want('forecasts'):
         try: survey = survey_rows(forecasts(), survey, today)
         except Exception as err: trouble['forecasts'] = str(err)
-    save_table(data('survey.csv'), FORECASTS, survey); views = M.surveys(data('survey.csv'))
+    save_table(data('survey.csv'), FORECASTS, survey); views = M.surveys(data('survey.csv')); made = [tuple(r.values()) for r in M.table(data('output.csv'))]
+    if want('output'):
+        try: made = check_output(output(), made, today)
+        except Exception as err: trouble['output'] = str(err)
+    save_table(data('output.csv'), ('quarter', 'gdp_per_person'), made); made = M.outputs(data('output.csv'))
     if want('interest rates'):
         try:
-            ten, bill, daily = treasury(today); months = merge(merge(months, 'ten_year', ten, 0.3, 600), 'three_month', bill, 0.3, 600); gap = gap_now(M.Economy(monthly_rows(months), views), daily, today)
+            ten, bill, daily = treasury(today); months = merge(merge(months, 'ten_year', ten, 0.3, 600), 'three_month', bill, 0.3, 600); gap = gap_now(M.Economy(monthly_rows(months), views, made), daily, today)
         except Exception as err: trouble['interest rates'] = str(err)
-    eco = M.Economy(monthly_rows(months), views); gap = gap or {'low': round(eco.low[eco.last], 2), 'now': None, 'date': None}
+    eco = M.Economy(monthly_rows(months), views, made); gap = gap or {'low': round(eco.low[eco.last], 2), 'now': None, 'date': None}
     if want('delegates') and not asked: count = read_count(); united, reason = settle(count, hand)
     if united is None and want('betting odds'):              # the markets close once there is a nominee, and are not needed then
         try: new, why = markets()
@@ -429,14 +456,14 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
     if united is None and today >= datetime.date(M.YEAR, 9, 15): trouble['the convention'] = 'no first ballot could be read; write "united" in data/by_hand.json'
     for k, v in trouble.items(): print(f'NOT READ  {k}: {v}')
 
-    party = {'united': united, 'why': reason, 'markets': odds, 'delegates': count if count and count['leader'] else None}
-    d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))))
     missed = lambda o: len(o.get('missed') or []) if o else 99
     caught = [k for k in sorted(behind) if k not in trouble and (k != 'betting odds' or missed(odds) < missed(live.get('odds')))]
     if caught and not news: news.append('caught up on ' + M.listed(caught))
     since = {k: (live.get('trouble', {}).get(k) or {}).get('since', today.isoformat()) for k in trouble}
     late = [k for k, day in since.items() if k in ('history', 'the convention') or (today - datetime.date.fromisoformat(day)).days >= PATIENCE] + (['unemployment'] if overdue(jobs[-1][0], today) else [])
     if news:
+        party = {'united': united, 'why': reason, 'markets': odds, 'delegates': count if count and count['leader'] else None}
+        d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))))
         d.update(checked=stamp, next=M.month_name(step(jobs[-1][0], 2)), trouble=sorted(trouble))
         save_table(data('jobs.csv'), ('month', 'jump', 'rate'), [(m, f'{j:.2f}', f'{r:.1f}') for m, j, r in jobs])
         save_table(data('monthly.csv'), ('month',) + COLUMNS, [r.values() for r in monthly_rows(months)])
