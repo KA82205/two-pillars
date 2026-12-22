@@ -100,19 +100,19 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 </div></section>
 
 <style>
-.est{display:grid;gap:30px}.bars{display:grid;gap:22px}.vs{display:grid;gap:7px}.vs>b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:19px}
+.est{display:grid;gap:30px}.bars{display:grid;gap:22px}.vs{display:grid;gap:7px}.vs>b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:19px}.vs>b span{font-weight:400;font-size:17px}
 .bar{position:relative;display:flex;height:60px;border-radius:8px;overflow:hidden;color:#fff;font:26px/60px "Alfa Slab One",Rockwell,Georgia,serif;white-space:nowrap}
 .bar i{font-style:normal;background:var(--demsign);padding-left:14px;transition:width .5s}.bar i+i{flex:1;background:var(--repsign);text-align:right;padding:0 14px 0 0}
 .bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--paper)}
 .key{display:flex;justify-content:space-between;max-width:none;margin-bottom:-10px;font-weight:700;font-size:19px}.est .D{color:var(--dem)}.est .R{color:var(--rep)}
-.est .two>div{display:grid;gap:6px;align-content:start;border-top:3px solid var(--sky);padding-top:14px}.est .two .big{font-size:22px}.also{font-size:24px;margin:14px 0 -12px}
+.est .two>div{display:grid;gap:6px;align-content:start;border-top:3px solid var(--sky);padding-top:14px}.est .two .big{font-size:22px;text-wrap:balance}.also{font-size:24px;margin:14px 0 -12px}
 .moved{display:grid;gap:10px}.moved svg{width:100%;height:auto;overflow:visible;font:600 15px "Public Sans",system-ui,sans-serif;fill:var(--ink)}.moved polyline{fill:none;stroke:var({{flag}});stroke-width:4;stroke-linejoin:round}.moved circle{fill:var({{flag}})}.moved .grid{stroke:var(--line);stroke-width:1;opacity:.5}.moved .mid{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 6}.moved .now{font-size:20px;font-weight:700}.moved svg+svg{display:none}
 @media(max-width:620px){.est .two{grid-template-columns:minmax(0,1fr)}.bar{height:52px;font-size:21px;line-height:52px}.moved svg{display:none}.moved svg+svg{display:block}}
 </style>
 <section class="band"><div class="in est" id="est" data-live>
   <div><h2>The estimate for {{year}}</h2><p style="margin-top:12px">{{how}} Since {{first}}, the party in power won {{stood}} elections when both held and {{broke}} when one broke.</p></div>
   <div class="bars"><p class="key"><span class="D">Democrats</span><span class="R">Republicans</span></p>
-    <div class="vs"><b>Chance of winning</b><div class="bar"><i style="width:{{chance_d}}%">{{chance_d}}%</i><i>{{chance_r}}%</i></div></div>
+    <div class="vs"><b>Chance of winning{{bettors}}</b><div class="bar"><i style="width:{{chance_d}}%">{{chance_d}}%</i><i>{{chance_r}}%</i></div></div>
     <div class="vs"><b>Two-party vote</b><div class="bar"><i style="width:{{vote_d}}%">{{vote_d}}%</i><i>{{vote_r}}%</i></div></div>
     <div class="vs"><b>Electoral votes</b><div class="bar"><i style="width:{{votes_w}}%">{{votes_d}}</i><i>{{votes_r}}</i></div></div></div>
   <div class="two">

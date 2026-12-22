@@ -86,7 +86,7 @@ Guessing a tie every time misses by 3.0. The method was chosen in 2026, knowing 
 - **Unemployment:** FRED (`SAHMREALTIME`, `UNRATE`). If FRED cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it.
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
 - **Forecasts:** the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia, four times a year), from the copy that [Misery and Momentum](https://github.com/KA82205/misery-and-momentum) keeps and checks.
-- **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out.
+- **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out. Kalshi's odds on the White House itself (`KXPRESPARTY`) are shown beside the estimate, to compare; nothing is made from them.
 - **Delegates:** [The Green Papers](https://www.thegreenpapers.com/).
 - A figure that fails a check is not used. The page keeps the last good one, and one run a day is marked as failed if that goes on for three days.
 - Each run also compares the past jumps in `data/elections.csv` with the whole published series.

@@ -4,7 +4,7 @@ import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'party_parts', 'jobs_parts', 'chart', 'fit_rows', 'marks')      # these are markup already
+RAW = ('data', 'party_parts', 'jobs_parts', 'chart', 'fit_rows', 'marks', 'bettors')      # these are markup already
 EDGES = (44, 60)                                         # the Republican share of the vote at the two ends of the chart of past estimates
 ENOUGH = 10                                              # days in the log before the line of past readings is drawn
 safe = lambda s: html.escape(str(s), quote=True)
@@ -56,6 +56,7 @@ def fields(rows, d, log=()):
     f.update({k: f'{v[0]} of {v[1]}' for k, v in d['facts'].items() if k != 'both'}, nudge=f'Together, the two facts move {us} from {was}% to {now}%.' if was != now else f'Together, the two facts leave {us} at {now}%.',
              room=f"The average miss is bigger than the {lead:.1f}-point edge it gives {M.NAME[max('DR', key=lambda s: d['vote'][s])]} now, so the vote could still go either way." if 0 < lead < look['miss'] else 'It calls the popular vote a tie for now.' if lead <= 0 else '')
     missed = [str(l[0]) for l in look['lines'] if (l[2] > 0.5) != l[5]]; f['look_wrong'] = f'It missed {M.listed(missed)}.' if missed else 'It missed none.'
+    b = d.get('bettors'); top = max('DR', key=lambda s: b[s]) if b else ''; f['bettors'] = f'<span>Bettors on Kalshi: {M.NAME[top]} {b[top]}%</span>' if b else ''
     f.update(fit_rows=fit_rows(look['lines']), marks=''.join(f'<span style="left:{place(x):.2f}%">{w}</span>' for x, w in MARKS), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']), chart=chart(log, d['party']))
     f.update(chance_d=d['chance']['D'], chance_r=d['chance']['R'], vote_d=f"{d['vote']['D']:.1f}", vote_r=f"{d['vote']['R']:.1f}", votes_d=d['votes']['D'], votes_r=d['votes']['R'], votes_w=f"{100 * d['votes']['D'] / sum(d['votes'].values()):.1f}")
     for k, c in d['cases'].items():

@@ -207,6 +207,12 @@ class Reads(unittest.TestCase):
         text = json.dumps({'events': [state(f'{i:02d}', JD_Vance=.3, Marco_Rubio=.2 if i else .4, Ron_DeSantis=.1) for i in range(25)]}); self.assertEqual(U.state_leaders(text), ['JD Vance', 24, 25, .309])
         with self.assertRaises(U.Held): U.state_leaders(json.dumps({'events': []}))
 
+    def test_the_white_house_market(self):
+        event = lambda year, d, r: {'event_ticker': f'KXPRESPARTY-{year}', 'title': '', 'markets': [{'yes_sub_title': n, 'yes_bid_dollars': f'{p:.2f}', 'yes_ask_dollars': f'{p + .01:.2f}', 'status': 'active'} for n, p in (('Democratic party', d), ('Republican party', r))]}
+        self.assertEqual(U.white_house(json.dumps({'events': [event(2032, .5, .49), event(2028, .69, .3)]})), {'D': .695, 'R': .305})
+        for bad in ([event(2032, .5, .49)], [event(2028, .69, .01)], []):
+            with self.assertRaises(U.Held): U.white_house(json.dumps({'events': bad}))
+
     def test_a_part_that_does_not_answer_is_kept_for_a_week(self):
         day = lambda n: datetime.date(2026, 12, n); old = U.renew(None, dict(MARKETS), '2026-12-10T12:00Z', day(10)); some = {'names': ODDS[:2]}
         self.assertEqual(U.renew(old, some, '2026-12-16T12:00Z', day(16))['ladder'], LADDER); self.assertEqual(U.renew(old, some, 'x', day(16))['names'], ODDS[:2]); self.assertNotIn('ladder', U.renew(old, some, 'x', day(19))); self.assertIsNone(U.renew(old, {}, 'x', day(19))); self.assertIsNone(U.renew({'names': ODDS}, {}, 'x', day(10)))
@@ -251,7 +257,7 @@ class Whole(unittest.TestCase):
         while M.month(i) <= month: more[M.month(i)] = (jump, rate); i += 1
         good = lambda: ({'2026-11': -.03, **{m: v[0] for m, v in more.items()}}, {**{r['month']: float(r['unemployment']) for r in self.rows if r['unemployment']}, **{m: v[1] for m, v in more.items()}})
         column = lambda c, new: {**{r['month']: float(r[c]) for r in self.rows if r[c]}, **{m: new for m in more}}
-        k = {'fred': good, 'bls': self.down, 'treasury': lambda today: (column('ten_year', 4.9), column('three_month', 3.7), {}), 'markets': lambda: (dict(MARKETS, names=odds, ladder=ladder), {}), 'delegates': lambda: count, 'forecasts': lambda: self.survey, **k}
+        k = {'fred': good, 'bls': self.down, 'treasury': lambda today: (column('ten_year', 4.9), column('three_month', 3.7), {}), 'markets': lambda: (dict(MARKETS, names=odds, ladder=ladder), {}), 'delegates': lambda: count, 'forecasts': lambda: self.survey, 'bettors': lambda: json.dumps({'events': [{'event_ticker': 'KXPRESPARTY-2028', 'markets': [{'yes_sub_title': n, 'yes_bid_dollars': b, 'yes_ask_dollars': a, 'status': 'active'} for n, b, a in (('Democratic party', '0.69', '0.70'), ('Republican party', '0.30', '0.31'))]}]}), **k}
         with redirect_stdout(io.StringIO()): return U.main(list(argv), now=now, root=self.root, **k)
     def page(self, name='index.html'): return U.text_of(os.path.join(self.root, 'docs', name))
     def data(self): return json.loads(self.page('data.json'))
@@ -272,9 +278,9 @@ class Whole(unittest.TestCase):
         self.assertLess(after['pillars']['jobs']['chance'], before['pillars']['jobs']['chance']); self.assertIn('forecasters in February 2027. They expect a big rise from here. When they did before, a jump came ', self.page()); self.assertIn('4.9%', self.page())
 
     def test_dead_sources_keep_the_last_figures(self):
-        self.go('2026-12-22'); was = self.data(); dead = dict(fred=self.down, treasury=self.down, markets=self.down, delegates=self.down, forecasts=self.down)
+        self.go('2026-12-22'); was = self.data(); dead = dict(fred=self.down, treasury=self.down, markets=self.down, delegates=self.down, forecasts=self.down, bettors=self.down)
         news, trouble, late = self.go('2026-12-23', **dead); self.assertEqual(set(trouble), {'unemployment', 'interest rates', 'betting odds', 'delegates', 'forecasts'}); self.assertEqual(late, []); self.assertEqual(self.data()['chance'], was['chance'])
-        self.assertEqual(len(self.go('2026-12-26', **dead)[2]), 5); self.go('2027-01-02', **dead); self.assertIn('Not readable right now', self.page())
+        self.assertEqual(len(self.go('2026-12-26', **dead)[2]), 5); self.go('2027-01-02', **dead); self.assertIn('Not readable right now', self.page()); self.assertNotIn('Bettors on Kalshi', self.page())
         self.assertEqual(self.go('2027-01-03', fred=self.down, bls=lambda today: ({'2026-11': -.03}, {'2026-11': 4.0}))[1], {}); self.assertIn('Vance 32%', self.page())
 
     def test_the_first_ballot_settles_it(self):
@@ -285,7 +291,7 @@ class Whole(unittest.TestCase):
 
     def test_the_page(self):
         self.go('2026-12-22'); t = self.page(); d = self.data(); self.assertNotIn('{{', t); self.assertNotIn('class="picks"', t)
-        for words in ('Right in 18 of the last 19 elections', 'fixes 2000 but breaks 1988', 'Split 5 times', 'Jumped 7 times', '23 of 23', 'Two-party vote', 'Electoral votes', 'Vance 32%, Rubio 24%, DeSantis 15%', 'won 1 of 8 races like that', 'It won 1 of 5 when the president', 'won 7 of 10 races like that', 'it won 1 of 9', 'estimated two years before the vote', 'It missed 1988, 2016 and 2020.', f"<span class=\"num mid\">{d['look_back']['miss']} points</span>", f"{d['vote']['D']}%", f"{d['chance']['R']}%", 'None yet'): self.assertIn(words, t)
+        for words in ('Right in 18 of the last 19 elections', 'fixes 2000 but breaks 1988', 'Split 5 times', 'Jumped 7 times', '23 of 23', 'Two-party vote', 'Electoral votes', 'Vance 32%, Rubio 24%, DeSantis 15%', 'won 1 of 8 races like that', 'It won 1 of 5 when the president', 'won 7 of 10 races like that', 'it won 1 of 9', 'estimated two years before the vote', 'It missed 1988, 2016 and 2020.', 'Bettors on Kalshi: Democrats 70%', f"<span class=\"num mid\">{d['look_back']['miss']} points</span>", f"{d['vote']['D']}%", f"{d['chance']['R']}%", 'None yet'): self.assertIn(words, t)
         data = json.loads(re.search(r'id="data">(.*?)</script>', t, re.S).group(1)); self.assertEqual(len(data['elections']), 42); self.assertEqual(data['now']['checked'], d['checked'])
         self.assertEqual([e[0] for e in data['elections'] if not e[10]], M.record(ROWS)['missed_vote']); ids = re.findall(r'id="(\w+)" data-live', t); self.assertEqual(sorted(ids), ['est', 'fit', 'fresh', 'gauge', 'lawn', 'scene', 'sign']); self.assertEqual(t.count('<tr><th scope="row">'), 13); self.assertEqual(len(data['now']['page']), 8)
 
