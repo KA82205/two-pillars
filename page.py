@@ -44,7 +44,7 @@ def why(d, r):
     else: then = f'When a pillar breaks, the party in power almost always loses. It won only {lost} times {since}. So the odds are:'
     odds = ''.join(f'<div class="{s}" style="--p:{d["chance"][s]}"><b>{d["chance"][s]}%</b>{name[s]} win</div>' for s in 'DR')
     little = M.listed((['no president is running'] if M.OPEN else []) + (['the party has had only one term'] if M.YEARS == 4 else ['the party has had more than one term'])); mine = d['chance'][us]
-    note = 'No call is certain, because the pillars are sometimes wrong.' if done else f"{name[us]} are at {mine}% and not {both}% because the pillars are sometimes wrong, and because it counts a little that {little}." if mine != both else f'The pillars are sometimes wrong, and it counts a little that {little}. Here that evens out.'
+    note = 'No call is certain, because the pillars are sometimes wrong.' if done else f"{name[us]} are at {mine}% and not {both}% because the pillars are sometimes wrong, and because it counts a little that {little}." if mine != both else f'The odds also count that the pillars are sometimes wrong, and a little that {little}. Right now that evens out.'
     return {'why_so': head, 'why_say': say, 'why_terms': terms, 'why_then': then, 'why_odds': odds, 'why_note': note}
 
 

@@ -413,8 +413,11 @@ class Pictures(unittest.TestCase):
                                        ('split', 'Why the call is Democrats', 'and one broke.', 'Broke'), ('jumped', 'Why the call is Democrats', 'and one broke.', 'Broke'), ('both held', 'Why the call is Republicans', 'and both did.', 'Held')):
             with self.subTest(name):
                 party, jobs = self.STAGES[name]; d = M.reading(ROWS, later(jobs), party, jobs, GAP, DAY, bet=5.8); w = page.why(d, M.record(ROWS)); self.assertEqual(w['why_so'], head); self.assertIn(say, w['why_say']); last = w['why_terms'].split('class="term all"')[1]; self.assertIn(f"{d['both']}%" if total == '%' else total, last)
-                if total == '%': self.assertIn(f"{d['both']}%", w['why_say'])
+                if total == '%':
+                    self.assertIn(f"{d['both']}%", w['why_say']); a, b = (100 if p['known'] else int(p['answer'].rstrip('%')) for p in d['pillars'].values())
+                    self.assertEqual(d['both'], round(a * b / 100)); self.assertIn(f"{d['both']}% chance that both hold", d['vote_parts'][1][3]); self.assertIn(f"{d['both']}% chance that both pillars hold", d['how'])
                 self.assertEqual([int(n) for n in re.findall(r'--p:(\d+)', w['why_odds'])], [d['chance']['D'], d['chance']['R']]); self.assertEqual(w['why_terms'].count('class="term'), 3); self.assertEqual('and not ' in w['why_note'], total == '%' and d['both'] != d['chance']['R'])
+        self.assertEqual(M.both_shown({'known': None, 'chance': .6948}, {'known': None, 'chance': .5696}), 39); self.assertEqual(M.both_shown({'known': True, 'chance': 1.0}, {'known': None, 'chance': .57}), 57)         # 69% x 57% is 39%, not the 40% that the unrounded chances give
         two = M.reading(ROWS, later(y2028(.1, .3, .6)), dict(OPEN, united=False, why='x'), y2028(.1, .3, .6), GAP, DAY); self.assertIn('both broke.', page.why(two, M.record(ROWS))['why_say'])
 
     def test_every_stage(self):
