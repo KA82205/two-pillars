@@ -44,16 +44,6 @@
   }
  },
  "both": 40,
- "hundred": {
-  "stood": {
-   "R": 34,
-   "D": 6
-  },
-  "broke": {
-   "R": 5,
-   "D": 55
-  }
- },
  "how": "There is a 40% chance that both pillars hold.",
  "pillars_only": 43,
  "facts": {
@@ -86,10 +76,10 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.6953018168879769,
+   "chance": 0.694841561175899,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.746268656716418,
+   "markets": 0.7450331125827815,
    "why": "",
    "race": "No clear favorite yet",
    "odds": [
@@ -196,7 +186,7 @@
     ]
    ],
    "question": "Will Republicans unite?",
-   "answer": "70%",
+   "answer": "69%",
    "parts": [
     [
      "Past races",
@@ -211,7 +201,7 @@
     [
      "Delegate markets",
      "75%",
-     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 70%. It counts for less than past races because few people trade it."
+     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 69%. It counts for less than past races because few people trade it."
     ],
     [
      "Delegates",
@@ -359,7 +349,7 @@
  "gap": {
   "low": 0.53,
   "now": 0.68,
-  "date": "2026-12-18"
+  "date": "2026-12-21"
  },
  "vote_parts": [
   [
@@ -844,7 +834,7 @@
    }
   ]
  },
- "checked": "2026-12-22T21:08Z",
+ "checked": "2026-12-22T21:46Z",
  "next": "January 2027",
  "trouble": []
 }

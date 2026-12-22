@@ -1,10 +1,10 @@
 {
  "saved": "2026-12-22",
- "checked": "2026-12-22T21:08Z",
+ "checked": "2026-12-22T21:46Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
-  "date": "2026-12-18"
+  "date": "2026-12-21"
  },
  "odds": {
   "names": [
@@ -18,11 +18,11 @@
    ],
    [
     "Ron DeSantis",
-    0.123
+    0.124
    ],
    [
     "John McEntee",
-    0.082
+    0.081
    ],
    [
     "Thomas Massie",
@@ -53,8 +53,8 @@
    "Polymarket": {
     "J.D. Vance": 0.291,
     "Marco Rubio": 0.209,
-    "Ron DeSantis": 0.131,
-    "John McEntee": 0.077,
+    "Ron DeSantis": 0.133,
+    "John McEntee": 0.076,
     "Thomas Massie": 0.035,
     "Tucker Carlson": 0.029
    }
@@ -81,11 +81,11 @@
    0.317
   ],
   "at": {
-   "names": "2026-12-22T21:08Z",
-   "markets": "2026-12-22T21:08Z",
-   "ladder": "2026-12-22T21:08Z",
-   "spread": "2026-12-22T21:08Z",
-   "states": "2026-12-22T21:08Z"
+   "names": "2026-12-22T21:46Z",
+   "markets": "2026-12-22T21:46Z",
+   "ladder": "2026-12-22T21:46Z",
+   "spread": "2026-12-22T21:46Z",
+   "states": "2026-12-22T21:46Z"
   },
   "missed": []
  },
