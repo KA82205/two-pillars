@@ -43,8 +43,8 @@
    }
   }
  },
- "both": 40,
- "how": "There is a 40% chance that both pillars hold.",
+ "both": 39,
+ "how": "There is a 39% chance that both pillars hold.",
  "pillars_only": 43,
  "facts": {
   "open": [
@@ -361,8 +361,8 @@
   [
    "Pillars",
    "−0.4",
-   "A 40% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one.",
-   "40% chance that both hold"
+   "A 39% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one.",
+   "39% chance that both hold"
   ],
   [
    "Growth",
@@ -834,7 +834,7 @@
    }
   ]
  },
- "checked": "2026-12-22T21:46Z",
+ "checked": "2026-12-22T21:50Z",
  "next": "January 2027",
  "trouble": []
 }
