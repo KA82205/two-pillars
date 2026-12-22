@@ -25,7 +25,8 @@ office for just one term.
 The size of the win is a second question. The two-party vote starts from which way the pillars point, and then asks how
 much the economy grows and how far unemployment moves from the midterms to the election (expected, until the numbers are
 in), and whether a president is running again after one term. What each is worth is learned from every election since 1948.
-The electoral votes follow from the vote, state by state.
+Betting on the popular vote then moves it part of the way: by the share that fit best at the same distance in past elections
+(data/vote_bets.csv, data/bet_weights.csv). The electoral votes follow from the vote, state by state.
 
     python model.py      print the record and the reading
 """
@@ -46,6 +47,7 @@ STATE = 4.0                                              # how far a state's mar
 CURVE = (-0.5, 1.5)                                       # points between which the interest rate gap counts: a deeper dip or a wider gap says nothing more
 ODDS = 0.5                                               # the weight of the betting markets beside past races, when their prices are tight
 EXTRA = 0.5                                              # how much of what one term and no president running were worth is used
+NEAR, HOLD = 5, 3                                        # betting on the vote: a month's weight rests on the months less than five away, and on the best single weight as if it were three more
 LEAN = 4                                                 # how fast the pillars' part of the vote goes from nothing to all of it as their chance leaves 50%
 SPREAD = 0.20                                            # how far the leader's share of the delegates still to come usually lands from what is expected
 NAME = {'R': 'Republicans', 'D': 'Democrats'}
@@ -411,6 +413,7 @@ def whole(p): return min(99, max(1, round(100 * p)))     # a chance in whole per
 def day_name(d): return f'{calendar.month_name[d.month]} {d.day}, {d.year}'
 def month_name(m): return f'{calendar.month_name[int(m[5:7])]} {m[:4]}'
 def an(n): return f"{'an' if str(n)[0] == '8' or n in (11, 18) else 'a'} {n}%"
+def ahead(lead): return 'a tie' if abs(lead) < 0.5 else f"{NAME['D' if lead > 0 else 'R']} by about {abs(lead):.0f}"          # who leads by how much, from the Democratic lead
 def plus(x): return 'No effect' if abs(x) < 0.05 else ('+' if x > 0 else '\u2212') + f'{abs(x):.1f}'
 def signed(x, places=2): return f'{0.0 if abs(x) < 0.5 * 10 ** -places else x:.{places}f}'.replace('-', '\u2212')
 def far(n):
@@ -473,19 +476,50 @@ def jobs_pillar(eco, jobs, gap):
             'jump': jump, 'rate': rate, 'month': month_name(m), 'peak': peak, 'seen': seen, 'forecast': ahead}
 
 
-def vote_now(rows, eco, t, both, steady, pillars):
+def to_go(t): return max(0, index(f'{YEAR}-11') - t - 1)                                         # months left to the vote when the jobs report for month t is out
+def bets(path=os.path.join(D, 'vote_bets.csv')):
+    """What bettors expected before past elections: {(year, months before the vote): the Democratic share of the two parties' vote}"""
+    return {(int(r['year']), int(r['months_before'])): float(r['democratic_share']) for r in table(path)}
+
+
+def bet_weights(rows, noms, swings, eco, leave=None):
+    """How much the betting counts, by the months left to the vote: the share of it that brings the estimate closest to the past
+    results (the smallest squared misses). Every month counts the same however many elections have a record of it. `leave` keeps
+    one election out, to test the weights on it."""
+    record, maps, with_it, alone = bets(), past_maps(), {}, {}; months = sorted({n for _, n in record})
+    for n in months:
+        pairs = []
+        for y, party, _, guess, got, *_ in look_back(rows, noms, swings, eco, index(f'{YEAR}-11') - n - 1, n <= 2, maps):
+            if (y, n) in record and y != leave: s = record[y, n] if party == 'D' else 100 - record[y, n]; pairs.append((s - guess, got - guess))
+        if pairs: with_it[n], alone[n] = sum(a * b for a, b in pairs) / len(pairs), sum(a * a for a, _ in pairs) / len(pairs)
+    best = sum(with_it.values()) / sum(alone.values()); held = HOLD * sum(alone.values()) / len(alone); out = {}
+    for n in months:
+        k = {m: max(0, 1 - abs(m - n) / NEAR) for m in alone}
+        out[n] = min(1.0, max(0.0, (sum(k[m] * with_it[m] for m in k) + held * best) / (sum(k[m] * alone[m] for m in k) + held)))
+    return out
+
+
+def bet_weight(n, path=os.path.join(D, 'bet_weights.csv')):
+    """The weight for n months before the vote, as worked out in December 2026 and kept: python model.py --weights writes them again."""
+    kept = {int(r['months_before']): float(r['weight']) for r in table(path)}; return kept[min(n, max(kept))]
+
+
+def vote_now(rows, eco, t, both, steady, pillars, bet=None):
     """The vote of the party in power: (its share now, its share if both pillars hold, its share if one breaks, where the first
-    comes from). If both hold there was no jump, so the economy did better than expected; if one breaks it likely did worse."""
+    comes from, how far the betting moved it). If both hold there was no jump, so the economy did better than expected; if one
+    breaks it likely did worse. bet is the Democratic lead that bettors expect, in points; it moves all three alike."""
     b = worth(rows, eco); x = lean(rows, pillars); m = eco.since_midterms(YEAR, t); (g, dg), (u, du) = m['growth'], m['rise']; again = YEARS == 4 and not OPEN
     calm = [v - (1 - steady) * d for v, d in m.values()]; rough = [(v - both * c) / (1 - both) if both < 0.999 else v + d for (v, d), c in zip(m.values(), calm)]
     now, stood, broke = vote_share(b, x, g, u, again), vote_share(b, 1.0, *calm, again), vote_share(b, -1.0, *rough, again)
-    _, _, grow, fall, _ = pushes(x, g, u, again); worths = [round(b[1] * x, 1), round(b[2] * grow, 1), round(b[3] * fall, 1), round(b[4] * again, 1)]; soon = eco.quarter(t) < 4 * YEAR + 2; due = 'Expected: ' if soon else ''
+    w = bet_weight(to_go(t)); move = 0.0 if bet is None else w * (50 + (bet if PARTY == 'D' else -bet) / 2 - now); now, stood, broke = now + move, stood + move, broke + move
+    _, _, grow, fall, _ = pushes(x, g, u, again); worths = [round(b[1] * x, 1), round(b[2] * grow, 1), round(b[3] * fall, 1), round(b[4] * again, 1), round(move, 1)]; soon = eco.quarter(t) < 4 * YEAR + 2; due = 'Expected: ' if soon else ''
     parts = [['Start', f'{round(now, 1) - sum(worths):.1f}%', 'What the party in power gets when nothing pushes either way.'],
              ['Pillars', plus(worths[0]), f'{an(whole(both)).capitalize()} chance that both hold. Holding adds {b[1]:.1f}, breaking takes off {b[1]:.1f}, and the estimate leans to the likelier one.' if 0 < both < 1 else 'Both held.' if both else 'One broke.'],
              ['Growth', plus(worths[1]), f"{due}{signed(g, 1)}% a year per person from the midterms to the election. About {NEUTRAL:.0f}% is neutral."],
              ['Unemployment', plus(worths[2]), due + ('about the same' if abs(u) < 0.05 else f"{abs(u):.1f} points {'higher' if u > 0 else 'lower'}") + (' at the election as at the midterms.' if abs(u) < 0.05 else ' at the election than at the midterms.')],
-             ['President', plus(worths[3]) if again else 'None', f'Running again after one term adds {b[4]:.1f}.' + ('' if again else ' No president is running this time.')]]
-    return now, stood, broke, parts
+             ['President', plus(worths[3]) if again else 'None', f'Running again after one term adds {b[4]:.1f}.' + ('' if again else ' No president is running this time.')],
+             ['Betting', plus(worths[4]) if bet is not None else 'None', f'On Kalshi the middle bet is {ahead(bet)}. It counts for {whole(w)}%, the share that fit best this far out in past elections.' if bet is not None else 'It cannot be read right now, so it is left out.']]
+    return now, stood, broke, parts, move
 
 
 def tested(lines):
@@ -494,17 +528,18 @@ def tested(lines):
     return {'lines': lines, 'of': n, 'right': sum((l[2] > 0.5) == l[5] for l in lines), 'missed': [l[0] for l in lines if (l[2] > 0.5) != l[5]], 'miss': round(mean([abs(l[3] - l[4]) for l in lines]), 1), 'near': sum(abs(l[3] - l[4]) <= 2 for l in lines), 'votes_miss': round(mean([abs(l[6] - l[7]) for l in lines]))}
 
 
-def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None):
+def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None, bet=None):
     """Everything the page shows about the next election.
     party   {'united': None, True or False, 'why': a sentence, 'markets': None or {'names': [[name, chance of the nomination]] from
             the favorite down, 'ladder': {name: (chance of a majority of the delegates, of 60%)}, 'spread': the usual space between
             buyers and sellers there, 'states': None or [name, state primaries led, state primaries, usual price of the leader]}, 'delegates': None or
             {'leader', 'won', 'awarded', 'total'}}
     jobs    [(YYYY-MM, jump, unemployment rate)], oldest first
-    gap     {'low': the smallest gap of the past twelve months, 'now': the latest, 'date': its day}"""
+    gap     {'low': the smallest gap of the past twelve months, 'now': the latest, 'date': its day}
+    bet     None or the lead that bettors expect the Democrats to have in the popular vote, in points"""
     swings = swings or midterm_swings(); noms = noms or nominations(rows, swings); r = record(rows); us, rival = PARTY, OTHER[PARTY]; t = index(jobs[-1][0])
     one, two = party_pillar(noms, swings, party), jobs_pillar(eco, jobs, gap); both = one['chance'] * two['chance']; pillars, p = chance(rows, both)
-    now, stood, broke, vote_parts = vote_now(rows, eco, t, both, two['chance'], pillars); sign = 1 if PARTY == 'D' else -1
+    now, stood, broke, vote_parts, move = vote_now(rows, eco, t, both, two['chance'], pillars, bet); sign = 1 if PARTY == 'D' else -1
     shares = lambda v: {us: round(v, 1), rival: round(100 - round(v, 1), 1)}; seats = lambda v: dict(zip('DR', electoral_votes(sign * 2 * (v - 50))))
     cases = {k: {'vote': shares(v), 'votes': seats(v)} for k, v in (('stood', stood), ('broke', broke))}; vote, votes = shares(now), seats(now); total = sum(votes.values())
     odds = {us: whole(p)}; odds[rival] = 100 - odds[us]; side = max('RD', key=lambda s: odds[s]); top = odds[side]
@@ -523,7 +558,7 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None):
     ahead, settled = index(f'{YEAR}-11') - t, one['known'] is not None; past = lambda i, s: tested(look_back(rows, noms, swings, eco, i, s))
     looks = [dict(past(t, settled), when=f'{far(ahead)} before' if ahead > 1 else 'Right before')] + ([dict(past(index(f'{YEAR - 1}-11'), False), when='One year before')] if ahead > 14 else []) + ([dict(past(index(f'{YEAR}-10'), True), when='Right before')] if ahead > 1 else [])
     return {'year': YEAR, 'party': PARTY, 'date': today.isoformat(), 'date_words': day_name(today), 'kind': kind, 'call': side, 'headline': head, 'text': text, 'chance': odds, 'vote': vote, 'votes': votes, 'cases': cases,
-            'both': whole(both) if not called else round(100 * both), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts,
+            'both': whole(both) if not called else round(100 * both), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts, 'bet': {'lead': bet, 'weight': bet_weight(to_go(t)), 'moved': round(move, 2)},
             'look_back': {'first': FIRST_LOOK, 'ahead': ahead, 'tie': round(sum(abs(50 - l[4]) for l in looks[0]['lines']) / looks[0]['of'], 1), 'sets': looks}}
 
 
@@ -537,8 +572,12 @@ def extra_facts(rows):
 
 
 if __name__ == '__main__':
-    import json
+    import json, sys
     rows = elections(); eco = Economy()
+    if '--weights' in sys.argv:
+        swings = midterm_swings(); w = bet_weights(rows, nominations(rows, swings), swings, eco); n = {m: sum(k[1] == m for k in bets()) for m in w}
+        with open(os.path.join(D, 'bet_weights.csv'), 'w', encoding='utf-8', newline='') as f: out = csv.writer(f, lineterminator='\n'); out.writerow(('months_before', 'elections', 'weight')); out.writerows((m, n[m], f'{w[m]:.2f}') for m in sorted(w))
+        raise SystemExit('Written: data/bet_weights.csv')
     for k, v in record(rows).items(): print(f'{k:14s}', v)
     last = month(eco.last); d = reading(rows, eco, {'united': None}, [(last, eco.jump[eco.last], eco.rate[last])], {'low': eco.low[eco.last]}, datetime.date.today())
     print(json.dumps(d, indent=1, ensure_ascii=False))

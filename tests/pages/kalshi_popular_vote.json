@@ -1,0 +1,172 @@
+{
+ "events": [
+  {
+   "event_ticker": "POPVOTEMOV-28NOV07",
+   "series_ticker": "POPVOTEMOV",
+   "title": "2028 popular vote margin of victory?",
+   "markets": [
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM900T10000",
+     "yes_sub_title": "Democratic by 9.0% or more",
+     "status": "active",
+     "yes_bid_dollars": "0.2600",
+     "yes_ask_dollars": "0.2700",
+     "last_price_dollars": "0.2600"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM800T899",
+     "yes_sub_title": "Democratic by 8.0% to 8.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0600",
+     "yes_ask_dollars": "0.0700",
+     "last_price_dollars": "0.0600"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM700T799",
+     "yes_sub_title": "Democratic by 7.0% to 7.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.1100",
+     "yes_ask_dollars": "0.1200",
+     "last_price_dollars": "0.1200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM600T699",
+     "yes_sub_title": "Democratic by 6.0% to 6.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0700",
+     "yes_ask_dollars": "0.0800",
+     "last_price_dollars": "0.0800"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM500T599",
+     "yes_sub_title": "Democratic by 5.0% to 5.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0700",
+     "yes_ask_dollars": "0.0800",
+     "last_price_dollars": "0.0700"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM400T499",
+     "yes_sub_title": "Democratic by 4.0% to 4.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0400",
+     "yes_ask_dollars": "0.0500",
+     "last_price_dollars": "0.0500"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM300T399",
+     "yes_sub_title": "Democratic by 3.0% to 3.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0600",
+     "yes_ask_dollars": "0.0700",
+     "last_price_dollars": "0.0600"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM200T299",
+     "yes_sub_title": "Democratic by 2.0% to 2.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0500",
+     "yes_ask_dollars": "0.0600",
+     "last_price_dollars": "0.0500"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM100T199",
+     "yes_sub_title": "Democratic by 1.0% to 1.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0500",
+     "yes_ask_dollars": "0.0600",
+     "last_price_dollars": "0.0600"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-DEM1T99",
+     "yes_sub_title": "Democratic by 0.01% to 0.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0400",
+     "yes_ask_dollars": "0.0500",
+     "last_price_dollars": "0.0400"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP1T99",
+     "yes_sub_title": "Republican by 0.01% to 0.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0400",
+     "yes_ask_dollars": "0.0500",
+     "last_price_dollars": "0.0500"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP100T199",
+     "yes_sub_title": "Republican by 1.0% to 1.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0300",
+     "yes_ask_dollars": "0.0400",
+     "last_price_dollars": "0.0400"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP200T299",
+     "yes_sub_title": "Republican by 2.0% to 2.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0200",
+     "yes_ask_dollars": "0.0300",
+     "last_price_dollars": "0.0300"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP300T399",
+     "yes_sub_title": "Republican by 3.0% to 3.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP400T499",
+     "yes_sub_title": "Republican by 4.0% to 4.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP500T599",
+     "yes_sub_title": "Republican by 5.0% to 5.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP600T699",
+     "yes_sub_title": "Republican by 6.0% to 6.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP700T799",
+     "yes_sub_title": "Republican by 7.0% to 7.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP800T899",
+     "yes_sub_title": "Republican by 8.0% to 8.99%",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    },
+    {
+     "ticker": "POPVOTEMOV-28NOV07-REP900T10000",
+     "yes_sub_title": "Republican by 9.0% or more",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0200"
+    }
+   ]
+  }
+ ],
+ "cursor": ""
+}

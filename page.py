@@ -56,7 +56,7 @@ def fields(rows, d, log=()):
     f = {k: of(k) for k in ('new', 'old', 'all', 'vote_new', 'vote_all', 'stood_new', 'broke_new', 'stood_old', 'broke_old', 'stood', 'broke', 'stood_vote')}
     f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], text=d['text'], date=d['date_words'], next=d.get('next', ''),
              sign=('lean ' if d['kind'] in ('lean', 'likely') else '') + (d['call'] if d['kind'] != 'even' else 'even'), flag='--rep' if d['party'] == 'R' else '--dem', party=M.NAME[d['party']], rival=M.NAME[M.OTHER[d['party']]], side=d['party'],
-             how=d['how'], both=d['both'], broken=100 - d['both'], first_vote=M.FIRST_VOTE, vote_us=f"{d['vote'][d['party']]:.1f}", look_of=sets[0]['of'], look_tie=f"{look['tie']:.1f}", look_first=look['first'], off_vote=f"{sets[0]['miss']:.1f} points", off_votes=sets[0]['votes_miss'], middle=f'{place(50):.2f}',
+             how=d['how'], both=d['both'], broken=100 - d['both'], first_vote=M.FIRST_VOTE, bet_weight=f"{M.whole(d['bet']['weight'])}%", vote_us=f"{d['vote'][d['party']]:.1f}", look_of=sets[0]['of'], look_tie=f"{look['tie']:.1f}", look_first=look['first'], off_vote=f"{sets[0]['miss']:.1f} points", off_votes=sets[0]['votes_miss'], middle=f'{place(50):.2f}',
              jump=M.signed(max(two['jump'], 0) if abs(two['jump']) < 0.05 else two['jump']), jump_at=f"{min(1, max(0, two['jump'] / 0.6)) * 100:.1f}")
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'

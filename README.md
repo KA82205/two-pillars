@@ -71,9 +71,31 @@ They are learned from every election since 1948. Recent ones count more (the wei
 
 Growth and unemployment are expectations until the numbers are in. What professional forecasters expect for the next year and the gap between long and short interest rates are turned into an expectation for the whole stretch, by what followed in the past. Two years ahead that misses growth by 1.3 points a year, where the plain average misses by 1.6, and the change in unemployment by 1.2 points, against 1.5. If both pillars hold there was no jump, so that case expects a better economy; if one breaks, a worse one.
 
+**Betting on the popular vote.** Those five numbers give the site's own estimate. Then it moves part of the way toward what bettors expect: the middle bet on Kalshi's market on the margin (the lead that half of the money expects to be beaten). How far is not a guess. It is the share that would have brought the estimate closest to the result at the same distance from past elections, going by the Iowa Electronic Markets, where people have bet on each party's share of the vote since 1988:
+
+| Months before the vote | Elections with a record that month | Betting counts for |
+|---|---|---|
+| 23 (December 2026) | 1, and 4 three months later | 33% |
+| 18 | 3 | 29% |
+| 12 | 6 | 21% |
+| 6 | 5 | 10% |
+| 3 | 10 | 18% |
+| At the end | 10 | 28% |
+
+Each month's weight rests on the months less than five away and is pulled toward the best single weight for all of them (23%). They were worked out in December 2026 and are kept (`data/bet_weights.csv`). Tested by leaving out one election at a time and learning the weights from the others:
+
+| Average miss on the vote share | Without betting | With it |
+|---|---|---|
+| 13 to 23 months before | 1.5 points | 1.1 |
+| 4 to 12 months before | 1.6 | 1.7 |
+| The last 3 months | 1.2 | 1.1 |
+| All two years | 1.4 | 1.2 |
+
+Most of the gain comes early, and only six elections have a record that early. Four of them came closer (2004, 2008, 2016 and 2020), 2012 barely changed, and 2024 came out worse. A plain pull toward 50% would not have done it. Iowa's markets were small and jumpy; Kalshi's is much larger, but new. The betting moves the vote and the electoral votes, not the chance of winning.
+
 **Electoral votes.** Every state moves with the nation from the 2024 map. Each state's votes are split by the chance that either side carries it, with an error of 4 points in the margin, so close states count for both. The side with the better chance of winning never gets fewer than 270.
 
-Run the same way before each election since 1976, with only numbers from before that point and without the betting markets or the delegates:
+Run the same way before each election since 1976, with only numbers from before that point and without any betting or the delegates:
 
 | | Winners picked | Vote share missed by | Within 2 points | Electoral votes missed by |
 |---|---|---|---|---|
@@ -97,7 +119,6 @@ Guessing a tie every time misses by 3.0. The one big miss right before the vote 
 - **Tipping Point's national vote.** On the five elections it can be tested on (2008 to 2024) [that forecast](https://github.com/KA82205/tipping-point) misses by 1.0 point, and is final in August of the election year. The estimate here misses by 0.8 in that August, on elections that were known when its method was chosen, so the two are about level. Half of each did no better. It also runs on polls, and those say little this early: since 1976, the president's approval in the midterm year has had almost nothing to do with the vote two years later (a correlation of 0.1, against 0.8 for approval in June of the election year).
 - **Anything else known early.** The misses are largest two years out, so 24 facts that are known by the midterms were set against them: the midterm vote and seats, approval, the last result, growth, unemployment and prices so far, stocks, building permits, consumer mood, interest rates, credit, oil, and how ruling parties abroad were doing. None explains them better than luck. The strongest match is the last election's vote, and among 24 facts chance alone finds one as strong 43% of the time. The same goes for 43 factors and what is still missed right before the vote, the New Hampshire primary included.
 - **The stock market.** With the S&P 500's move over the past year, the forecast of unemployment gets 7 to 9% sharper from about eight months before the election year on. The vote estimate gets only 2 to 3% closer (stock years put in the wrong order did as well in 3 of 40 tries), and the chance of winning came out slightly worse on the 13 elections. Too little for one more moving part.
-- **Betting on the popular vote.** Kalshi has a market on the 2028 margin; in December 2026 its middle guess was Democrats by about 6. There is no record of how such bets do two years ahead. The nearest thing, the Iowa vote-share market, [missed by 2.1 points on average](https://www.biz.uiowa.edu/faculty/trietz/papers/forecasting.pdf) twelve weeks before the elections of 1988 to 2000, where the estimate here misses by 1.7 in August, and it [had Democrats ahead by 9](https://www.biz.uiowa.edu/faculty/trietz/papers/IEM%20Forecasting%20the%202024%20Presdiential%20Election.pdf) in late September 2024.
 
 ## How it updates
 
@@ -111,7 +132,7 @@ If GitHub's timer does not start them at all, the outside clock of the sister si
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
 - **Output per person:** FRED (`A939RX0Q048SBEA`), a new quarter every three months.
 - **Forecasts:** the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia, four times a year), from the copy that [Misery and Momentum](https://github.com/KA82205/misery-and-momentum) keeps and checks.
-- **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out.
+- **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out. The bet on the popular vote is Kalshi's `POPVOTEMOV`; if it cannot be read, the last one stands for 45 days.
 - **Delegates:** [The Green Papers](https://www.thegreenpapers.com/).
 - A figure that fails a check is not used. The page keeps the last good one and that source is asked again on the next runs. If that goes on for three days, or the report is not there by the 25th, Monday's runs are marked as failed.
 - Each run also compares the past jumps in `data/elections.csv` with the whole published series.
@@ -130,6 +151,7 @@ If GitHub's timer does not start them at all, the outside clock of the sister si
 | `data/monthly.csv` | unemployment, ten-year and three-month rates by month |
 | `data/output.csv` | real output per person, every quarter since 1947 |
 | `data/survey.csv` | what professional forecasters expected for unemployment and growth, every quarter since 1968 |
+| `data/vote_bets.csv`, `data/bet_weights.csv` | what bettors expected of the popular vote before the elections since 1988, by the month (read off Iowa's daily price charts and tables), and how much that counts (`python model.py --weights`) |
 | `data/map_2024.csv`, `data/past_maps.csv` | the 2024 result in every state; the results in every state since 1972 |
 | `data/live.json`, `data/history.csv` | the last odds, rates and delegates read; one line for every update |
 | `docs/` | the site, and `docs/data.json`, the current reading |
@@ -137,4 +159,4 @@ If GitHub's timer does not start them at all, the outside clock of the sister si
 
 ## Sources
 
-[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [output per person](https://fred.stlouisfed.org/series/A939RX0Q048SBEA) (Bureau of Economic Analysis), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/category/elections/2028/overview), [The Green Papers](https://www.thegreenpapers.com/), the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state), and past results by state from [The Margin](https://github.com/KA82205/the-margin), with New York from 1976 to 2016 taken from [The Economist's table](https://github.com/TheEconomist/us-potus-model), because there a candidate's votes are spread over several party lines. Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).
+[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [output per person](https://fred.stlouisfed.org/series/A939RX0Q048SBEA) (Bureau of Economic Analysis), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/category/elections/2028/overview), the [Iowa Electronic Markets](https://iemweb.biz.uiowa.edu/markets/historical-data/) (for the last months before the elections of 1992 to 2004 by way of the [PollyVote](https://www.pollyvote.com/)), [The Green Papers](https://www.thegreenpapers.com/), the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state), and past results by state from [The Margin](https://github.com/KA82205/the-margin), with New York from 1976 to 2016 taken from [The Economist's table](https://github.com/TheEconomist/us-potus-model), because there a candidate's votes are spread over several party lines. Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).

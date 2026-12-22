@@ -10,6 +10,7 @@ and put together again.
                    Philadelphia, four times a year), from the copy that Misery and Momentum keeps and checks
   betting odds     who wins the party's nomination, on Polymarket and Kalshi: the average of the two, or the one that answers.
                    From Kalshi also how many delegates each candidate will win, and who wins each state's primary
+  popular vote     Kalshi's market on the margin of the popular vote: the middle of what bettors expect
   delegates        The Green Papers' count for the party, and the convention's first ballot once it has voted
 
 It runs a few times a day, but only to ask whether the report is out; if not, it stops there. From July of the election year
@@ -31,7 +32,7 @@ FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}'
 BLS = 'https://api.bls.gov/publicAPI/v2/timeseries/data/'
 POLYMARKET = f'https://gamma-api.polymarket.com/events?slug={M.ADJ[M.PARTY].lower()}-presidential-nominee-{M.YEAR}'
 KALSHI = 'https://api.elections.kalshi.com/trade-api/v2/events?limit=100&status=open&with_nested_markets=true&series_ticker='
-NOMINEE, COUNTS, STATES = f'KXPRESNOM{M.PARTY}', f'KX{M.PARTY}PRESDELCOUNT', f'KX{M.PARTY}PRESPRIMARY'
+NOMINEE, COUNTS, STATES, MARGIN = f'KXPRESNOM{M.PARTY}', f'KX{M.PARTY}PRESDELCOUNT', f'KX{M.PARTY}PRESPRIMARY', 'POPVOTEMOV'
 SURVEY = 'https://raw.githubusercontent.com/KA82205/misery-and-momentum/main/data/economy/spf.csv'
 GREEN = f'https://www.thegreenpapers.com/P{M.YEAR % 100}/{M.PARTY}'
 AGENT = {'User-Agent': 'Mozilla/5.0 (compatible; two-pillars/1.0; +https://github.com/KA82205/two-pillars)'}
@@ -39,6 +40,7 @@ KEEP_FROM = '2025-01'                                    # the months kept in da
 PATIENCE = 3                                             # days a source may be out of reach before a run is marked as failed
 CONVENTIONS = datetime.date(M.YEAR, 7, 1)                # from this day on every run asks whether the convention has voted
 STALE = 7                                                # days after which old odds are left out
+KEPT = 45                                                # and days after which the bet on the popular vote is: long enough to stand until the next update
 
 
 class Held(Exception):
@@ -263,6 +265,31 @@ def join_odds(markets):
     return sorted(([names[k], round(sum(v) / len(markets), 3)] for k, v in prices.items()), key=lambda t: -t[1])[:8]
 
 
+def middle_bet(text):
+    """The Democratic lead in the popular vote, in points, that half of the money on Kalshi expects to be beaten. The market has a
+    line for every point of either party's lead, from 0 to 9 or more."""
+    for ticker, _, lines in kalshi_events(text):
+        if f'-{M.YEAR % 100}' not in ticker: continue
+        steps = {}
+        for name, (p, _) in lines.items():
+            m = re.match(r'(Democratic|Republican) by (\d+)(?:\.\d+)?%', name)
+            if m: steps[int(m[2]) if m[1][0] == 'D' else -int(m[2]) - 1] = p                    # each line by its lower end, seen from the Democrats
+        total = sum(steps.values())
+        if len(steps) < 16 or not {-10, -1, 0, 9} <= set(steps) or not 0.8 < total < 1.4: raise Held(f'popular vote: {len(steps)} lines that add up to {total:.2f}, which cannot be right')
+        run = 0.0
+        for low, p in sorted(steps.items()):
+            if run + p >= total / 2: break
+            run += p
+        if low in (-10, 9): raise Held('popular vote: the middle bet is off the end of the scale')
+        return round(low + (total / 2 - run) / p, 1)
+    raise Held('popular vote: no market on the margin')
+
+
+def check_bet(lead, old):
+    if old and abs(lead - old['lead']) > 8: raise Held(f"popular vote: the middle bet went from {old['lead']:g} to {lead:g}")
+    return lead
+
+
 def from_markets(read=get):
     """({'names', 'markets', 'ladder', 'spread', 'states'}, {what could not be read: why}). Whatever answers is given back."""
     got, why, out = {}, {}, {}
@@ -379,11 +406,11 @@ def save_table(path, head, rows):
     with open(path, 'w', encoding='utf-8', newline='') as f: w = csv.writer(f, lineterminator='\n'); w.writerow(head); w.writerows(rows)
 
 
-LOG = ('date', 'republican_chance', 'both_hold', 'party_unites', 'unemployment_steady', 'democratic_vote', 'democratic_electoral_votes', 'favorite', 'favorite_odds', 'jump', 'lowest_gap', 'delegate_markets', 'unemployment_forecast')
+LOG = ('date', 'republican_chance', 'both_hold', 'party_unites', 'unemployment_steady', 'democratic_vote', 'democratic_electoral_votes', 'favorite', 'favorite_odds', 'jump', 'lowest_gap', 'delegate_markets', 'unemployment_forecast', 'bet_on_the_vote')
 def log(path, d, party, today):
     """data/history.csv: one line an update; a second one on the same day replaces the first."""
-    rows = [list(r.values()) for r in M.table(path)] if os.path.exists(path) else []; top = ((party.get('markets') or {}).get('names') or [['', '']])[0]
-    now = [today.isoformat(), d['chance']['R'], d['both'], M.whole(d['pillars']['party']['chance']), M.whole(d['pillars']['jobs']['chance']), d['vote']['D'], d['votes']['D'], *top, d['pillars']['jobs']['jump'], d['gap']['low'], '' if d['pillars']['party']['markets'] is None else M.whole(d['pillars']['party']['markets']), d['pillars']['jobs']['forecast'] or '']
+    rows = [[r.get(c) or '' for c in LOG] for r in M.table(path)] if os.path.exists(path) else []; top = ((party.get('markets') or {}).get('names') or [['', '']])[0]
+    now = [today.isoformat(), d['chance']['R'], d['both'], M.whole(d['pillars']['party']['chance']), M.whole(d['pillars']['jobs']['chance']), d['vote']['D'], d['votes']['D'], *top, d['pillars']['jobs']['jump'], d['gap']['low'], '' if d['pillars']['party']['markets'] is None else M.whole(d['pillars']['party']['markets']), d['pillars']['jobs']['forecast'] or '', '' if d['bet']['lead'] is None else d['bet']['lead']]
     rows = [r for r in rows if r[0] != now[0]] + [now]; save_table(path, LOG, rows)
     return rows
 
@@ -398,7 +425,7 @@ def overdue(last, today):
     return today >= datetime.date.fromisoformat(step(last, 2) + '-25')
 
 
-def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), output=from_output, root=HERE):
+def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), output=from_output, margin=lambda: get(KALSHI + MARGIN), root=HERE):
     now = now or datetime.datetime.now(datetime.timezone.utc); local = now.astimezone(ZoneInfo('America/New_York')); today = local.date(); stamp = now.strftime('%Y-%m-%dT%H:%MZ')
     data = lambda *p: os.path.join(root, 'data', *p); docs = os.path.join(root, 'docs'); rows = M.elections(data('elections.csv')); swings = M.midterm_swings(data('midterms.csv'))
     load = lambda path: json.loads(text_of(path)) if os.path.exists(path) else {}
@@ -453,6 +480,11 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
         if odds: odds['missed'] = sorted(why)
         if 'names' not in new: trouble['betting odds'] = '; '.join(why.values())
         else: [print(f'NOT READ  {k}: {v}') for k, v in why.items()]              # the page does without: one market is enough for the names, and past races for the chance
+    bet = live.get('bet')
+    if want('popular vote'):
+        try: bet = {'lead': check_bet(middle_bet(margin()), bet), 'day': today.isoformat()}
+        except Exception as err: trouble['popular vote'] = str(err)
+    if bet and (today - datetime.date.fromisoformat(bet['day'])).days > KEPT: bet = None
     if united is None and today >= datetime.date(M.YEAR, 9, 15): trouble['the convention'] = 'no first ballot could be read; write "united" in data/by_hand.json'
     for k, v in trouble.items(): print(f'NOT READ  {k}: {v}')
 
@@ -463,11 +495,11 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
     late = [k for k, day in since.items() if k in ('history', 'the convention') or (today - datetime.date.fromisoformat(day)).days >= PATIENCE] + (['unemployment'] if overdue(jobs[-1][0], today) else [])
     if news:
         party = {'united': united, 'why': reason, 'markets': odds, 'delegates': count if count and count['leader'] else None}
-        d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))))
+        d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))), bet and bet['lead'])
         d.update(checked=stamp, next=M.month_name(step(jobs[-1][0], 2)), trouble=sorted(trouble))
         save_table(data('jobs.csv'), ('month', 'jump', 'rate'), [(m, f'{j:.2f}', f'{r:.1f}') for m, j, r in jobs])
         save_table(data('monthly.csv'), ('month',) + COLUMNS, [r.values() for r in monthly_rows(months)])
-        write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
+        write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'bet': bet, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
         page.build(rows, d, log(data('history.csv'), d, party, today), docs=docs)
         print('Saved:', ', '.join(news), '|', d['headline'], '|', d['text'])
     else: print(f'Nothing to do: the last report is for {M.month_name(jobs[-1][0])}.')
