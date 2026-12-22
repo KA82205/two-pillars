@@ -74,12 +74,12 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.694841561175899,
+   "chance": 0.6953018168879769,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7450331125827815,
+   "markets": 0.746268656716418,
    "question": "Will Republicans unite?",
-   "answer": "69%",
+   "answer": "70%",
    "parts": [
     [
      "Past races",
@@ -94,7 +94,7 @@
     [
      "Delegate markets",
      "75%",
-     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 69%. It counts for less than past races because few people trade it."
+     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 70%. It counts for less than past races because few people trade it."
     ],
     [
      "Delegates",
@@ -620,7 +620,7 @@
    }
   ]
  },
- "checked": "2026-12-22T18:51Z",
+ "checked": "2026-12-22T20:15Z",
  "next": "January 2027",
  "trouble": []
 }
