@@ -94,7 +94,7 @@ class Reading(unittest.TestCase):
 
     def test_today(self):
         d = self.read(); self.assertEqual((d['headline'], d['call']), ('Leaning Democratic', 'D')); self.assertEqual(sum(d['chance'].values()), 100); self.assertAlmostEqual(sum(d['vote'].values()), 100); self.assertEqual(sum(d['votes'].values()), 538)
-        self.assertTrue(50 < d['vote']['D'] < 51); self.assertEqual(d['cases']['stood']['votes'], {'D': 226, 'R': 312}); self.assertEqual(d['cases']['broke']['votes'], {'D': 308, 'R': 230})
+        self.assertTrue(50 < d['vote']['D'] < 51); self.assertIn(f"Estimated vote: Democrats {d['vote']['D']}%, Republicans {d['vote']['R']}%.", d['text']); self.assertEqual(d['cases']['stood']['votes'], {'D': 226, 'R': 312}); self.assertEqual(d['cases']['broke']['votes'], {'D': 308, 'R': 230})
 
     def test_either_break_calls_it(self):
         for party, jobs in ((dict(OPEN, united=False, why='Split.'), CALM), (OPEN, y2028(.1, .5)), (dict(OPEN, united=True, why='Yes.'), y2028(.1, .2, .6, .2))):

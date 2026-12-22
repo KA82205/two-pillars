@@ -326,6 +326,7 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None):
         what = listed([w for w, k in ((f'{NAME[them]} split', one), ('unemployment jumped', two)) if k['known'] is False])
         text = f"A pillar broke: {what}. When that happened, the party in power won only {r['broke'][0]} of {r['broke'][1]} elections since {r['first']}."
     else: text = f"{NAME[side]} have {an(top)} chance of winning the White House in {YEAR}, and {NAME[OTHER[side]]} have {100 - top}%."
+    text += f" Estimated vote: {NAME[side]} {vote[side]:.1f}%, {NAME[OTHER[side]]} {vote[OTHER[side]]:.1f}%."
     how = 'Both pillars held.' if called and one['known'] and two['known'] else 'A pillar has broken.' if called else f'There is {an(whole(both))} chance that both pillars hold.'
     right, n, miss = look_back(rows, noms, swings, eco, index(jobs[-1][0]), one['known'] is not None)
     return {'year': YEAR, 'party': PARTY, 'date': today.isoformat(), 'date_words': day_name(today), 'kind': kind, 'call': side, 'headline': head, 'text': text, 'chance': chance, 'vote': vote, 'votes': votes, 'cases': cases,
