@@ -81,7 +81,9 @@ Guessing a tie every time misses by 3.0. The method was chosen in 2026, knowing 
 
 ## How it updates
 
-`.github/workflows/update.yml` runs twice an hour, on GitHub, with nothing else needed. It saves when something the page shows has changed, and at least once a day. An open page looks for new numbers every five minutes.
+`.github/workflows/update.yml` runs on GitHub, with nothing else needed. It saves when something the page shows has changed, and at least once a day. An open page looks for new numbers every five minutes.
+
+It asks for a run four times an hour, but GitHub's timer starts late and skips many. To make it hourly, let the outside clock of the sister sites ask too (`RUNBOOK.md` in [The Margin](https://github.com/KA82205/the-margin)): a fourth job like the other three, to `https://api.github.com/repos/KA82205/two-pillars/actions/workflows/update.yml/dispatches`, and this repository added to the clock's token.
 
 - **Unemployment:** FRED (`SAHMREALTIME`, `UNRATE`). If FRED cannot be read, the rate comes from the Bureau of Labor Statistics and the jump is worked out from it.
 - **Interest rates:** FRED (`GS10`, `TB3MS`, and `DGS10`, `DTB3` for the month that is not over).
