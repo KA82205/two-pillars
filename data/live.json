@@ -1,6 +1,6 @@
 {
  "saved": "2026-12-22",
- "checked": "2026-12-22T05:58Z",
+ "checked": "2026-12-22T06:01Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
@@ -14,7 +14,7 @@
    ],
    [
     "Marco Rubio",
-    0.208
+    0.209
    ],
    [
     "Ron DeSantis",
@@ -22,7 +22,7 @@
    ],
    [
     "John McEntee",
-    0.091
+    0.092
    ],
    [
     "Thomas Massie",
@@ -46,13 +46,13 @@
     "J.D. Vance": 0.295,
     "Marco Rubio": 0.205,
     "Ron DeSantis": 0.125,
-    "John McEntee": 0.095,
+    "John McEntee": 0.097,
     "Thomas Massie": 0.029,
     "Tucker Carlson": 0.026
    },
    "Polymarket": {
     "J.D. Vance": 0.322,
-    "Marco Rubio": 0.211,
+    "Marco Rubio": 0.212,
     "Ron DeSantis": 0.126,
     "John McEntee": 0.088,
     "Thomas Massie": 0.036,
@@ -81,17 +81,17 @@
    0.317
   ],
   "at": {
-   "names": "2026-12-22T05:58Z",
-   "markets": "2026-12-22T05:58Z",
-   "ladder": "2026-12-22T05:58Z",
-   "spread": "2026-12-22T05:58Z",
-   "states": "2026-12-22T05:58Z"
+   "names": "2026-12-22T06:01Z",
+   "markets": "2026-12-22T06:01Z",
+   "ladder": "2026-12-22T06:01Z",
+   "spread": "2026-12-22T06:01Z",
+   "states": "2026-12-22T06:01Z"
   }
  },
  "bettors": {
   "D": 0.695,
   "R": 0.305,
-  "read": "2026-12-22T05:58Z"
+  "read": "2026-12-22T06:01Z"
  },
  "delegates": null,
  "trouble": {}
