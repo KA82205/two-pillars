@@ -162,9 +162,10 @@ class Reads(unittest.TestCase):
         names, read, why = U.from_markets(one); self.assertEqual((list(read), len(why)), (['Kalshi'], 1)); self.assertEqual(read['Kalshi']['Marco Rubio'], .26); self.assertEqual(names[0][0], 'JD Vance')
 
     def test_delegate_pages(self):
-        self.assertEqual(green('2016_R'), {'leader': 'Donald Trump', 'won': 1441, 'awarded': 2472, 'total': 2472, 'ballot': ['Donald Trump', 1725]}); self.assertIsNone(U.green('<html>nothing yet</html>'))
+        self.assertEqual(green('2016_R'), {'leader': 'Donald Trump', 'won': 1441, 'awarded': 2472, 'total': 2472, 'ballot': ['Donald Trump', 1725, 2472]}); self.assertIsNone(U.green('<html>nothing yet</html>'))
         self.assertEqual(U.settle(green('2016_D'), {})[0], False); self.assertEqual(U.settle(green('2024_R'), {}), (True, 'Donald Trump won 98% of the delegates on the first ballot.')); self.assertEqual(U.settle(None, {}), (None, ''))
         self.assertEqual(U.settle(green('2016_R'), {'open_split': 'His main rival would not endorse him.'}), (False, 'His main rival would not endorse him.')); self.assertEqual(U.settle(None, {'united': True})[0], True)
+        voting = lambda votes, cast: U.settle({'leader': 'A', 'won': 1300, 'awarded': 2480, 'total': 2480, 'ballot': ['A B', votes, cast]}, {})[0]; self.assertEqual([voting(1300, 1500), voting(1700, 1800), voting(1300, 2470)], [None, True, False])      # a roll call still under way settles nothing until two-thirds is reached
         with self.assertRaises(U.Held): U.check_count(None, None, datetime.date(2028, 3, 2))
         with self.assertRaises(U.Held): U.check_count({'won': 10, 'awarded': 20, 'total': 2480}, {'won': 500, 'awarded': 900, 'total': 2480}, datetime.date(2028, 3, 2))
         self.assertIsNone(U.check_count(None, None, DAY))
@@ -217,6 +218,7 @@ class Whole(unittest.TestCase):
     def test_the_first_ballot_settles_it(self):
         text = gzip.open(os.path.join(ROOT, 'tests', 'pages', 'green_2024_R.html.gz'), 'rt', encoding='utf-8', errors='replace').read()
         self.go('2028-08-30', .1, 4.2, '2028-07', count=text); p = self.data()['pillars']['party']; self.assertEqual((p['answer'], p['known']), ('Yes', True)); self.assertIn('won 98% of the delegates on the first ballot', self.page())
+        self.assertEqual(self.go('2028-08-30', .1, 4.2, '2028-07', markets=self.down, delegates=self.down)[1], {})      # neither is needed any more
         U.write(os.path.join(self.root, 'data', 'by_hand.json'), json.dumps({'open_split': 'The convention split in the open.'})); self.go('2028-08-31', .1, 4.2, '2028-07', count=text); self.assertIn('The call: Democrats', self.page())
 
     def test_the_page(self):

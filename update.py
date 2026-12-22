@@ -231,23 +231,23 @@ def full_name(name):
 
 
 def green(text):
-    """The Green Papers' page for a party: {'leader', 'won', 'awarded', 'total', 'ballot': [name, votes] or None}, or None if it has no
-    count yet. "Hard" delegates are those won in the primaries and caucuses; the cell beside them is the convention's roll call."""
+    """The Green Papers' page for a party: {'leader', 'won', 'awarded', 'total', 'ballot': [name, votes, all votes cast] or None}, or None if
+    it has no count yet. "Hard" delegates are those won in the primaries and caucuses; the cell beside them is the convention's roll call."""
     number = lambda c: int(re.match(r'([\d,]+)', c).group(1).replace(',', '')) if re.match(r'[\d,]+', c or '') else 0
     share = lambda c: number(c) if re.match(r'[\d,]+\s+[\d.]+%', c or '') else 0
-    on, hard, floor, loose, total = False, {}, {}, 0, 0
+    on, hard, floor, loose, cast, total = False, {}, {}, 0, 0, 0
     for r in cells(text):
         if len(r) >= 2 and r[0].lower() == 'candidate' and 'delegate' in ' '.join(r[1:]).lower(): on = True; continue
         if not on or not r or not r[0]: continue
         if r[0].lower() == 'total': total = next((number(c) for c in r[1:] if number(c)), 0); break
-        low = r[0].lower(); won, votes = share(r[1]) if len(r) > 1 else 0, share(r[2]) if len(r) > 2 else 0
+        low = r[0].lower(); won, votes = share(r[1]) if len(r) > 1 else 0, share(r[2]) if len(r) > 2 else 0; cast += votes
         if low.startswith('uncommitted'): loose += won; continue
         if any(low.startswith(x) for x in NOT_A_PERSON): continue
         if won: hard[r[0]] = won
         if votes: floor[r[0]] = votes
     if not total or not (hard or floor): return None
     top = max(hard, key=hard.get) if hard else None; voted = max(floor, key=floor.get) if floor else None
-    return {'leader': full_name(top) if top else None, 'won': hard.get(top, 0), 'awarded': sum(hard.values()) + loose, 'total': total, 'ballot': [full_name(voted), floor[voted]] if voted and floor[voted] > total / 2 else None}
+    return {'leader': full_name(top) if top else None, 'won': hard.get(top, 0), 'awarded': sum(hard.values()) + loose, 'total': total, 'ballot': [full_name(voted), floor[voted], cast] if voted and floor[voted] > total / 2 else None}
 
 
 def from_green(read=get):
@@ -274,7 +274,8 @@ def settle(count, hand):
     if split: return False, split
     if hand.get('united') is not None: return bool(hand['united']), 'The nominee won at least two-thirds of the delegates on the first ballot.' if hand['united'] else 'The nominee got under two-thirds of the delegates on the first ballot.'
     if not count or not count.get('ballot'): return None, ''
-    who, votes = count['ballot']; part = votes / count['total']
+    who, votes, cast = count['ballot']; part = votes / count['total']
+    if part < 2 / 3 and cast < 0.95 * count['total']: return None, ''                       # the states are still voting
     return part >= 2 / 3, f"{who} won {'' if part >= 2 / 3 else 'only '}{100 * part:.0f}% of the delegates on the first ballot." + ('' if part >= 2 / 3 else ' United takes two-thirds.')
 
 
@@ -323,15 +324,16 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
     except Exception as err: trouble['interest rates'] = str(err)
     eco = M.Economy(monthly_rows(months)); stamp = now.strftime('%Y-%m-%dT%H:%MZ')
     gap = gap or {'low': round(eco.low[eco.last], 2), 'now': None, 'date': None}
-    odds = live.get('odds')
-    try: names, read, why = markets(); odds = {'read': stamp, 'markets': read, 'names': names}; [print('NOT READ ', w) for w in why]
-    except Exception as err:
-        trouble['betting odds'] = str(err)
-        if odds and (today - datetime.date.fromisoformat(odds['read'][:10])).days > STALE: odds = None
     count = live.get('delegates')
     try: count = check_count(green(delegates()), count, today)
-    except Exception as err: trouble['delegates'] = str(err)
-    united, reason = settle(count, hand)
+    except Exception as err:
+        if not (count or {}).get('ballot'): trouble['delegates'] = str(err)
+    united, reason = settle(count, hand); odds = live.get('odds')
+    if united is None:                                       # the markets close once there is a nominee, and are not needed then
+        try: names, read, why = markets(); odds = {'read': stamp, 'markets': read, 'names': names}; [print('NOT READ ', w) for w in why]
+        except Exception as err:
+            trouble['betting odds'] = str(err)
+            if odds and (today - datetime.date.fromisoformat(odds['read'][:10])).days > STALE: odds = None
     if united is None and today >= datetime.date(M.YEAR, 9, 15): trouble['the convention'] = 'no first ballot could be read; write "united" in data/by_hand.json'
     if wrong: trouble['history'] = '; '.join(wrong)
     since = {k: (live.get('trouble', {}).get(k) or {}).get('since', today.isoformat()) for k in trouble}
