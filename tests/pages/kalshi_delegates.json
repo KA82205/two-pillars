@@ -1,0 +1,197 @@
+{
+ "events": [
+  {
+   "event_ticker": "KXRPRESDELCOUNT-28DESANTIS",
+   "series_ticker": "KXRPRESDELCOUNT",
+   "title": "How many pledged delegates will Ron DeSantis win?",
+   "sub_title": "Before Jul 1, 2028",
+   "markets": [
+    {
+     "yes_sub_title": "At least 1",
+     "yes_bid_dollars": "0.5000",
+     "yes_ask_dollars": "0.6000",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 10",
+     "yes_bid_dollars": "0.3600",
+     "yes_ask_dollars": "0.4600",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 100",
+     "yes_bid_dollars": "0.2100",
+     "yes_ask_dollars": "0.3100",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 250",
+     "yes_bid_dollars": "0.1300",
+     "yes_ask_dollars": "0.2300",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 500",
+     "yes_bid_dollars": "0.0900",
+     "yes_ask_dollars": "0.1900",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,000",
+     "yes_bid_dollars": "0.0600",
+     "yes_ask_dollars": "0.1600",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,261",
+     "yes_bid_dollars": "0.0500",
+     "yes_ask_dollars": "0.1500",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,500",
+     "yes_bid_dollars": "0.0400",
+     "yes_ask_dollars": "0.1400",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXRPRESDELCOUNT-28RUBIO",
+   "series_ticker": "KXRPRESDELCOUNT",
+   "title": "How many pledged delegates will Marco Rubio win?",
+   "sub_title": "Before Jul 1, 2028",
+   "markets": [
+    {
+     "yes_sub_title": "At least 1",
+     "yes_bid_dollars": "0.5100",
+     "yes_ask_dollars": "0.6100",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 10",
+     "yes_bid_dollars": "0.4800",
+     "yes_ask_dollars": "0.5800",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 100",
+     "yes_bid_dollars": "0.3500",
+     "yes_ask_dollars": "0.4500",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 250",
+     "yes_bid_dollars": "0.2200",
+     "yes_ask_dollars": "0.3200",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 500",
+     "yes_bid_dollars": "0.1800",
+     "yes_ask_dollars": "0.2800",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,000",
+     "yes_bid_dollars": "0.1500",
+     "yes_ask_dollars": "0.2500",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,261",
+     "yes_bid_dollars": "0.1300",
+     "yes_ask_dollars": "0.2300",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,500",
+     "yes_bid_dollars": "0.1100",
+     "yes_ask_dollars": "0.2100",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXRPRESDELCOUNT-28VANCE",
+   "series_ticker": "KXRPRESDELCOUNT",
+   "title": "How many pledged delegates will J.D. Vance win?",
+   "sub_title": "Before Jul 1, 2028",
+   "markets": [
+    {
+     "yes_sub_title": "At least 1",
+     "yes_bid_dollars": "0.6400",
+     "yes_ask_dollars": "0.7400",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 10",
+     "yes_bid_dollars": "0.5200",
+     "yes_ask_dollars": "0.6200",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 100",
+     "yes_bid_dollars": "0.3700",
+     "yes_ask_dollars": "0.4700",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 250",
+     "yes_bid_dollars": "0.3100",
+     "yes_ask_dollars": "0.4100",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 500",
+     "yes_bid_dollars": "0.2800",
+     "yes_ask_dollars": "0.3800",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,000",
+     "yes_bid_dollars": "0.2100",
+     "yes_ask_dollars": "0.3100",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,261",
+     "yes_bid_dollars": "0.2000",
+     "yes_ask_dollars": "0.3000",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    },
+    {
+     "yes_sub_title": "At least 1,500",
+     "yes_bid_dollars": "0.1700",
+     "yes_ask_dollars": "0.2700",
+     "last_price_dollars": "0.0000",
+     "status": "active"
+    }
+   ]
+  }
+ ],
+ "cursor": ""
+}

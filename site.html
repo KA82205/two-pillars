@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .bar i{font-style:normal;background:var(--demsign);padding-left:14px;transition:width .5s}.bar i+i{flex:1;background:var(--repsign);text-align:right;padding:0 14px 0 0}
 .bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--paper)}
 .key{display:flex;justify-content:space-between;max-width:none;margin-bottom:-10px;font-weight:700;font-size:19px}.est .D{color:var(--dem)}.est .R{color:var(--rep)}
-.est .two>div{display:grid;gap:6px;align-content:start;border-top:3px solid var(--sky);padding-top:14px}.est .two .big{font-size:22px}
+.est .two>div{display:grid;gap:6px;align-content:start;border-top:3px solid var(--sky);padding-top:14px}.est .two .big{font-size:22px}.also{font-size:24px;margin:14px 0 -12px}
 .moved{display:grid;gap:10px}.moved svg{width:100%;height:auto;overflow:visible;font:600 15px "Public Sans",system-ui,sans-serif;fill:var(--ink)}.moved polyline{fill:none;stroke:var({{flag}});stroke-width:4;stroke-linejoin:round}.moved circle{fill:var({{flag}})}.moved .grid{stroke:var(--line);stroke-width:1;opacity:.5}.moved .mid{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 6}.moved .now{font-size:20px;font-weight:700}.moved svg+svg{display:none}
 @media(max-width:620px){.est .two{grid-template-columns:minmax(0,1fr)}.bar{height:52px;font-size:21px;line-height:52px}.moved svg{display:none}.moved svg+svg{display:block}}
 </style>
@@ -119,8 +119,13 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
     <div><h3>If both pillars hold ({{both}}%)</h3><p class="big {{if_stood_side}}">{{if_stood_who}} win {{if_stood_vote}}% of the vote and {{if_stood_votes}} electoral votes</p></div>
     <div><h3>If one breaks ({{broken}}%)</h3><p class="big {{if_broke_side}}">{{if_broke_who}} win {{if_broke_vote}}% of the vote and {{if_broke_votes}} electoral votes</p></div>
   </div>
+  <h3 class="also">Two more facts count for a little</h3>
+  <div class="two">
+    <div><h3>No president is running</h3><p class="big">The party in power won {{open}} races like that since 1952</p><p>It won {{barred}} when the president was not allowed to run again.</p></div>
+    <div><h3>Only one term in office</h3><p class="big">The party in power won {{one_term}} races like that since 1952</p><p>After two terms or more, it won {{longer}}.</p></div>
+  </div>
+  <p>Both at once is rare. It happened in 1896, after Grover Cleveland's comeback term, and in 2024, and the party in power lost both times. {{nudge}}</p>
   {{chart}}
-  <p>This far ahead of each election since {{look_first}}, the same method would have picked {{look_right}} of {{look_of}} winners and missed the vote share by {{look_miss}} points on average.</p>
 </div></section>
 
 <style>
@@ -148,6 +153,27 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 </div></section>
 
 <style>
+.fit{display:grid;gap:30px}.fit table{width:100%;border-collapse:collapse;font-weight:600}.fit th,.fit td{padding:0;text-align:left;height:36px}.fit tr>:first-child{width:3.4em}.fit tr>:last-child{width:5.6em;text-align:right}.fit thead th{font-size:15px;height:44px}
+.plot{position:relative;height:36px;margin:0 10px;background:linear-gradient(var(--ink),var(--ink)) {{middle}}% 0/2px 100% no-repeat}.plot::before{content:"";position:absolute;inset:50% 0 auto;height:2px;margin-top:-1px;background:var(--line);opacity:.35}
+.plot i{position:absolute;top:50%;height:6px;margin-top:-3px;background:var(--line)}.dot{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%}.dot.g{background:var(--paper);border:4px solid var(--ink)}.dot.D{background-color:var(--dem)}.dot.R{background:var(--rep)}
+.seen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.marks{position:relative;display:block;height:22px;margin:0 10px;font-size:15px}.marks span{position:absolute;white-space:nowrap;translate:-50% 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 26px;margin:12px 0 10px;font-weight:600}.legend span{position:relative;padding-left:26px}.legend .dot{left:9px}
+.fit .two>div{display:grid;gap:8px;align-content:start}
+@media(max-width:620px){.fit .two{grid-template-columns:minmax(0,1fr)}.fit tr>:last-child{width:4.2em}}
+</style>
+<section class="band"><div class="in fit" id="fit" data-live>
+  <div><h2>How the vote estimate works</h2><p style="margin-top:12px">It starts at 50&ndash;50 and moves toward the side with the better chance, up to {{most}}%. A usual win lately has been closer to {{usual}}%, but trimmed estimates have come nearer to what happened.</p></div>
+  <div class="two">
+    <div><h3><span class="num mid">{{look_miss}} points</span>average miss on the vote this far ahead</h3><p>Guessing 50&ndash;50 every time would have missed by {{look_tie}}. {{room}}</p></div>
+    <div><h3><span class="num mid">{{look_right}} of {{look_of}}</span>White House winners picked this far ahead</h3><p>{{look_wrong}}</p></div>
+  </div>
+  <div><h3>Every election since {{look_first}}, estimated {{ahead}} before the vote</h3><p style="margin-top:6px">Each estimate uses only what was known at the time.</p>
+    <p class="legend"><span><b class="dot g"></b>Estimate</span><span><b class="dot D"></b>Result, Democrats ahead</span><span><b class="dot R"></b>Result, Republicans ahead</span></p>
+    <table><thead><tr><th scope="col">Year</th><th><span class="marks" aria-hidden="true">{{marks}}</span></th><th scope="col">Missed by</th></tr></thead><tbody>{{fit_rows}}</tbody></table></div>
+</div></section>
+
+<style>
 .brk{background:var(--sun);color:#11203b}.brk .in{display:grid;gap:28px}.brk .two>div{display:grid;gap:12px;align-content:start}.brk h3{font-size:24px}.brk strong{display:block;font-size:20px;line-height:1.3;text-wrap:balance}
 .gauge{position:relative;height:20px;border-radius:99px;background:#11203b22;margin:34px 0 30px}.gauge i{position:absolute;inset:0 0 0 83.3%;background:#11203b;border-radius:0 99px 99px 0}.gauge b{position:absolute;top:-6px;width:8px;height:32px;background:#11203b;border-radius:4px;translate:-1px 0}
 .gauge span{position:absolute;font-size:15px;font-weight:700;white-space:nowrap}.gauge .n{left:0;top:-34px}.gauge .l{right:0;top:28px}
@@ -168,13 +194,14 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
   <h2>What to keep in mind</h2>
   <ul>
     <li><b>{{year}} is the first real test.</b> Neither rule was changed or tuned, but they were put together in 2026, when every past result was known. Expect it to do worse than {{new}}.</li>
-    <li><b>Will the party unite?</b> The chance compares every nomination since {{first}} by three things: whether a president is running, how the party did in the midterms, and whether its rules favor the winner. Betting odds only move it by a few points, because a big early lead in the 18 open races since 1972 did not mean the party would unite.</li>
-    <li><b>Will unemployment stay steady?</b> The chance looks at every month since the 1950s, how far unemployment had climbed by then, and how close short-term interest rates had come to long-term ones. Tested month by month from 1975 on, this beat going by the average at every distance.</li>
-    <li><b>The vote share leans toward even.</b> It uses past margins when the pillars did the same, with recent ones counting more, and then trims them, because recent elections have been close. The electoral votes move every state on the 2024 map by the same amount, which real states never do exactly.</li>
-    <li><b>Other things were tested and left out.</b> Out of 44 factors, a united party and no recession were the only two that held up both before and after 1950. Time in office fixes 2000 but breaks 1988.</li>
+    <li><b>Will the party unite?</b> The chance compares every nomination since {{first}} by three things: whether a president is running, how the party did in the midterms, and whether its rules favor the winner. Betting on how many delegates each candidate will win counts for up to half, and for less while few people trade it. Those markets are new, so there is no record to test them against.</li>
+    <li><b>Will unemployment stay steady?</b> The chance looks at every month since the 1950s: how far unemployment had climbed, how close short-term interest rates had come to long-term ones, and, since 1968, what professional forecasters expected. Tested month by month from 1975 on, this beat going by the average at every distance.</li>
+    <li><b>The past estimates had help.</b> Each uses only what was known before its election, but the method was chosen in 2026, by what would have worked. Expect bigger misses from now on.</li>
+    <li><b>The electoral votes are rough.</b> They move every state on the 2024 map by the same amount, which real states never do exactly.</li>
+    <li><b>Other things were tested and left out.</b> Out of 44 factors, a united party and no recession were the only two that held up both before and after 1950. Time in office could not be a third pillar: it fixes 2000 but breaks 1988. So it only nudges the chance, by half of what it was worth in the past.</li>
     <li><b>The older test is softer.</b> The monthly unemployment rate only goes back to 1948, so earlier elections use Lichtman's recession ratings, which he made in hindsight. Later jumps are what people saw at the time, except 1952 and 1956.</li>
   </ul>
-  <p>Sources: <a href="https://en.wikipedia.org/wiki/The_Keys_to_the_White_House">Lichtman's ratings</a>, <a href="https://fred.stlouisfed.org/series/SAHMREALTIME">Sahm rule as reported at the time</a>, <a href="https://fred.stlouisfed.org/series/UNRATE">unemployment rate</a>, <a href="https://fred.stlouisfed.org/series/GS10">ten-year</a> and <a href="https://fred.stlouisfed.org/series/TB3MS">three-month rates</a>, <a href="https://polymarket.com/event/republican-presidential-nominee-2028">Polymarket</a>, <a href="https://kalshi.com/markets/kxpresnomr">Kalshi</a>, <a href="https://www.thegreenpapers.com/">delegates</a>, <a href="https://en.wikipedia.org/wiki/United_States_midterm_election">midterm results</a>, <a href="https://en.wikipedia.org/wiki/Tipping-point_state">popular vote before 1952</a>. <a href="https://github.com/KA82205/two-pillars">Code and data</a>.</p>
+  <p>Sources: <a href="https://en.wikipedia.org/wiki/The_Keys_to_the_White_House">Lichtman's ratings</a>, <a href="https://fred.stlouisfed.org/series/SAHMREALTIME">Sahm rule as reported at the time</a>, <a href="https://fred.stlouisfed.org/series/UNRATE">unemployment rate</a>, <a href="https://fred.stlouisfed.org/series/GS10">ten-year</a> and <a href="https://fred.stlouisfed.org/series/TB3MS">three-month rates</a>, <a href="https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters">Survey of Professional Forecasters</a>, <a href="https://polymarket.com/event/republican-presidential-nominee-2028">Polymarket</a>, <a href="https://kalshi.com/category/elections/2028/overview">Kalshi</a>, <a href="https://www.thegreenpapers.com/">delegates</a>, <a href="https://en.wikipedia.org/wiki/United_States_midterm_election">midterm results</a>, <a href="https://en.wikipedia.org/wiki/Tipping-point_state">popular vote before 1952</a>. <a href="https://github.com/KA82205/two-pillars">Code and data</a>.</p>
 </div></section>
 </main>
 
@@ -184,7 +211,7 @@ footer{background:light-dark(#11203b,#080d1f);color:#eef3ff;padding:32px max(5vw
 </style>
 <footer><div class="in">
   <p>Two Pillars, an independent project. Sister sites: <a href="https://ka82205.github.io/the-margin/">The Margin</a>, a forecast with chances for every state, <a href="https://ka82205.github.io/misery-and-momentum/">Misery and Momentum</a>, a call from the primaries and the economy, and <a href="https://ka82205.github.io/tipping-point/">Tipping Point</a>, which runs two published academic models.</p>
-  <p id="fresh" data-live>Updated {{date}}, at {{time}}. Unemployment, interest rates, betting odds and delegates are checked every hour, and an open page refreshes itself.</p>
+  <p id="fresh" data-live>Updated {{date}}, at {{time}}. Unemployment, forecasts, interest rates, betting odds and delegates are checked every hour, and an open page refreshes itself.</p>
   <p class="links"><a class="coffee" href="https://buymeacoffee.com/kleinahmetaj" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19 5.5 5.5 0 0 1 5 13.5z"/><path d="M16 10.5h1.2a2.8 2.8 0 0 1 0 5.6h-1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.3 3.2c-.8 1 .8 1.6 0 2.8M12.3 3.2c-.8 1 .8 1.6 0 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Buy me a coffee</a><a href="https://www.linkedin.com/in/kleinahmetaj/" target="_blank" rel="noopener noreferrer">Contact</a></p>
 </div></footer>
 
@@ -222,7 +249,8 @@ async function fresh(){
   try{
     const at=(await(await fetch('data.json',{cache:'no-cache'})).json()).checked;if(!at||at===D.now.checked)return;
     const t=new DOMParser().parseFromString(await(await fetch('./',{cache:'no-cache'})).text(),'text/html'),n=t.getElementById('data');
-    if(!n||JSON.parse(n.textContent).now.checked!==at)return;
+    if(!n)return;const now=JSON.parse(n.textContent).now;if(now.checked!==at)return;
+    if(now.page!==D.now.page&&sessionStorage.getItem('page')!==now.page){sessionStorage.setItem('page',now.page);return location.reload()}
     t.querySelectorAll('[data-live]').forEach(e=>{const o=document.getElementById(e.id);if(o)o.replaceWith(document.importNode(e,true))});
     $('#data').textContent=n.textContent;D=read();keep();if(year!==Y)show(year);
   }catch(e){}

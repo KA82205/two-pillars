@@ -7,7 +7,9 @@ import model as M, page, update as U
 ROWS, SWINGS, ECO = M.elections(), M.midterm_swings(), M.Economy(); NOMS = M.nominations(ROWS, SWINGS); DAY = datetime.date(2026, 12, 22)
 CALM = [('2026-11', -0.03, 4.0)]; GAP = {'low': 0.53, 'now': 1.2, 'date': '2026-12-18'}
 ODDS = [['J.D. Vance', 0.32], ['Marco Rubio', 0.24], ['Ron DeSantis', 0.15]]
-OPEN = {'united': None, 'why': '', 'odds': ODDS, 'delegates': None}
+LADDER = {'JD Vance': (.25, .22), 'Marco Rubio': (.18, .16), 'Ron DeSantis': (.10, .09)}
+MARKETS = {'names': ODDS, 'ladder': LADDER, 'spread': .1, 'states': ['J.D. Vance', 54, 56, .31]}
+OPEN = {'united': None, 'why': '', 'markets': MARKETS, 'delegates': None}
 
 
 def y2028(*jumps): return CALM + [(f'2028-{i + 1:02d}', j, 4.2) for i, j in enumerate(jumps)]
@@ -16,6 +18,7 @@ def later(jobs):
     rows = M.table(os.path.join(ROOT, 'data', 'monthly.csv')); rows = [r for r in rows if r['month'] <= '2026-11']; i = M.index('2026-12')
     while M.month(i) <= jobs[-1][0]: rows.append({'month': M.month(i), 'unemployment': '4.1', 'ten_year': '5.0', 'three_month': '3.7'}); i += 1
     return M.Economy(rows)
+def saved(name): return U.text_of(os.path.join(ROOT, 'tests', 'pages', name))
 def green(name): return U.green(gzip.open(os.path.join(ROOT, 'tests', 'pages', f'green_{name}.html.gz'), 'rt', encoding='utf-8', errors='replace').read())
 
 
@@ -57,12 +60,16 @@ class Party(unittest.TestCase):
         p = M.unite(NOMS, 2028, 'R', True, SWINGS[2028, 'R']); self.assertAlmostEqual(p, .668, places=2)
         self.assertGreater(M.unite(NOMS, 2028, 'R', True, 0), p); self.assertGreater(p, M.unite(NOMS, 2028, 'D', True, SWINGS[2028, 'R'])); self.assertGreater(M.unite(NOMS, 2028, 'R', False, SWINGS[2028, 'R']), p)
 
-    def test_odds_move_it_a_little(self):
-        p = [M.with_odds(.67, t) for t in (.1, .3, .5, .7, .9, .99)]; self.assertEqual(p, sorted(p)); self.assertAlmostEqual(p[2], .67); self.assertGreater(p[0], .5); self.assertLess(p[-1], .87); self.assertEqual(M.with_odds(.67, None), .67)
+    def test_delegate_markets(self):
+        c = M.clear_winner(LADDER, dict(ODDS)); self.assertAlmostEqual(c, (.235 + .17 + .095) / .71 * .9, places=6)      # "JD Vance" and "J.D. Vance" are one person
+        self.assertIsNone(M.clear_winner({}, dict(ODDS))); self.assertIsNone(M.clear_winner(LADDER, {'Somebody Else': .9})); self.assertLessEqual(M.clear_winner({'A': (.9, .9)}, {'A': .5}), .97)
+        self.assertAlmostEqual(M.NO_SPLIT, .9); races = M.table(os.path.join(ROOT, 'data', 'open_races.csv')); self.assertGreaterEqual(sum(r['united'] == '1' for r in races), 13)
+        move = [M.with_markets(.67, .9, s) for s in (.01, .05, .1, .15, .2, .4)]; self.assertEqual(move, sorted(move, reverse=True)); self.assertAlmostEqual(move[0], M.expit((M.logit(.67) + M.logit(.9)) / 2)); self.assertAlmostEqual(move[-1], .67); self.assertAlmostEqual(move[-2], .67)
+        self.assertEqual(M.with_markets(.67, None, .1), .67); self.assertLess(M.with_markets(.67, .4, .05), .67)
 
     def test_delegates_on_past_contests(self):          # the count when the primaries were over, against what the first ballot did
-        for name, rules, top, two_thirds in (('2016_R', True, .95, True), ('2016_D', False, .97, False), ('2020_D', False, .98, True), ('2024_R', True, .98, True)):
-            g = green(name); year, party = int(name[:4]), name[-1]; p = M.with_delegates(M.with_odds(M.unite(NOMS, year, party, True, SWINGS.get((year, party))), top), g['won'], g['awarded'], g['total'], rules)
+        for name, rules, two_thirds in (('2016_R', True, True), ('2016_D', False, False), ('2020_D', False, True), ('2024_R', True, True)):
+            g = green(name); year, party = int(name[:4]), name[-1]; p = M.with_delegates(M.unite(NOMS, year, party, True, SWINGS.get((year, party))), g['won'], g['awarded'], g['total'], rules)
             self.assertEqual(p > .5, two_thirds, name); self.assertEqual(g['ballot'][1] / g['total'] >= 2 / 3, two_thirds, name)
 
     def test_delegates_start_where_the_odds_leave_off(self):
@@ -74,19 +81,46 @@ class Jobs(unittest.TestCase):
         self.assertGreater(len(ECO.jump), 900); self.assertAlmostEqual(ECO.jump[M.index('2009-06')], 4.0, delta=.3); self.assertLess(ECO.low[M.index('2023-06')], -1); self.assertGreater(ECO.low[M.index('2010-06')], 2.5)
 
     def test_steady(self):
-        t = M.index('2026-11'); at = lambda lead, jump, low: ECO.steady(t, lead, 10, jump, low)
-        self.assertTrue(.55 < at(14, 0, .53) < .75); self.assertLess(at(14, 0, -1), .3); self.assertGreater(at(14, 0, 2.5), .85); self.assertEqual(at(14, 0, 2.5), at(14, 0, 1.5))      # the curve, far ahead
-        self.assertLess(at(1, .45, .5), at(1, 0, .5) - .2); self.assertGreater(at(1, 0, 1.2), .85)                                    # the jump, close by
+        t = M.index('2026-11'); at = lambda lead, jump, low, expected=.2: ECO.steady(t, lead, 10, jump, low, expected)
+        self.assertTrue(.5 < at(14, 0, .53) < .65); self.assertLess(at(14, 0, -1), at(14, 0, .53) - .1); self.assertGreater(at(14, 0, 2.5), at(14, 0, .53)); self.assertEqual(at(14, 0, 2.5), at(14, 0, 1.5))      # the curve, far ahead
+        self.assertLess(at(1, .45, .5), at(1, 0, .5) - .1); self.assertGreater(at(1, 0, 1.2, 0), .85)                                 # the jump, close by
+        far = [at(14, 0, .53, e) for e in (-.5, 0, .2, .5, 1)]; self.assertEqual(far, sorted(far, reverse=True)); self.assertGreater(far[0], far[2] + .1); self.assertLess(far[-1], far[2] - .1)        # the forecasters
+
+    def test_forecasters(self):
+        s = {x[0]: x for x in ECO.surveys}; self.assertGreater(len(s), 230); last = s['2026Q4']; self.assertEqual((M.month(last[1]), last[2], last[3], last[4][2028]), ('2026-11', 4.1, 4.3, 4.2))
+        self.assertAlmostEqual(ECO.expected[M.index('2026-11')], .2); self.assertAlmostEqual(ECO.expected[M.index('2026-10')], s['2026Q3'][3] - s['2026Q3'][2])      # a survey counts from the month it comes out
+        old = [(p, y) for p, y in ECO.past(ECO.last, 14, 10) if p[2] is not None]; rose = [y for p, y in old if .1 <= p[2] < .6]; fell = [y for p, y in old if p[2] < -.2]
+        self.assertLess(sum(rose) / len(rose), .5); self.assertGreater(sum(fell) / len(fell), .85)                                    # "a small rise has often ended in a jump"
+        self.assertIsNone(M.Economy(forecasts=[]).expected[M.index('2026-11')]); self.assertTrue(.5 < M.Economy(forecasts=[]).steady(M.index('2026-11'), 14, 10, 0, .53) < .75)      # and it can do without them
 
     def test_look_back(self):
-        early = M.look_back(ROWS, NOMS, SWINGS, ECO, M.index('2026-11')); self.assertEqual(early[1], 13); self.assertTrue(8 <= early[0] <= 10); self.assertTrue(2.2 < early[2] < 3)
-        end = M.look_back(ROWS, NOMS, SWINGS, ECO, M.index('2028-10'), True); self.assertEqual(end[0], 12); self.assertLess(end[2], 2)
+        def look(when, settled=False):
+            L = M.look_back(ROWS, NOMS, SWINGS, ECO, M.index(when), settled); self.assertEqual([l[0] for l in L], list(range(1976, 2025, 4))); return sum((l[2] > .5) == l[5] for l in L), sum(abs(l[3] - l[4]) for l in L) / 13
+        self.assertEqual([(r, round(m, 1)) for r, m in (look('2026-11'), look('2027-12'), look('2028-03'), look('2028-10', True))], [(10, 2.2), (10, 1.9), (11, 1.6), (12, 1.8)])      # as the README has it
 
     def test_nothing_after_the_fact_is_used(self):      # a reading for 1988 must not change if everything since is wiped out
         cut = [r for r in M.table(os.path.join(ROOT, 'data', 'monthly.csv')) if r['month'] <= '1986-11']; t = M.index('1986-11')
-        self.assertAlmostEqual(M.Economy(cut).steady(t, 14, 10), ECO.steady(t, 14, 10), places=9)
+        self.assertAlmostEqual(M.Economy(cut, [s for s in M.surveys() if s[1] <= t]).steady(t, 14, 10), ECO.steady(t, 14, 10), places=9)
         before = [d for d in NOMS if d['year'] < 1988]; self.assertAlmostEqual(M.unite(before, 1988, 'R', True, -1.1), M.unite(NOMS, 1988, 'R', True, -1.1), places=9)
-        self.assertAlmostEqual(M.size([e for e in ROWS if e['year'] < 1988], 1988), M.size(ROWS, 1988), places=9)
+        old = [e for e in ROWS if e['year'] < 1988]; self.assertAlmostEqual(M.size(old, 1988), M.size(ROWS, 1988), places=9); self.assertAlmostEqual(M.extra(old, 1988, False, True), M.extra(ROWS, 1988, False, True), places=9)
+
+
+class Estimate(unittest.TestCase):
+    def test_the_two_extra_facts(self):
+        f = M.extra_facts(ROWS); self.assertEqual(f, {'open': [1, 8], 'barred': [1, 5], 'one_term': [7, 10], 'longer': [1, 9], 'both': [[1896, False], [2024, False]]})
+        for y in M.BARRED: self.assertFalse(next(e for e in ROWS if e['year'] == y)['president_ran'])
+        worth = [M.extra(ROWS, 2028, one, race) for one, race in ((False, True), (True, True), (False, False), (True, False))]; self.assertEqual(worth, sorted(worth)); self.assertLess(worth[1], 0); self.assertGreater(worth[2], 0)
+        pillars, p = M.chance(ROWS, .4); self.assertTrue(0 < pillars - p < .06); self.assertAlmostEqual(M.chance(ROWS, 1)[0], 21.5 / 24); self.assertAlmostEqual(M.chance(ROWS, 0)[0], 2.5 / 20)
+
+    def test_the_vote_leans_with_the_chance(self):
+        lean = lambda both: M.lean(ROWS, *M.chance(ROWS, both)); x = [lean(b / 20) for b in range(21)]; self.assertEqual(x, sorted(x)); self.assertEqual((x[0], x[-1]), (-1, 1)); self.assertTrue(-1 < lean(.4) < -.5)
+        for b in range(21): pillars, p = M.chance(ROWS, b / 20); self.assertTrue(lean(b / 20) == 0 or (lean(b / 20) > 0) == (p > .5))      # never one winner for the White House and another for the vote
+        for one in (.5, .52, .54, .56, .58, .6, .62, .64):                            # and never more electoral votes for the side with the smaller chance
+            was = M.unite; M.unite = lambda *a: one
+            try: d = M.reading(ROWS, ECO, dict(OPEN, markets=None), [('2026-11', -.03, 4.0)], {'low': 1.5, 'now': 1.5, 'date': '2026-12-18'}, DAY)
+            finally: M.unite = was
+            top = max('RD', key=lambda s: d['chance'][s]); self.assertGreaterEqual(d['votes'][top], 270 if d['chance'][top] > 50 else 0); self.assertGreaterEqual(d['vote'][top], 50); self.assertEqual(sum(d['votes'].values()), 538); self.assertEqual('a tie' in d['text'], d['vote']['D'] == 50)
+        self.assertGreater(M.size(ROWS, even=0), M.size(ROWS)); self.assertAlmostEqual(M.size(ROWS), 2.24, places=2)
 
 
 class Reading(unittest.TestCase):
@@ -94,11 +128,11 @@ class Reading(unittest.TestCase):
 
     def test_today(self):
         d = self.read(); self.assertEqual((d['headline'], d['call']), ('Leaning Democratic', 'D')); self.assertEqual(sum(d['chance'].values()), 100); self.assertAlmostEqual(sum(d['vote'].values()), 100); self.assertEqual(sum(d['votes'].values()), 538)
-        self.assertTrue(50 < d['vote']['D'] < 51); self.assertIn(f"Estimated vote: Democrats {d['vote']['D']}%, Republicans {d['vote']['R']}%.", d['text']); self.assertEqual(d['cases']['stood']['votes'], {'D': 226, 'R': 312}); self.assertEqual(d['cases']['broke']['votes'], {'D': 308, 'R': 230})
+        self.assertTrue(50.5 < d['vote']['D'] < 51.1); self.assertTrue(268 < d['votes']['D'] < 308); self.assertIn(f"Estimated vote: Democrats {d['vote']['D']}%, Republicans {d['vote']['R']}%.", d['text']); self.assertEqual(d['cases']['stood']['votes'], {'D': 226, 'R': 312}); self.assertEqual(d['cases']['broke']['votes'], {'D': 308, 'R': 230}); self.assertEqual((d['usual'], d['most'], d['look_back']['ahead'], M.far(24)), (52.0, 51.1, 24, 'two years')); self.assertGreater(d['pillars_only'], d['chance']['R'])
 
     def test_either_break_calls_it(self):
         for party, jobs in ((dict(OPEN, united=False, why='Split.'), CALM), (OPEN, y2028(.1, .5)), (dict(OPEN, united=True, why='Yes.'), y2028(.1, .2, .6, .2))):
-            d = self.read(party, jobs); self.assertEqual((d['kind'], d['headline']), ('called', 'The call: Democrats')); self.assertEqual(d['chance'], {'R': 12, 'D': 88})
+            d = self.read(party, jobs); self.assertEqual((d['kind'], d['headline']), ('called', 'The call: Democrats')); self.assertEqual(d['chance'], {'R': 11, 'D': 89}); self.assertEqual((d['vote'], d['votes']), ({'D': 51.1, 'R': 48.9}, {'D': 308, 'R': 230}))
 
     def test_a_jump_before_the_year_does_not_count(self):
         d = self.read(jobs=[('2027-06', .8, 5.0)]); self.assertNotEqual(d['kind'], 'called'); self.assertIn('only 2028 counts', str(d['pillars']['jobs']['parts'])); self.assertLess(d['pillars']['jobs']['chance'], .5)
@@ -113,8 +147,11 @@ class Reading(unittest.TestCase):
 
     def test_words(self):
         self.assertEqual([M.family(n) for n in ('J.D. Vance', 'Donald Trump Jr.', 'Marco Rubio')], ['Vance', 'Trump Jr.', 'Rubio']); self.assertEqual([M.an(n) for n in (8, 11, 18, 43, 81)], ['an 8%', 'an 11%', 'an 18%', 'a 43%', 'an 81%']); self.assertEqual(M.signed(-.003), '0.00')
-        far = self.read(dict(OPEN, odds=[['Marco Rubio', .97], ['J.D. Vance', .02], ['A B', .01]], delegates={'leader': 'Marco Rubio', 'won': 1700, 'awarded': 1900, 'total': 2480}), y2028(.1)); text = str(far['pillars']['party']['parts'])
-        for w in ('Rubio is far ahead', 'before any delegates are counted', '1,700 of 1,900', 'already two-thirds'): self.assertIn(w, text)
+        self.assertEqual([M.far(n) for n in (24, 23, 12, 1)], ['two years', '23 months', 'a year', 'a month'])
+        now = str(self.read()['pillars']); [self.assertIn(w, now) for w in ('No clear favorite yet, but Vance leads in 54 of 56 primaries, usually with about 31%.', 'It counts for less than past races', '4.2%', 'forecasters in November 2026', 'They expect a small rise from here. When they did before, a jump came 5')]
+        far = self.read(dict(OPEN, markets={'names': [['Marco Rubio', .97], ['J.D. Vance', .02], ['A B', .01]], 'spread': .02, 'states': ['Marco Rubio', 56, 56, .9]}, delegates={'leader': 'Marco Rubio', 'won': 1700, 'awarded': 1900, 'total': 2480}), y2028(.1)); text = str(far['pillars']['party']['parts'])
+        for w in ('Rubio is far ahead.', '1,700 of 1,900', 'already two-thirds'): self.assertIn(w, text)
+        self.assertNotIn('Delegate markets', text); self.assertNotIn('primaries', text)
 
 
 class Reads(unittest.TestCase):
@@ -159,7 +196,26 @@ class Reads(unittest.TestCase):
         def one(url):
             if 'polymarket' in url: raise OSError('down')
             return kal
-        names, read, why = U.from_markets(one); self.assertEqual((list(read), len(why)), (['Kalshi'], 1)); self.assertEqual(read['Kalshi']['Marco Rubio'], .26); self.assertEqual(names[0][0], 'JD Vance')
+        got, why = U.from_markets(one); self.assertEqual((list(got['markets']), sorted(why)), (['Kalshi'], ['Polymarket', 'delegate markets', 'state primaries'])); self.assertEqual(got['markets']['Kalshi']['Marco Rubio'], .26); self.assertEqual(got['names'][0][0], 'JD Vance')
+        self.assertEqual(U.from_markets(self.nothing)[0], {}); self.assertEqual(len(U.from_markets(self.nothing)[1]), 4)
+    def nothing(self, url): raise OSError('down')
+
+    def test_kalshi_on_the_primaries(self):
+        ladder, spread = U.delegate_steps(saved('kalshi_delegates.json')); self.assertEqual((ladder, spread), ({'J.D. Vance': (.25, .22), 'Marco Rubio': (.18, .16), 'Ron DeSantis': (.1, .09)}, .1))
+        with self.assertRaises(U.Held): U.delegate_steps(saved('kalshi_delegates.json').replace('At least 1,', 'At least 9,'))      # the steps that matter are gone
+        state = lambda code, **k: {'event_ticker': 'KXRPRESPRIMARY-28' + code, 'title': '', 'markets': [{'yes_sub_title': n.replace('_', ' '), 'yes_bid_dollars': f'{b:.2f}', 'yes_ask_dollars': f'{b + .01:.2f}', 'status': 'active'} for n, b in k.items()]}
+        text = json.dumps({'events': [state(f'{i:02d}', JD_Vance=.3, Marco_Rubio=.2 if i else .4, Ron_DeSantis=.1) for i in range(25)]}); self.assertEqual(U.state_leaders(text), ['JD Vance', 24, 25, .309])
+        with self.assertRaises(U.Held): U.state_leaders(json.dumps({'events': []}))
+
+    def test_a_part_that_does_not_answer_is_kept_for_a_week(self):
+        day = lambda n: datetime.date(2026, 12, n); old = U.renew(None, dict(MARKETS), '2026-12-10T12:00Z', day(10)); some = {'names': ODDS[:2]}
+        self.assertEqual(U.renew(old, some, '2026-12-16T12:00Z', day(16))['ladder'], LADDER); self.assertEqual(U.renew(old, some, 'x', day(16))['names'], ODDS[:2]); self.assertNotIn('ladder', U.renew(old, some, 'x', day(19))); self.assertIsNone(U.renew(old, {}, 'x', day(19))); self.assertIsNone(U.renew({'names': ODDS}, {}, 'x', day(10)))
+
+    def test_the_survey(self):
+        head = 'survey,date,UNEMP1,UNEMP6,UNEMPA,UNEMPB,UNEMPC,UNEMPD\n'; lines = [f'{y}Q{q},x,4.1,4.3,4.2,4.26,,' for y in range(1969, 2027) for q in range(1, 5)]; text = head + '\n'.join(lines) + '\n'
+        rows = U.survey_rows(text, [], DAY); self.assertEqual(rows[-1], ['2026Q4', '4.1', '4.3', '4.2', '4.26', '', '']); self.assertEqual(len(rows), 232); self.assertEqual(U.survey_rows(text, rows, datetime.date(2027, 3, 1)), rows)
+        for bad, had, when in ((text.replace('4.3', '43'), [], DAY), (head + lines[0], [], DAY), (text.replace('2026Q4,x,4.1', '2026Q4,x,4.6'), rows, DAY), (text, rows + rows[:1], DAY), (text, rows, datetime.date(2027, 4, 1)), ('<html>\nno\n', [], DAY)):
+            with self.assertRaises(Exception): U.survey_rows(bad, had, when)
 
     def test_delegate_pages(self):
         self.assertEqual(green('2016_R'), {'leader': 'Donald Trump', 'won': 1441, 'awarded': 2472, 'total': 2472, 'ballot': ['Donald Trump', 1725, 2472]}); self.assertIsNone(U.green('<html>nothing yet</html>'))
@@ -186,15 +242,16 @@ class Whole(unittest.TestCase):
             if os.path.exists(at(f)): os.remove(at(f))
         U.save_table(at('jobs.csv'), ('month', 'jump', 'rate'), CALM); rows = [r for r in M.table(at('monthly.csv')) if r['month'] <= '2026-11']
         for r in rows[-3:]: r['ten_year'], r['three_month'] = '4.9', '3.7'
+        self.survey = 'survey,UNEMP1,UNEMP6,UNEMPA,UNEMPB,UNEMPC,UNEMPD\n' + '\n'.join(','.join(r.values()) for r in M.table(at('survey.csv'))) + '\n'
         U.save_table(at('monthly.csv'), rows[0].keys(), [r.values() for r in rows]); self.rows = rows; U.write(at('by_hand.json'), '{"open_split": ""}')
     def tearDown(self): shutil.rmtree(self.root)
     def down(self, *a): raise OSError('no answer')
-    def go(self, day, jump=-.03, rate=4.0, month='2026-11', odds=ODDS, count='', argv=(), **k):
+    def go(self, day, jump=-.03, rate=4.0, month='2026-11', odds=ODDS, ladder=LADDER, count='', argv=(), **k):
         now = datetime.datetime.fromisoformat(day + 'T18:00:00+00:00'); more = {}; i = M.index('2026-12')
         while M.month(i) <= month: more[M.month(i)] = (jump, rate); i += 1
         good = lambda: ({'2026-11': -.03, **{m: v[0] for m, v in more.items()}}, {**{r['month']: float(r['unemployment']) for r in self.rows if r['unemployment']}, **{m: v[1] for m, v in more.items()}})
         column = lambda c, new: {**{r['month']: float(r[c]) for r in self.rows if r[c]}, **{m: new for m in more}}
-        k = {'fred': good, 'bls': self.down, 'treasury': lambda today: (column('ten_year', 4.9), column('three_month', 3.7), {}), 'markets': lambda: (odds, {'Kalshi': dict(odds), 'Polymarket': dict(odds)}, []), 'delegates': lambda: count, **k}
+        k = {'fred': good, 'bls': self.down, 'treasury': lambda today: (column('ten_year', 4.9), column('three_month', 3.7), {}), 'markets': lambda: (dict(MARKETS, names=odds, ladder=ladder), {}), 'delegates': lambda: count, 'forecasts': lambda: self.survey, **k}
         with redirect_stdout(io.StringIO()): return U.main(list(argv), now=now, root=self.root, **k)
     def page(self, name='index.html'): return U.text_of(os.path.join(self.root, 'docs', name))
     def data(self): return json.loads(self.page('data.json'))
@@ -204,28 +261,33 @@ class Whole(unittest.TestCase):
         self.assertIn('unemployment for December 2026', self.go('2027-01-08', .03, 4.1, '2026-12')[0]); self.assertIn('4.1% in December 2026', self.page())
 
     def test_the_odds_move_the_page(self):
-        self.go('2026-12-22'); before = self.data(); self.assertEqual(self.go('2026-12-22', odds=[['Marco Rubio', .62], ['J.D. Vance', .2], ['Ron DeSantis', .1]])[0], ['the numbers moved']); after = self.data()
+        self.go('2026-12-22'); before = self.data(); rubio = [['Marco Rubio', .62], ['J.D. Vance', .2], ['Ron DeSantis', .1]]; sure = {'Marco Rubio': (.58, .56), 'JD Vance': (.17, .16)}
+        self.assertEqual(self.go('2026-12-22', odds=rubio, ladder=sure)[0], ['the numbers moved']); after = self.data()
         self.assertGreater(after['pillars']['party']['chance'], before['pillars']['party']['chance']); self.assertGreater(after['chance']['R'], before['chance']['R']); self.assertIn('Rubio 62%, Vance 20%, DeSantis 10%', self.page())
-        self.assertEqual(self.go('2026-12-22', odds=[['Marco Rubio', .6201], ['J.D. Vance', .2], ['Ron DeSantis', .1]])[0], [])      # a move too small to show is not saved
-        rows = M.table(os.path.join(self.root, 'data', 'history.csv')); self.assertEqual(len(rows), 1); self.assertEqual(rows[0]['favorite'], 'Marco Rubio')
+        self.assertEqual(self.go('2026-12-22', odds=[['Marco Rubio', .6201], *rubio[1:]], ladder=sure)[0], [])      # a move too small to show is not saved
+        rows = M.table(os.path.join(self.root, 'data', 'history.csv')); self.assertEqual(len(rows), 1); self.assertEqual((rows[0]['favorite'], rows[0]['unemployment_forecast']), ('Marco Rubio', '4.2')); self.assertGreater(int(rows[0]['delegate_markets']), 80)
+
+    def test_a_new_survey(self):
+        self.go('2026-12-22'); before = self.data(); self.survey += '2027Q1,4.0,5.0,4.5,4.9,4.8,4.6\n'; news = self.go('2027-02-12')[0]; self.assertIn('the 2027Q1 forecasters', news); after = self.data()
+        self.assertLess(after['pillars']['jobs']['chance'], before['pillars']['jobs']['chance']); self.assertIn('forecasters in February 2027. They expect a big rise from here. When they did before, a jump came ', self.page()); self.assertIn('4.9%', self.page())
 
     def test_dead_sources_keep_the_last_figures(self):
-        self.go('2026-12-22'); was = self.data(); dead = dict(fred=self.down, treasury=self.down, markets=self.down, delegates=self.down)
-        news, trouble, late = self.go('2026-12-23', **dead); self.assertEqual(set(trouble), {'unemployment', 'interest rates', 'betting odds', 'delegates'}); self.assertEqual(late, []); self.assertEqual(self.data()['chance'], was['chance'])
-        self.assertEqual(len(self.go('2026-12-26', **dead)[2]), 4); self.go('2027-01-02', **dead); self.assertIn('Not readable right now', self.page())
+        self.go('2026-12-22'); was = self.data(); dead = dict(fred=self.down, treasury=self.down, markets=self.down, delegates=self.down, forecasts=self.down)
+        news, trouble, late = self.go('2026-12-23', **dead); self.assertEqual(set(trouble), {'unemployment', 'interest rates', 'betting odds', 'delegates', 'forecasts'}); self.assertEqual(late, []); self.assertEqual(self.data()['chance'], was['chance'])
+        self.assertEqual(len(self.go('2026-12-26', **dead)[2]), 5); self.go('2027-01-02', **dead); self.assertIn('Not readable right now', self.page())
         self.assertEqual(self.go('2027-01-03', fred=self.down, bls=lambda today: ({'2026-11': -.03}, {'2026-11': 4.0}))[1], {}); self.assertIn('Vance 32%', self.page())
 
     def test_the_first_ballot_settles_it(self):
         text = gzip.open(os.path.join(ROOT, 'tests', 'pages', 'green_2024_R.html.gz'), 'rt', encoding='utf-8', errors='replace').read()
-        self.go('2028-08-30', .1, 4.2, '2028-07', count=text); p = self.data()['pillars']['party']; self.assertEqual((p['answer'], p['known']), ('Yes', True)); self.assertIn('won 98% of the delegates on the first ballot', self.page())
+        self.survey += ''.join(f'{y}Q{q},4.1,4.3,4.2,4.2,4.2,4.2\n' for y in (2027, 2028) for q in (1, 2, 3, 4) if (y, q) < (2028, 4)); self.go('2028-08-30', .1, 4.2, '2028-07', count=text); p = self.data()['pillars']['party']; self.assertEqual((p['answer'], p['known']), ('Yes', True)); self.assertIn('won 98% of the delegates on the first ballot', self.page())
         self.assertEqual(self.go('2028-08-30', .1, 4.2, '2028-07', markets=self.down, delegates=self.down)[1], {})      # neither is needed any more
         U.write(os.path.join(self.root, 'data', 'by_hand.json'), json.dumps({'open_split': 'The convention split in the open.'})); self.go('2028-08-31', .1, 4.2, '2028-07', count=text); self.assertIn('The call: Democrats', self.page())
 
     def test_the_page(self):
         self.go('2026-12-22'); t = self.page(); d = self.data(); self.assertNotIn('{{', t); self.assertNotIn('class="picks"', t)
-        for words in ('Right in 18 of the last 19 elections', 'fixes 2000 but breaks 1988', 'Split 5 times', 'Jumped 7 times', '23 of 23', 'Two-party vote', 'Electoral votes', 'Vance 32%, Rubio 24%, DeSantis 15%', f"{d['vote']['D']}%", f"{d['chance']['R']}%", 'None yet'): self.assertIn(words, t)
+        for words in ('Right in 18 of the last 19 elections', 'fixes 2000 but breaks 1988', 'Split 5 times', 'Jumped 7 times', '23 of 23', 'Two-party vote', 'Electoral votes', 'Vance 32%, Rubio 24%, DeSantis 15%', 'won 1 of 8 races like that', 'It won 1 of 5 when the president', 'won 7 of 10 races like that', 'it won 1 of 9', 'estimated two years before the vote', 'It missed 1988, 2016 and 2020.', f"<span class=\"num mid\">{d['look_back']['miss']} points</span>", f"{d['vote']['D']}%", f"{d['chance']['R']}%", 'None yet'): self.assertIn(words, t)
         data = json.loads(re.search(r'id="data">(.*?)</script>', t, re.S).group(1)); self.assertEqual(len(data['elections']), 42); self.assertEqual(data['now']['checked'], d['checked'])
-        self.assertEqual([e[0] for e in data['elections'] if not e[10]], M.record(ROWS)['missed_vote']); ids = re.findall(r'id="(\w+)" data-live', t); self.assertEqual(sorted(ids), ['est', 'fresh', 'gauge', 'lawn', 'scene', 'sign'])
+        self.assertEqual([e[0] for e in data['elections'] if not e[10]], M.record(ROWS)['missed_vote']); ids = re.findall(r'id="(\w+)" data-live', t); self.assertEqual(sorted(ids), ['est', 'fit', 'fresh', 'gauge', 'lawn', 'scene', 'sign']); self.assertEqual(t.count('<tr><th scope="row">'), 13); self.assertEqual(len(data['now']['page']), 8)
 
     def test_the_line_of_past_readings(self):
         self.go('2026-12-22'); self.assertNotIn('has moved</h3>', self.page()); day = datetime.date(2026, 12, 23)
