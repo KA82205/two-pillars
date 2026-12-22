@@ -16,8 +16,8 @@
   "D": 50.5
  },
  "votes": {
-  "D": 272,
-  "R": 266
+  "D": 271,
+  "R": 267
  },
  "cases": {
   "stood": {
@@ -74,10 +74,10 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.6869729793464942,
+   "chance": 0.6921334411574985,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7234726688102894,
+   "markets": 0.7377049180327869,
    "question": "Will Republicans unite?",
    "answer": "69%",
    "parts": [
@@ -88,12 +88,12 @@
     ],
     [
      "Betting odds",
-     "Vance 29%, Rubio 20%, DeSantis 13%",
+     "Vance 29%, Rubio 19%, DeSantis 13%",
      "No clear favorite yet, but Vance leads in 55 of 56 primaries, usually with about 32%."
     ],
     [
      "Delegate markets",
-     "72%",
+     "74%",
      "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 69%. It counts for less than past races because few people trade it."
     ],
     [
@@ -610,7 +610,7 @@
    }
   ]
  },
- "checked": "2026-12-22T17:55Z",
+ "checked": "2026-12-22T18:22Z",
  "next": "January 2027",
  "trouble": []
 }
