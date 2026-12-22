@@ -4,7 +4,7 @@ import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'runs', 'party_picture', 'jobs_picture', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
+RAW = ('data', 'runs', 'runs_sum', 'party_picture', 'jobs_picture', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
 EDGES = (43, 61)                                         # the Republican share of the vote at the bottom and the top of the chart of past estimates
 safe = lambda s: html.escape(str(s), quote=True)
 number = lambda s: 0.0 if s in ('None', 'No effect') else float(s.replace('\u2212', '-').rstrip('%'))          # "−0.4" back to a number
@@ -14,15 +14,19 @@ def parts(ps): return ''.join(f'<div><dt>{safe(p[0])}</dt><dd><b>{safe(p[1])}</b
 
 
 # ---------------------------------------------------------------- the lawn: a hundred yard signs
+def won(counts, verb=''): return ''.join(f'<span class="{s}">{M.NAME[s]}{verb} <b>{n}</b></span>' for s, n in counts)          # who wins how many of them, the most first
+
+
 def runs(d):
-    """The election held a hundred times: one sign each, in the color of the side that wins, in two groups by what the pillars do."""
+    """The election held a hundred times: one sign each, in the color of the side that wins, in two groups by what the pillars do. The
+    groups say how often the pillars hold; who wins is counted under each, and the two counts add up to the chance of winning."""
     us, out, done = d['party'], [], d['kind'] == 'called'
     for k, n, words in (('stood', d['both'], 'Both pillars held' if done else 'Both pillars hold'), ('broke', 100 - d['both'], 'A pillar broke' if done else 'A pillar breaks')):
         if not n: continue
-        won = d['hundred'][k]; top = max((us, M.OTHER[us]) if k == 'stood' else (M.OTHER[us], us), key=lambda s: won[s]); rest = M.OTHER[top]; case = d['cases'][k]
-        out.append(f'<div class="run" style="--n:{math.ceil(n / 5)}"><h3><svg viewBox="0 0 54 40" aria-hidden="true"><use href="#hut-{"up" if k == "stood" else "down"}"/></svg><span><b class="num">{n}</b> {words}</span></h3>'
-                   f'<div class="signs" role="img" aria-label="{M.NAME[top]} win {won[top]} of {n}, {M.NAME[rest]} {won[rest]}.">' + f'<i class="{top}"></i>' * won[top] + f'<i class="{rest}"></i>' * won[rest]
-                   + f'</div><p>{M.NAME[top]} win {won[top]} of these, on average with {case["vote"][top]:.1f}% of the vote and {case["votes"][top]} electoral votes.</p></div>')
+        wins = d['hundred'][k]; top = max((us, M.OTHER[us]) if k == 'stood' else (M.OTHER[us], us), key=lambda s: wins[s]); rest = M.OTHER[top]; case = d['cases'][k]
+        out.append(f'<div class="run" style="--n:{math.ceil(n / 5)}"><h3><svg viewBox="0 0 54 40" aria-hidden="true"><use href="#hut-{"up" if k == "stood" else "down"}"/></svg><span>{words}{"" if done else f" {n} times"}</span></h3><p class="won">{won([(s, wins[s]) for s in (top, rest)])}</p>'
+                   f'<div class="signs" role="img" aria-label="{M.NAME[top]} win {wins[top]} of {n}, {M.NAME[rest]} {wins[rest]}.">' + f'<i class="{top}"></i>' * wins[top] + f'<i class="{rest}"></i>' * wins[rest]
+                   + f'</div><p>On average, {M.NAME[top]} get {case["vote"][top]:.1f}% of the vote and {case["votes"][top]} electoral votes.</p></div>')
     return ''.join(out)
 
 
@@ -135,8 +139,8 @@ def fields(rows, d, log=()):
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'
         f.update({f'q{n}': p['question'], f'answer{n}': p['answer'], f'fill{n}_y': f'{414 - tall:.1f}', f'fill{n}_h': f'{tall:.1f}', f'state{n}': f'{state}{n}' if state else ''})
-    top, low = sorted('DR', key=lambda s: -d['chance'][s]); tied = d['chance'][top] == 50
-    f.update(runs=runs(d), runs_head='How sure is the call?' if done else f"If {d['year']} happened 100 times", runs_say=f"{'In 100 elections like this one, ' if done else ''}{name[top]} win {d['chance'][top]} times. {name[low]} win {d['chance'][low]}." if not tied else 'Each side wins 50 times.')
+    f.update(runs=runs(d), runs_sum=won(sorted(d['chance'].items(), key=lambda k: -k[1]), ' win'), runs_head='How sure is the call?' if done else f"If {d['year']} happened 100 times",
+             runs_say="These are 100 elections like this one, each sign in the winner's color." if done else "Each sign is one election, in the winner's color. The pillars usually decide it, but not every time.")
     f.update(why_head='Did the pillars hold?' if one['known'] is not None and two['known'] is not None else 'How strong is each pillar?', road_next='' if one['known'] is not None and two['known'] is not None else f"Next update: early {d.get('next', '')}, when the jobs report comes out.")
     f.update(party_picture=party_picture(one), jobs_picture=jobs_picture(two, d['year']), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']))
     lead = round(d['vote']['D'] - d['vote']['R'], 1); half = sum(d['votes'].values()) / 2; off, seats = sets[0]['miss'], sets[0]['votes_miss']; band = lambda at, miss: f'--a:{max(0, at - miss):.1f}%;--b:{min(100, at + miss) - max(0, at - miss):.1f}%'; share = 100 * d['votes']['D'] / (2 * half)
