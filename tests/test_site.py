@@ -75,7 +75,7 @@ class Jobs(unittest.TestCase):
 
     def test_steady(self):
         t = M.index('2026-11'); at = lambda lead, jump, low: ECO.steady(t, lead, 10, jump, low)
-        self.assertTrue(.55 < at(14, 0, .53) < .75); self.assertLess(at(14, 0, -1), .3); self.assertGreater(at(14, 0, 2.5), .9)      # the curve, far ahead
+        self.assertTrue(.55 < at(14, 0, .53) < .75); self.assertLess(at(14, 0, -1), .3); self.assertGreater(at(14, 0, 2.5), .85); self.assertEqual(at(14, 0, 2.5), at(14, 0, 1.5))      # the curve, far ahead
         self.assertLess(at(1, .45, .5), at(1, 0, .5) - .2); self.assertGreater(at(1, 0, 1.2), .85)                                    # the jump, close by
 
     def test_look_back(self):

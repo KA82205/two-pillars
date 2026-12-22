@@ -34,7 +34,7 @@ Until the answers are in, each pillar has a chance of holding. Nobody picks an a
 
 **Will unemployment stay steady?**
 
-Every month since the 1950s that stood as far from an election year as this one, compared by two things: how far unemployment had climbed by then, and the smallest gap between ten-year and three-month Treasury rates in the year before. Tested month by month from 1975 on, each time using only earlier months, this beat the plain average at every distance. A jump in the election year settles it at once; otherwise October's figure does.
+Every month since the 1950s that stood as far from an election year as this one, compared by two things: how far unemployment had climbed by then, and the smallest gap between ten-year and three-month Treasury rates in the year before (counted between -0.5 and 1.5 points, because beyond that it says nothing more). Tested month by month from 1975 on, each time using only earlier months, this beat the plain average at every distance. A jump in the election year settles it at once; otherwise October's figure does.
 
 **The chance of winning** puts the two together with how often parties won when both held (21 of 23) and when one broke (2 of 19).
 
@@ -47,7 +47,7 @@ Run the same way before each election since 1976, from what was known then and w
 
 | | Winners picked | Vote share missed by |
 |---|---|---|
-| Two years before | 10 of 13 | 2.7 points on average |
+| Two years before | 10 of 13 | 2.6 points on average |
 | The December before | 10 of 13 | 2.3 |
 | March of the year | 11 of 13 | 2.1 |
 | Both answers in | 12 of 13 | 1.8 |

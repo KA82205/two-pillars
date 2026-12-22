@@ -34,6 +34,7 @@ NATION = -1.50                                           # the Democratic margin
 LINE = 0.50                                              # the Sahm rule's own line
 MONTHS = range(1, 11)                                    # January to October: what is out before the vote
 HALF, EVEN = 12, 3                                       # vote size: years in which an election's weight halves, and the number of tied elections mixed in
+CURVE = (-0.5, 1.5)                                       # points between which the interest rate gap counts: a deeper dip or a wider gap says nothing more
 ODDS = 0.25                                              # how much of the favorite's betting odds goes into the chance of a united party
 SPREAD = 0.20                                            # how far the leader's share of the delegates still to come usually lands from what is expected
 NAME = {'R': 'Republicans', 'D': 'Democrats'}
@@ -182,6 +183,9 @@ def lowest(gap, i):
     return min(k) if len(k) >= 6 else None
 
 
+def signs(jump, low): return min(max(jump, 0), 1), min(max(low, CURVE[0]), CURVE[1])          # the two signs a month is compared by
+
+
 class Economy:
     """The monthly figures: the unemployment rate, its jump, and the gap between ten-year and three-month interest rates."""
     def __init__(self, rows=None):
@@ -198,12 +202,12 @@ class Economy:
         for i in self.jump:
             if i + lead + length - 1 > t or self.low[i] is None: continue
             ahead = [self.jump[i + lead + k] for k in range(length) if i + lead + k in self.jump]
-            if len(ahead) >= max(1, length - 1): out.append((min(max(self.jump[i], 0), 1), self.low[i], float(max(ahead) < LINE)))      # October 2025 was never published
+            if len(ahead) >= max(1, length - 1): out.append((*signs(self.jump[i], self.low[i]), float(max(ahead) < LINE)))      # October 2025 was never published
         return out
 
     def steady(self, t, lead, length, jump=None, low=None):
         """The chance of no jump in the `length` months that begin `lead` months after month t."""
-        past = self.past(t, lead, length); here = (min(max(self.jump[t] if jump is None else jump, 0), 1), self.low[t] if low is None else low)
+        past = self.past(t, lead, length); here = signs(self.jump[t] if jump is None else jump, self.low[t] if low is None else low)
         n = len(past); mean = [sum(p[k] for p in past) / n for k in (0, 1)]; sd = [math.sqrt(sum((p[k] - mean[k]) ** 2 for p in past) / n) or 1 for k in (0, 1)]
         at = lambda p: [1.0] + [(p[k] - mean[k]) / sd[k] for k in (0, 1)]
         X = [at(p) for p in past] + [[1.0, 0.0, 0.0]] * 2; y = [p[2] for p in past] + [1.0, 0.0]; w = [1 / 12] * n + [0.5, 0.5]      # neighboring months share most of their future: twelve count as one
