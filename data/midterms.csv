@@ -1,0 +1,44 @@
+year,president,party,seats_before,seats_after,house
+1858,James Buchanan,D,133,98,237
+1862,Abraham Lincoln,R,108,85,183
+1866,Andrew Johnson,D,38,47,193
+1870,Ulysses S. Grant,R,171,139,243
+1874,Ulysses S. Grant,R,199,106,293
+1878,Rutherford B. Hayes,R,136,132,293
+1882,Chester A. Arthur,R,151,118,325
+1886,Grover Cleveland,D,183,167,325
+1890,Benjamin Harrison,R,179,86,333
+1894,Grover Cleveland,D,220,93,357
+1898,William McKinley,R,205,189,357
+1902,Theodore Roosevelt,R,201,210,386
+1906,Theodore Roosevelt,R,251,224,386
+1910,William Howard Taft,R,219,163,391
+1914,Woodrow Wilson,D,291,230,435
+1918,Woodrow Wilson,D,214,192,435
+1922,Warren G. Harding,R,302,225,435
+1926,Calvin Coolidge,R,247,238,435
+1930,Herbert Hoover,R,270,218,435
+1934,Franklin D. Roosevelt,D,313,322,435
+1938,Franklin D. Roosevelt,D,334,262,435
+1942,Franklin D. Roosevelt,D,267,222,435
+1946,Harry S. Truman,D,242,188,435
+1950,Harry S. Truman,D,263,235,435
+1954,Dwight D. Eisenhower,R,221,203,435
+1958,Dwight D. Eisenhower,R,201,153,436
+1962,John F. Kennedy,D,262,258,435
+1966,Lyndon B. Johnson,D,295,248,435
+1970,Richard Nixon,R,192,180,435
+1974,Gerald Ford,R,192,144,435
+1978,Jimmy Carter,D,292,277,435
+1982,Ronald Reagan,R,192,166,435
+1986,Ronald Reagan,R,182,177,435
+1990,George H. W. Bush,R,175,167,435
+1994,Bill Clinton,D,258,204,435
+1998,Bill Clinton,D,207,211,435
+2002,George W. Bush,R,221,229,435
+2006,George W. Bush,R,231,199,435
+2010,Barack Obama,D,256,193,435
+2014,Barack Obama,D,201,188,435
+2018,Donald Trump,R,241,200,435
+2022,Joe Biden,D,222,213,435
+2026,Donald Trump,R,220,175,435

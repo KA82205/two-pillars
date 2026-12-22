@@ -3,9 +3,9 @@ run-name: "${{ github.event_name == 'schedule' && 'Check: schedule' || github.ev
 
 on:
   schedule:
-    # Every three hours. GitHub starts scheduled runs late, so there are more of them than the figures need: unemployment
-    # comes out once a month, and the delegate count moves only during the primaries.
-    - cron: "23 */3 * * *"
+    # Twice an hour. GitHub starts scheduled runs late and skips some, so this comes out at about once an hour. A run that
+    # finds nothing new saves nothing.
+    - cron: "12,42 * * * *"
   repository_dispatch:
     types: [heartbeat]
   workflow_dispatch:
