@@ -1,42 +1,120 @@
 {
  "year": 2028,
  "party": "R",
- "date": "2026-12-21",
- "date_words": "December 21, 2026",
+ "date": "2026-12-22",
+ "date_words": "December 22, 2026",
  "kind": "lean",
  "call": "D",
  "headline": "Leaning Democratic",
- "text": "About a 2 in 3 chance for 2028, as of December 21, 2026. Republicans have no nominee yet, so nobody knows if they will unite.",
- "chance": 0.647,
- "chance_words": "2 in 3",
- "chance_note": "Parties with no president running unite about half the time (8 of 17 since 1860), and unemployment stayed steady in 12 of the last 19 election years. Both holding is about a 3 in 10 chance.",
- "united": null,
- "steady": null,
- "steady_now": true,
- "answer_party": "Not known yet. There is no nominee.",
- "answer_jobs": "Yes so far. It was 4.0% in November 2026.",
- "both_words": "3 in 10",
- "broke_words": "7 in 10",
- "estimates": {
+ "text": "Democrats have a 58% chance of winning the White House in 2028, and Republicans have 42%.",
+ "chance": {
+  "R": 42,
+  "D": 58
+ },
+ "vote": {
+  "D": 50.3,
+  "R": 49.7
+ },
+ "votes": {
+  "D": 277,
+  "R": 261
+ },
+ "cases": {
   "stood": {
-   "party": "R",
-   "margin": 4.8,
-   "votes": 316,
-   "other": 222
+   "vote": {
+    "D": 48.9,
+    "R": 51.1
+   },
+   "votes": {
+    "D": 226,
+    "R": 312
+   }
   },
   "broke": {
-   "party": "D",
-   "margin": 2.4,
-   "votes": 308,
-   "other": 230
+   "vote": {
+    "D": 51.1,
+    "R": 48.9
+   },
+   "votes": {
+    "D": 308,
+    "R": 230
+   }
   }
  },
- "jump": -0.03,
- "jump_words": "−0.03",
- "jump_month": "November 2026",
- "rate": 4.0,
- "peak": null,
- "seen": 0,
- "checked": "2026-12-22T04:41Z",
- "trouble": []
+ "both": 38,
+ "how": "There is a 38% chance that both pillars hold.",
+ "pillars": {
+  "party": {
+   "chance": 0.6214624162132506,
+   "known": null,
+   "history": 0.6677733970615686,
+   "question": "Will Republicans unite?",
+   "answer": "62%",
+   "parts": [
+    [
+     "Past races",
+     "67%",
+     "With no president running after a big midterm loss, the party in power united only 3 of 10 times. Republican rules help, because most states give the winner most of the delegates: 7 of their last 8 open races ended united."
+    ],
+    [
+     "Betting odds",
+     "Vance 31%, Rubio 21%, DeSantis 12%",
+     "No clear favorite yet, which moves the chance to 62%. Odds only count for a little until people vote."
+    ],
+    [
+     "Delegates",
+     "None yet",
+     "Voting starts in early 2028. From then on the count takes over, and the first ballot at the convention settles it."
+    ]
+   ]
+  },
+  "jobs": {
+   "chance": 0.6088116745775103,
+   "known": null,
+   "question": "Will unemployment stay steady?",
+   "answer": "61%",
+   "parts": [
+    [
+     "Unemployment",
+     "4.0% in November 2026",
+     "It is not climbing. The pillar breaks if it climbs 0.50 above its low in any month from January to October 2028."
+    ],
+    [
+     "Interest rates",
+     "Lowest gap: 0.5 points",
+     "Ten-year rates minus three-month rates, at their closest in the past year. Below zero is the classic early warning of a jump."
+    ],
+    [
+     "Past months",
+     "61%",
+     "How often unemployment stayed steady from a point like this one, going by every month since the 1950s."
+    ]
+   ],
+   "jump": -0.03,
+   "rate": 4.0,
+   "month": "November 2026",
+   "peak": null,
+   "seen": 0
+  }
+ },
+ "gap": {
+  "low": 0.53,
+  "now": 0.68,
+  "date": "2026-12-18"
+ },
+ "look_back": {
+  "right": 10,
+  "of": 13,
+  "miss": 2.7,
+  "first": 1976
+ },
+ "checked": "2026-12-22T05:21Z",
+ "time": "12:21 AM ET",
+ "markets": [
+  "Kalshi",
+  "Polymarket"
+ ],
+ "trouble": [
+  "delegates"
+ ]
 }
