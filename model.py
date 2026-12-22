@@ -349,17 +349,6 @@ def chance(rows, both, year=YEAR, one_term=None, open_race=None):
     a, b = wins(rows, year); p = both * a + (1 - both) * b; return p, expit(logit(p) + EXTRA * extra(rows, year, one_term, open_race))
 
 
-def hundred(rows, both, us):
-    """The chance as a hundred elections: how many of them each party wins when both pillars hold, and when one breaks. `both` is
-    how many of the hundred have both pillars holding and `us` how many the party in power wins in all. The two extra facts move
-    both kinds alike."""
-    a, b = (logit(p) for p in wins(rows)); low, high = -9.0, 9.0
-    for _ in range(60):
-        s = (low + high) / 2; low, high = (s, high) if both * expit(a + s) + (100 - both) * expit(b + s) < us else (low, s)
-    held = max(us - (100 - both), min(us, both, round(both * expit(a + s))))
-    return {'stood': {PARTY: held, OTHER[PARTY]: both - held}, 'broke': {PARTY: us - held, OTHER[PARTY]: 100 - both - us + held}}
-
-
 def lean(rows, pillars, year=YEAR):
     """Which way the pillars point, from -1 (a loss) through 0 (even) to 1 (a win), given the chance they alone give."""
     a, b = wins(rows, year); return max(-1.0, min(1.0, LEAN * 2 * (pillars - 0.5) / (a - b)))
@@ -575,10 +564,10 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None, bet=None
     say = text; text += f" Estimated vote: {NAME[side]} {vote[side]:.1f}%, {NAME[OTHER[side]]} {vote[OTHER[side]]:.1f}%." if vote['D'] != vote['R'] else ' Estimated vote: a tie.'
     how = 'Both pillars held.' if called and one['known'] and two['known'] else 'A pillar has broken.' if called else f'There is {an(whole(both))} chance that both pillars hold.'
     note = 'The vote and the White House lean different ways here, which can happen when a race is this close.' if max('RD', key=lambda s: vote[s]) != side and vote['D'] != vote['R'] else ''; how = f'{how} {note}'.strip()
-    times = round(100 * both) if called else whole(both); ahead, settled = index(f'{YEAR}-11') - t, one['known'] is not None; past = lambda i, s: tested(look_back(rows, noms, swings, eco, i, s))
+    ahead, settled = index(f'{YEAR}-11') - t, one['known'] is not None; past = lambda i, s: tested(look_back(rows, noms, swings, eco, i, s))
     looks = [dict(past(t, settled), when=f'{far(ahead)} before' if ahead > 1 else 'Right before')] + ([dict(past(index(f'{YEAR - 1}-11'), False), when='One year before')] if ahead > 14 else []) + ([dict(past(index(f'{YEAR}-10'), True), when='Right before')] if ahead > 1 else [])
     return {'year': YEAR, 'party': PARTY, 'date': today.isoformat(), 'date_words': day_name(today), 'kind': kind, 'call': side, 'headline': head, 'text': text, 'say': say, 'note': note, 'chance': odds, 'vote': vote, 'votes': votes, 'cases': cases,
-            'both': times, 'hundred': hundred(rows, times, odds[us]), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts, 'bet': {'lead': bet, 'weight': bet_weight(to_go(t)), 'moved': round(move, 2)},
+            'both': whole(both) if not called else round(100 * both), 'how': how, 'pillars_only': whole(pillars), 'facts': extra_facts(rows), 'pillars': {'party': one, 'jobs': two}, 'gap': gap, 'vote_parts': vote_parts, 'bet': {'lead': bet, 'weight': bet_weight(to_go(t)), 'moved': round(move, 2)},
             'look_back': {'first': FIRST_LOOK, 'ahead': ahead, 'tie': round(sum(abs(50 - l[4]) for l in looks[0]['lines']) / looks[0]['of'], 1), 'sets': looks}}
 
 

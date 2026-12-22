@@ -4,7 +4,7 @@ import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'runs', 'runs_sum', 'party_picture', 'jobs_picture', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
+RAW = ('data', 'why_terms', 'why_odds', 'cases', 'party_picture', 'jobs_picture', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
 EDGES = (43, 61)                                         # the Republican share of the vote at the bottom and the top of the chart of past estimates
 safe = lambda s: html.escape(str(s), quote=True)
 number = lambda s: 0.0 if s in ('None', 'No effect') else float(s.replace('\u2212', '-').rstrip('%'))          # "−0.4" back to a number
@@ -13,21 +13,39 @@ number = lambda s: 0.0 if s in ('None', 'No effect') else float(s.replace('\u221
 def parts(ps): return ''.join(f'<div><dt>{safe(p[0])}</dt><dd><b>{safe(p[1])}</b> {safe(p[2])}</dd></div>' for p in ps)
 
 
-# ---------------------------------------------------------------- the lawn: a hundred yard signs
-def won(counts, verb=''): return ''.join(f'<span class="{s}">{M.NAME[s]}{verb} <b>{n}</b></span>' for s, n in counts)          # who wins how many of them, the most first
+# ---------------------------------------------------------------- the lawn: why one side is favored
+def column(p):
+    """A pillar, filled as high as its chance of holding; whole once it held, and in pieces once it broke."""
+    top, foot = '<path d="M1 1h84v16H1z" class="wall"/><path d="M1 13h84v4H1z" class="low"/>', '<path d="M1 143h84v16H1z" class="wall"/><path d="M1 155h84v4H1z" class="low"/>'; tall = 126 * p['chance']
+    if p['known'] is False: shaft = f'<path d="M12 98l14 16 12-22 14 20 12-18 10 12v37H12z" class="flute"/><g transform="translate(-3 14) rotate(-13 43 40)">{top}<path d="M12 17h62v36l-10-12-12 18-14-20-12 22-14-16z" class="flute"/></g>'
+    elif p['known']: shaft = top + '<path d="M12 17h62v126H12z" class="flute"/>'
+    else: shaft = f'{top}<path d="M13.5 18.5h59v123h-59z" class="gap"/><rect x="12" y="{143 - tall:.1f}" width="62" height="{tall:.1f}" class="flute rise"/>'
+    return f'<svg viewBox="-4 0 94 160" aria-hidden="true">{shaft}{foot}</svg>'
 
 
-def runs(d):
-    """The election held a hundred times: one sign each, in the color of the side that wins, in two groups by what the pillars do. The
-    groups say how often the pillars hold; who wins is counted under each, and the two counts add up to the chance of winning."""
-    us, out, done = d['party'], [], d['kind'] == 'called'
-    for k, n, words in (('stood', d['both'], 'Both pillars held' if done else 'Both pillars hold'), ('broke', 100 - d['both'], 'A pillar broke' if done else 'A pillar breaks')):
-        if not n: continue
-        wins = d['hundred'][k]; top = max((us, M.OTHER[us]) if k == 'stood' else (M.OTHER[us], us), key=lambda s: wins[s]); rest = M.OTHER[top]; case = d['cases'][k]
-        out.append(f'<div class="run" style="--n:{math.ceil(n / 5)}"><h3><svg viewBox="0 0 54 40" aria-hidden="true"><use href="#hut-{"up" if k == "stood" else "down"}"/></svg><span>{words}{"" if done else f" {n} times"}</span></h3><p class="won">{won([(s, wins[s]) for s in (top, rest)])}</p>'
-                   f'<div class="signs" role="img" aria-label="{M.NAME[top]} win {wins[top]} of {n}, {M.NAME[rest]} {wins[rest]}.">' + f'<i class="{top}"></i>' * wins[top] + f'<i class="{rest}"></i>' * wins[rest]
-                   + f'</div><p>On average, {M.NAME[top]} get {case["vote"][top]:.1f}% of the vote and {case["votes"][top]} electoral votes.</p></div>')
-    return ''.join(out)
+def why(d, r):
+    """The answer in one line: the party in power needs both pillars, so the two chances are taken together, and that makes the odds.
+    Gives the heading, what it says, the two pillars and what they come to, what follows from it, the odds and a note on them."""
+    name, us, both, sides = M.NAME, d['party'], d['both'], d['pillars']; one, two = sides['party'], sides['jobs']; them = M.OTHER[us]; done = d['kind'] == 'called'; known = [one['known'], two['known']]; since = f"since {r['first']}"
+    won, lost = f"{r['stood'][0]} of {r['stood'][1]}", f"{r['broke'][0]} of {r['broke'][1]}"; ahead = max((them, us), key=lambda s: d['chance'][s])
+    head = f'Why the call is {name[d["call"]]}' if done else 'Why it is so close' if d['kind'] == 'even' else f'Why {name[ahead]} are favored'
+    if done: say = f'{name[us]} needed both pillars to hold, and ' + ('both did.' if both else 'both broke.' if known == [False, False] else 'one broke.')
+    elif True in known: say = f'{name[us]} need both pillars to hold. One already has, and the chance that the other does too is {both}%.'
+    elif min(one['chance'], two['chance']) > .5 and both < 50: say = f'{name[us]} need both pillars to hold. Each one probably will, but the chance that both do is only {both}%.'
+    else: say = f"{name[us]} need both pillars to hold, and the chance of that is {'only ' if both < 50 else ''}{both}%."
+    word = lambda p: p['answer'] if p['known'] is None else 'Held' if p['known'] else 'Broke'; pick = lambda p, *w: w[0] if p['known'] is None else w[1] if p['known'] else w[2]
+    term = lambda drawing, value, label, last='': f'<div class="term{last}">{drawing}<p><b>{value}</b>{label}</p></div>'
+    total = ('Held', 'Both pillars held') if done and both else ('Broke', 'Both pillars broke' if known == [False, False] else 'One pillar broke') if done else (f'{both}%', 'Both pillars hold')
+    terms = term(column(one), word(one), pick(one, f'{name[us]} unite', f'{name[us]} united', f'{name[us]} split')) + f'<span class="op">{"&times;" if known == [None, None] else "and"}</span>' + term(column(two), word(two), pick(two, 'Unemployment stays steady', 'Unemployment stayed steady', 'Unemployment jumped')) \
+        + '<span class="op equals">=</span>' + term(f'<svg viewBox="0 0 54 40" aria-hidden="true"><use href="#hut-{"down" if done and not both else "up"}"/></svg>', *total, ' all')
+    if done: then = f'When both held before, the party in power won {won} times {since}. So the odds are:' if both else f'When one broke before, the party in power won only {lost} times {since}. So the odds are:'
+    elif d['kind'] == 'even': then = f'When both hold, the party in power almost always wins ({won} times {since}). When one breaks, it almost always loses ({lost}). So the odds are:'
+    elif ahead == us: then = f'When both hold, the party in power almost always wins: {won} times {since}. So the odds are:'
+    else: then = f'When a pillar breaks, the party in power almost always loses. It won only {lost} times {since}. So the odds are:'
+    odds = ''.join(f'<div class="{s}" style="--p:{d["chance"][s]}"><b>{d["chance"][s]}%</b>{name[s]} win</div>' for s in 'DR')
+    little = M.listed((['no president is running'] if M.OPEN else []) + (['the party has had only one term'] if M.YEARS == 4 else ['the party has had more than one term'])); mine = d['chance'][us]
+    note = 'No call is certain, because the pillars are sometimes wrong.' if done else f"{name[us]} are at {mine}% and not {both}% because the pillars are sometimes wrong, and because it counts a little that {little}." if mine != both else f'The pillars are sometimes wrong, and it counts a little that {little}. Here that evens out.'
+    return {'why_so': head, 'why_say': say, 'why_terms': terms, 'why_then': then, 'why_odds': odds, 'why_note': note}
 
 
 # ---------------------------------------------------------------- the pillars
@@ -65,6 +83,15 @@ def jobs_picture(j, year):
 
 
 # ---------------------------------------------------------------- the vote
+def cases(d):
+    """What the vote and the electoral votes come to if both pillars hold and if one breaks, while that is open."""
+    if d['kind'] == 'called': return ''
+    out = []
+    for k, words, hut in (('stood', 'If both pillars hold', 'up'), ('broke', 'If a pillar breaks', 'down')):
+        vote, votes = d['cases'][k]['vote'], d['cases'][k]['votes']; s = max('DR', key=lambda x: (vote[x], votes[x])); out.append(f'<li><svg viewBox="0 0 54 40" aria-hidden="true"><use href="#hut-{hut}"/></svg><span>{words}<b>{M.NAME[s]} {vote[s]:.1f}%, {votes[s]} electoral votes</b></span></li>')
+    return '<ul class="cases">' + ''.join(out) + '</ul>'
+
+
 def pushes(ps, party, total):
     """The vote estimate step by step: where a party in power starts, and what each thing adds or takes away."""
     steps, at = [], 0.0
@@ -139,8 +166,7 @@ def fields(rows, d, log=()):
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'
         f.update({f'q{n}': p['question'], f'answer{n}': p['answer'], f'fill{n}_y': f'{414 - tall:.1f}', f'fill{n}_h': f'{tall:.1f}', f'state{n}': f'{state}{n}' if state else ''})
-    f.update(runs=runs(d), runs_sum=won(sorted(d['chance'].items(), key=lambda k: -k[1]), ' win'), runs_head='How sure is the call?' if done else f"If {d['year']} happened 100 times",
-             runs_say="These are 100 elections like this one, each sign in the winner's color." if done else "Each sign is one election, in the winner's color. The pillars usually decide it, but not every time.")
+    f.update(why(d, r), cases=cases(d))
     f.update(why_head='Did the pillars hold?' if one['known'] is not None and two['known'] is not None else 'How strong is each pillar?', road_next='' if one['known'] is not None and two['known'] is not None else f"Next update: early {d.get('next', '')}, when the jobs report comes out.")
     f.update(party_picture=party_picture(one), jobs_picture=jobs_picture(two, d['year']), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']))
     lead = round(d['vote']['D'] - d['vote']['R'], 1); half = sum(d['votes'].values()) / 2; off, seats = sets[0]['miss'], sets[0]['votes_miss']; band = lambda at, miss: f'--a:{max(0, at - miss):.1f}%;--b:{min(100, at + miss) - max(0, at - miss):.1f}%'; share = 100 * d['votes']['D'] / (2 * half)
