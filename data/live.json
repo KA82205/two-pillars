@@ -1,6 +1,6 @@
 {
  "saved": "2026-12-24",
- "checked": "2026-12-24T07:56Z",
+ "checked": "2026-12-24T22:55Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
@@ -10,7 +10,7 @@
   "names": [
    [
     "J.D. Vance",
-    0.296
+    0.302
    ],
    [
     "Marco Rubio",
@@ -22,7 +22,7 @@
    ],
    [
     "John McEntee",
-    0.087
+    0.084
    ],
    [
     "Thomas Massie",
@@ -38,23 +38,23 @@
    ],
    [
     "Josh Hawley",
-    0.02
+    0.019
    ]
   ],
   "markets": {
    "Kalshi": {
-    "J.D. Vance": 0.295,
+    "J.D. Vance": 0.305,
     "Marco Rubio": 0.185,
     "Ron DeSantis": 0.115,
-    "John McEntee": 0.095,
-    "Thomas Massie": 0.036,
+    "John McEntee": 0.092,
+    "Thomas Massie": 0.037,
     "Tucker Carlson": 0.026
    },
    "Polymarket": {
-    "J.D. Vance": 0.296,
+    "J.D. Vance": 0.299,
     "Marco Rubio": 0.209,
     "Ron DeSantis": 0.126,
-    "John McEntee": 0.081,
+    "John McEntee": 0.076,
     "Thomas Massie": 0.035,
     "Tucker Carlson": 0.029
    }
@@ -78,14 +78,14 @@
    "J.D. Vance",
    55,
    56,
-   0.317
+   0.319
   ],
   "at": {
-   "names": "2026-12-24T07:56Z",
-   "markets": "2026-12-24T07:56Z",
-   "ladder": "2026-12-24T07:56Z",
-   "spread": "2026-12-24T07:56Z",
-   "states": "2026-12-24T07:56Z"
+   "names": "2026-12-24T22:55Z",
+   "markets": "2026-12-24T22:55Z",
+   "ladder": "2026-12-24T22:55Z",
+   "spread": "2026-12-24T22:55Z",
+   "states": "2026-12-24T22:55Z"
   },
   "missed": []
  },
