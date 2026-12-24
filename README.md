@@ -122,6 +122,39 @@ Guessing a tie every time misses by 3.0. The one big miss right before the vote 
 - **Anything else known early.** The misses are largest two years out, so 24 facts that are known by the midterms were set against them: the midterm vote and seats, approval, the last result, growth, unemployment and prices so far, stocks, building permits, consumer mood, interest rates, credit, oil, and how ruling parties abroad were doing. None explains them better than luck. The strongest match is the last election's vote, and among 24 facts chance alone finds one as strong 43% of the time. The same goes for 43 factors and what is still missed right before the vote, the New Hampshire primary included.
 - **The stock market.** With the S&P 500's move over the past year, the forecast of unemployment gets 7 to 9% sharper from about eight months before the election year on. The vote estimate gets only 2 to 3% closer (stock years put in the wrong order did as well in 3 of 40 tries), and the chance of winning came out slightly worse on the 13 elections. Too little for one more moving part.
 
+## What to watch
+
+The page shows one sign for each pillar, while it is open. Neither moves the chances.
+
+**How soon the race is settled.** Of the 21 hard-fought nominations since 1972, all 11 that were settled by the end of April ended in a united party, and 3 of the 10 that went on into May (`data/race_ends.csv`). A race is settled when one candidate has a majority of the delegates or the last serious rival quits. The dates are [FiveThirtyEight's](https://ca.news.yahoo.com/could-shortest-presidential-primary-ever-212335873.html) for 1976 to 2020; [in 1972](https://smartpolitics.lib.umn.edu/2024/02/21/a-brief-review-of-last-standing-presidential-challengers/) rivals stayed until the convention in July, and [in 2024](https://www.nbcnews.com/politics/2024-election/live-blog/super-tuesday-primaries-delegates-live-updates-rcna141233) the last one quit on March 6. The line between April and May was drawn with these results in view, but it does not hang on it: a month earlier it would be 8 of 8 and 6 of 13, and a month later 13 of 14 and 1 of 7. It is shown until May of the election year. It is not in the forecast because it is only known when it happens, and by then the delegates say the same.
+
+**Three-month interest rates.** How often unemployment stayed steady, by how close they had come to ten-year rates in the year before. This is one of the three signs the unemployment pillar is read by, taken alone. It is worked out again every month for the distance that is left, from the months when unemployment was calm if it is calm now (a jump of 0.10 or less), and is shown until the election year begins.
+
+## Checked other ways
+
+On December 24, 2026, when the page said 70% and 57%, each chance was worked out again in ways that the forecast does not use (`research/cross_checks.py`).
+
+| Will Republicans unite? | |
+|---|---|
+| Nominations since 1972 only | 80% |
+| Betting on delegates alone | 74% |
+| The primaries played out state by state, from the polls | 77% |
+| The same, from the betting odds | 67% |
+
+| Will unemployment stay steady? | |
+|---|---|
+| Every calm month since 1948 | 69% |
+| Recession odds of 20% ([Goldman Sachs](https://www.fool.com/investing/2026/12/24/recession-odds-in-2027-are-increasing-heres-what-history-says-investors-should-do/)) and 16% ([the New York Fed's model](https://whatisarecession.com/current-probability-2026)) | 63% and 68% |
+| Recession odds of 29% ([Kalshi](https://kalshi.com/economics/recession-odds), for 2027) | 52% |
+| Rounds of Fed rate hikes since 1965 that had not broken the rule this early | 11 of 12 |
+
+- **Nominations since 1972 only.** Before then conventions picked the nominee, not primaries. A big midterm loss used to go with a split party: up to 1968 the party in power united after 10 of 19 of them, and in 7 of 8 other years. It has not since: 5 of 6 after one and 6 of 8 without, though a president was running again in 5 of those 6. On the 28 nominations since 1972, each left out in turn, the two versions come about equally close (an average log loss of 0.61 with all of them and 0.63 with the recent ones alone), so all of them are kept.
+- **The primaries, state by state.** Support drifts until the first contest by as much as it did in past races, and then the states vote in turn. They follow the rules of 2024, because those of 2028 are not set: the party [gave later states more room](https://www.gop.com/press-release/republican-national-committee-finalizes-2028-presidential-primary-calendar/) in September 2026, and states have until the end of September 2027 to choose. The pace at which rivals quit is set so that past Republican races end when they did, and what happens on the first ballot rests on few cases, so part of it is judgment. Other settings that fit the past about as well give 72% to 81% from the polls and 58% to 78% from the odds. Run from the polls a year before each open Republican race since 1980, it gives 79% on average, where 7 of 8 united, and its lowest chance, 61%, goes to the one that split, 2016. It matters little whether the two front-runners both enter (about 5 points), and much when it ends: the party unites in almost 9 of 10 tries that are over by April, and in 2 of 10 that are not.
+- **Recession odds.** Each of the 12 recessions since 1948 broke the rule 1 to 8 months after it began and kept it broken for a year or more, so one that begins by February 2028 would break this pillar. Without one it breaks now and then anyway: 2024 is the only one of 13 such election years, and 10% is counted for it. Kalshi's bet is on two quarters in a row of falling output.
+- **Fed rate hikes.** From the start of each round ([Alan Blinder's dates](https://www.aeaweb.org/articles?id=10.1257/jep.37.1.101), and 2022) to the next break took 16 to 92 months. This round began in September 2026, so October 2028 is month 25. Only the one of 1980 broke the rule that soon. Four more did in the six months after. Added to the three signs the pillar is read by, the time since the first hike did not help (0.54 against 0.52, with each round left out in turn).
+
+Most of these lean a little more Republican than the page. The ones that could be tested came no closer than what is used, so none is mixed in.
+
 ## How it updates
 
 Once a month, when the jobs report comes out (8:30 in the morning, Eastern, usually on the first Friday), everything is read again: the report, the forecasts, interest rates, the odds and, once people vote, the delegates. The one other update comes on the day the convention votes, because that settles the party's pillar. Between updates the numbers stand still.
@@ -150,12 +183,14 @@ If GitHub's timer does not start them at all, the outside clock of the sister si
 | `page.py`, `site.html` | the page and what fills it in |
 | `data/elections.csv` | all 42 elections: both pillars, the jump, the result and the popular vote |
 | `data/midterms.csv`, `data/open_races.csv` | House seats before and after each midterm; every open nomination since 1972 |
+| `data/race_ends.csv` | when each hard-fought nomination since 1972 was settled |
 | `data/monthly.csv` | unemployment, ten-year and three-month rates by month |
 | `data/output.csv` | real output per person, every quarter since 1947 |
 | `data/survey.csv` | what professional forecasters expected for unemployment and growth, every quarter since 1968 |
 | `data/vote_bets.csv`, `data/bet_weights.csv` | what bettors expected of the popular vote before the elections since 1988, by the month (read off Iowa's daily price charts and tables), and how much that counts (`python model.py --weights`) |
 | `data/map_2024.csv`, `data/past_maps.csv` | the 2024 result in every state; the results in every state since 1972 |
 | `data/live.json`, `data/history.csv` | the last odds, rates and delegates read; one line for every update |
+| `research/cross_checks.py` | the other ways of working out the two chances (needs numpy and a copy of [The Margin](https://github.com/KA82205/the-margin)) |
 | `docs/` | the site, and `docs/data.json`, the current reading |
 | `tests/` | `python -m unittest discover tests` |
 

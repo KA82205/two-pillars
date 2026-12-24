@@ -48,6 +48,7 @@ CURVE = (-0.5, 1.5)                                       # points between which
 ODDS = 0.5                                               # the weight of the betting markets beside past races, when their prices are tight
 EXTRA = 0.5                                              # how much of what one term and no president running were worth is used
 NEAR, HOLD = 5, 3                                        # betting on the vote: a month's weight rests on the months less than five away, and on the best single weight as if it were three more
+CALM = 0.10                                              # a jump no bigger than this is no climb
 LEAN = 4                                                 # how fast the pillars' part of the vote goes from nothing to all of it as their chance leaves 50%
 SPREAD = 0.20                                            # how far the leader's share of the delegates still to come usually lands from what is expected
 NAME = {'R': 'Republicans', 'D': 'Democrats'}
@@ -146,6 +147,15 @@ def nominations(rows, swings, races=None):
     for r in races if races is not None else table(os.path.join(D, 'open_races.csv')):
         if (int(r['year']), r['party']) not in mine: out.append({'year': int(r['year']), 'party': r['party'], 'open': True, 'swing': None, 'united': r['united'] == '1'})
     return sorted(out, key=lambda d: (d['year'], d['party']))
+
+
+SETTLED = 5                                              # a race settled before this month, May, was over early
+def settled(noms, path=os.path.join(D, 'race_ends.csv')):
+    """The hard-fought nominations since 1972, as [year, party, united]: first those that were settled by the end of April, then those
+    that went on into May or later. A race is settled when one candidate has a majority of the delegates or the last serious rival quits."""
+    how = {(d['year'], d['party']): d['united'] for d in noms}; out = [], []
+    for r in table(path): y, party = int(r['year']), r['party']; out[int(r['over'][5:7]) >= SETTLED].append([y, party, how[y, party]])
+    return out
 
 
 USUAL = -6                                               # the usual midterm loss, in percent of the House
@@ -275,6 +285,16 @@ class Economy:
         k = len(at(here)); X = [at(p) for p, _ in past] + [[1.0] + [0.0] * (k - 1)] * 2; y = [a for _, a in past] + [1.0, 0.0]; w = [1 / 12] * len(past) + [0.5, 0.5]      # neighboring months share most of their future: twelve count as one
         b = fit(X, y, w, [1e-6] + [1 / 3] * (k - 1))
         return expit(sum(a * c for a, c in zip(at(here), b)))
+
+
+    def by_rates(self, t, lead, length, calm=True):
+        """How often there was no jump, counted from the months when unemployment was calm (or, if not `calm`, already climbing), by how
+        close three-month rates had come to ten-year rates in the year before: [times steady, months] for the months when they had stayed a
+        point or more below, had come within a point, and had gone above."""
+        out = [[0, 0], [0, 0], [0, 0]]
+        for (jump, low, _), held_ in self.past(t, lead, length):
+            if (jump <= CALM) == calm: k = 0 if low >= 1 else 1 if low >= 0 else 2; out[k][0] += int(held_); out[k][1] += 1
+        return out
 
 
     # ---- how much the economy moves from the midterms to the election
@@ -424,6 +444,7 @@ def signed(x, places=2): return f'{0.0 if abs(x) < 0.5 * 10 ** -places else x:.{
 def far(n):
     """So many months, the way people say it."""
     return {1: 'One month', 12: 'One year', 24: 'Two years'}.get(n, f'{n} months')
+NUMBERS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'] + [str(n) for n in range(10, 100)]
 def listed(words): return words[0] if len(words) == 1 else ', '.join(words[:-1]) + ' and ' + words[-1]
 
 
@@ -438,7 +459,8 @@ def party_pillar(noms, swings, party):
     clear = clear_winner(m.get('ladder') or {}, dict(odds)); bet = with_markets(history, clear, m.get('spread', 0.1)); p = bet; parts = []
     spot = [[d['year'], d['united']] for d in noms if d['open'] and d['swing'] is not None and d['swing'] <= -5]; new = [[d['year'], d['united']] for d in noms if d['open'] and d['party'] == PARTY and d['year'] >= 1972]
     bad, own = [u for _, u in spot], [u for _, u in new]; race = ''
-    words = f'With no president running after a big midterm loss, the party in power united only {sum(bad)} of {len(bad)} times.'
+    old = sum(y < 1972 for y, _ in spot); early = f'{NUMBERS[old]} of those {len(spot)} came before 1972, when conventions, not primaries, picked the nominee.' if 2 * old > len(spot) else ''
+    words = f'With no president running after a big midterm loss, the party in power united only {sum(bad)} of {len(bad)} times.' + (f' {early}' if early else '')
     if PARTY == 'R': words += f' Republican rules help, because most states give the winner most of the delegates: {sum(own)} of their last {len(own)} open races ended united.'
     parts.append(['Past races', f'{whole(history)}%', words])
     if odds:
@@ -458,7 +480,7 @@ def party_pillar(noms, swings, party):
         parts = [['The result', 'United' if united else 'Split', party.get('why') or '']]; p = float(united)
     else: p = min(0.98, max(0.02, p))
     return {'chance': p, 'known': united, 'history': history, 'markets': clear, 'why': party.get('why') or '', 'race': race, 'odds': [[family(n), whole(v)] for n, v in odds[:4] if v >= 0.03], 'count': dict(count, leader=family(count['leader']), need=math.ceil(2 * count['total'] / 3)) if count else None,
-            'past': [['With no president running, after a big midterm loss', spot], [f'When {them} picked someone new, since 1972', new]], 'question': f'Did {them} unite?' if united is not None else f'Will {them} unite?', 'answer': ('Yes' if united else 'No') if united is not None else f'{whole(p)}%', 'parts': parts}
+            'past': [['With no president running, after a big midterm loss', spot, early.replace('those', 'these')], [f'When {them} picked someone new, since 1972', new, '']], 'question': f'Did {them} unite?' if united is not None else f'Will {them} unite?', 'answer': ('Yes' if united else 'No') if united is not None else f'{whole(p)}%', 'parts': parts}
 
 
 def jobs_pillar(eco, jobs, gap):
@@ -482,6 +504,17 @@ def jobs_pillar(eco, jobs, gap):
     if known is not None: parts = [['The result', 'Jumped' if broken else 'Steady', f'It jumped {signed(peak)} in {YEAR}, past the {LINE:.2f} line.' if broken else f'The biggest jump from January to October was {signed(max(peak, 0))}, under the {LINE:.2f} line.']]
     return {'chance': p, 'known': known, 'question': 'Did unemployment stay steady?' if known is not None else 'Will unemployment stay steady?', 'answer': ('Yes' if known else 'No') if known is not None else f'{whole(p)}%', 'parts': parts,
             'jump': jump, 'rate': rate, 'month': month_name(m), 'peak': peak, 'seen': seen, 'forecast': ahead, 'line': line, 'breaks': round(low + LINE, 2), 'views': [[y, last[4][y]] for y in (YEAR - 1, YEAR) if last and y in last[4]]}
+
+
+def watch(noms, eco, one, two, gap, t, today):
+    """What to watch for each pillar while it is open: how soon the race is settled, until May; and how close three-month rates come to
+    ten-year rates, until the months that count begin. Neither moves the chances: the first is not known until it happens, and the second
+    is one of the three signs the unemployment pillar is read by."""
+    lead = index(f'{YEAR}-01') - t; race = rates = None
+    if one['known'] is None and today < datetime.date(YEAR, SETTLED, 1): race = [[sum(u for *_, u in k), len(k)] for k in settled(noms)]
+    if two['known'] is None and lead >= 1:
+        calm = max(two['jump'], 0) <= CALM; rates = {'cases': eco.by_rates(t, lead, len(MONTHS), calm), 'now': 0 if gap['low'] >= 1 else 1 if gap['low'] >= 0 else 2, 'calm': calm}
+    return race, rates
 
 
 def to_go(t): return max(0, index(f'{YEAR}-11') - t - 1)                                         # months left to the vote when the jobs report for month t is out
@@ -553,7 +586,7 @@ def reading(rows, eco, party, jobs, gap, today, swings=None, noms=None, bet=None
     gap     {'low': the smallest gap of the past twelve months, 'now': the latest, 'date': its day}
     bet     None or the lead that bettors expect the Democrats to have in the popular vote, in points"""
     swings = swings or midterm_swings(); noms = noms or nominations(rows, swings); r = record(rows); us, rival = PARTY, OTHER[PARTY]; t = index(jobs[-1][0])
-    one, two = party_pillar(noms, swings, party), jobs_pillar(eco, jobs, gap); both, shown = one['chance'] * two['chance'], both_shown(one, two); pillars, p = chance(rows, both)
+    one, two = party_pillar(noms, swings, party), jobs_pillar(eco, jobs, gap); one['watch'], two['watch'] = watch(noms, eco, one, two, gap, t, today); both, shown = one['chance'] * two['chance'], both_shown(one, two); pillars, p = chance(rows, both)
     now, stood, broke, vote_parts, move = vote_now(rows, eco, t, both, two['chance'], pillars, bet, shown); sign = 1 if PARTY == 'D' else -1
     shares = lambda v: {us: round(v, 1), rival: round(100 - round(v, 1), 1)}; seats = lambda v: dict(zip('DR', electoral_votes(sign * 2 * (v - 50))))
     cases = {k: {'vote': shares(v), 'votes': seats(v)} for k, v in (('stood', stood), ('broke', broke))}; vote, votes = shares(now), seats(now); total = sum(votes.values())

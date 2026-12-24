@@ -73,6 +73,11 @@ svg text{font:600 14px "Public Sans",system-ui,sans-serif;fill:currentColor}svg 
 .line-chart svg{width:100%;height:auto;margin-top:8px;overflow:visible}.line-chart .line{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.line-chart circle{fill:var(--ink);stroke:var(--paper);stroke-width:2}.line-chart .big{font-size:17px;font-weight:700}
 .line-chart .ahead{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}.line-chart .stop{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}.line-chart .count{fill:var(--tint)}.line-chart .over{fill:var(--sun)}.line-chart .on{fill:#11203b;font-weight:700}
 
+.small{font-size:15px;line-height:1.45}.past .small{margin-top:10px}
+.watch{margin-top:22px;padding-top:30px;border-top:4px solid var(--ink)}.watch>h3{font:400 clamp(24px,3vw,32px)/1.1 var(--slab)}.watch .pair{margin-top:22px;gap:40px clamp(28px,6vw,84px)}.watch .pair>div{display:grid;gap:16px;align-content:start}.watch h4{margin:0;font-size:19px;line-height:1.25}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}.ways.three{grid-template-columns:repeat(3,minmax(0,1fr))}.ways li{display:grid;gap:10px;align-content:start}.ways div{display:flex;align-items:start;gap:6px}.ways svg{flex:none;width:52px;height:95px;fill:var(--ink)}.ways .empty{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
+.ways p{font-size:16px;line-height:1.35}.ways b{display:block;margin-bottom:6px;font:400 30px/1 var(--slab)}.ways em{flex:none;padding:2px 9px 3px;border-radius:99px;background:var(--sun);color:#11203b;font-size:14px;line-height:1.35;font-style:normal;font-weight:700}
+
 /* the vote */
 .vote{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px clamp(32px,6vw,88px)}.vote>div{display:grid;gap:16px;align-content:start}.vote p:empty{display:none}
 .vs>b{display:block;margin-bottom:7px;font-size:19px}.bar{position:relative;display:flex;height:60px;border-radius:8px;overflow:hidden;color:#fff;font:26px/60px var(--slab);white-space:nowrap}
@@ -123,7 +128,7 @@ footer{background:light-dark(#11203b,#080d1f);color:#eef3ff;padding:36px max(5vw
 @media(max-width:700px){.pair,.sisters{grid-template-columns:minmax(0,1fr)}.both{display:grid;gap:12px;margin:24px 0 28px}.term svg{width:52px;height:88px}.term p{max-width:none;min-width:0}.op{font-size:26px;width:52px;text-align:center;margin-block:-4px}.equals{display:none}.all{border-top:3px solid var(--wall);padding-top:16px}.all svg{width:62px;height:46px;margin-inline:-5px}.odds div{min-width:116px;padding-inline:14px;font-size:16px}}
 @media(max-width:560px){.bar{height:52px;font-size:22px;line-height:52px}.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pick label{display:grid;place-items:center;padding:8px 6px;border-radius:14px;text-align:center;line-height:1.3}.pushes li{grid-template-columns:minmax(0,1fr) 3.6em}.pushes li>span{grid-column:1/-1;padding:7px 0 0}.pushes li>span b{display:inline}.lane{min-height:30px}.pushes .axis span{display:none}.yrs{grid-template-columns:repeat(5,minmax(0,1fr))}.yr svg{width:48px}
 .cols{padding-left:40px}.marks{font-size:12px}.marks::before{left:40px}.cols .by{font-size:13px}.cols .y{font-size:13px}.cols .y i{display:none}.cols .y::before{content:"\2019"}.cols .mb{width:38px;font-size:12px}.dot.g{width:22px;height:22px;margin:-11px 0 0 -11px;border-width:3.5px}.dot{width:12px;height:12px;margin:-6px 0 0 -6px}.more dl div{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:380px){.cols .by,.cols .y{font-size:11px}.pick label{font-size:15px;padding-inline:3px}}
+@media(max-width:380px){.ways.three{gap:20px 14px}.ways.three svg{width:44px;height:80px}.ways p{font-size:15px}.ways b{font-size:27px}.ways em{padding-inline:7px;font-size:13px}.cols .by,.cols .y{font-size:11px}.pick label{font-size:15px;padding-inline:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -180,6 +185,7 @@ footer{background:light-dark(#11203b,#080d1f);color:#eef3ff;padding:36px max(5vw
     <div class="pillar"><h3>{{q2}} <b>{{answer2}}</b></h3>{{jobs_picture}}
       <p class="rule"><b>It breaks if</b> the average climbs half a point above its low of the past year, which economists call the Sahm rule. Since 1952 that happened {{jumps}} times, and the party lost all {{jumps}}.</p></div>
   </div>
+  {{watch}}
 </div></section>
 
 <section class="band tint"><div class="in vote" id="est" data-live>
@@ -230,6 +236,12 @@ footer{background:light-dark(#11203b,#080d1f);color:#eef3ff;padding:36px max(5vw
     <details><summary>The unemployment pillar, step by step</summary><div>
       <p>It looks at every month since the 1950s: how far unemployment had climbed, how close short-term interest rates had come to long-term ones, and, since 1968, what professional forecasters expected. Tested month by month from 1975 on, this beat going by the average at every distance.</p>
       <dl>{{jobs_parts}}</dl></div></details>
+    <details><summary>Both pillars, checked other ways</summary><div>
+      <p>In December 2026 each chance was also worked out in other ways, which this page does not use. It said 70% and 57% then.</p>
+      <dl><div><dt>Republicans unite</dt><dd><b>80%</b> counting only nominations since 1972, when primaries took over. <b>74%</b> by betting on delegates alone. <b>77%</b> with the primaries played out state by state from the polls, and <b>67%</b> from the betting odds.</dd></div>
+      <div><dt>Unemployment stays steady</dt><dd><b>69%</b> by every calm month since 1948. <b>65%</b> by the recession odds of Goldman Sachs and the New York Fed's model. <b>52%</b> by the recession odds on Kalshi.</dd></div>
+      <div><dt>Fed rate hikes</dt><dd>Of the 12 rounds of hikes since 1965, only one broke this pillar within 25 months, which is what it would take this time. Four more did in the six months after that, and this time those come after the election.</dd></div></dl>
+      <p>Most lean a little more Republican than this page. But where they could be tested on past elections they came no closer, so the forecast stays as it is. <a href="https://github.com/KA82205/two-pillars#checked-other-ways">How each was done</a>.</p></div></details>
     <details><summary>The chance of winning, step by step</summary><div>
       <p>Since {{first}}, the party in power won {{stood}} elections when both pillars held and {{broke}} when one broke.</p>
       <p>Two more facts count for a little. With no president running, the party in power won {{open}} races since 1952, and {{barred}} when the president was not allowed to run again. After only one term in office it won {{one_term}}, and after two or more, {{longer}}. Both at once is rare: it happened in 1896, after Grover Cleveland's comeback term, and in 2024, and the party in power lost both times. {{nudge}}</p></div></details>

@@ -4,7 +4,7 @@ import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'why_terms', 'why_odds', 'cases', 'party_picture', 'jobs_picture', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
+RAW = ('data', 'why_terms', 'why_odds', 'cases', 'party_picture', 'jobs_picture', 'watch', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
 EDGES = (43, 61)                                         # the Republican share of the vote at the bottom and the top of the chart of past estimates
 safe = lambda s: html.escape(str(s), quote=True)
 number = lambda s: 0.0 if s in ('None', 'No effect') else float(s.replace('\u2212', '-').rstrip('%'))          # "−0.4" back to a number
@@ -53,8 +53,8 @@ def party_picture(p):
     """How parties in the same spot did, as standing and broken pillars, and the race: the odds before anyone votes, the delegates after."""
     if p['known'] is not None: return f'<p class="result">{safe(p["why"])}</p>'
     out = []
-    for what, years in p['past']:
-        out.append(f'<div class="past"><p>{safe(what)}: <b>{sum(u for _, u in years)} of {len(years)} united</b></p><ol>' + ''.join(f'<li><svg viewBox="0 0 22 40" role="img" aria-label="{"united" if u else "split"}"><use href="#{"up" if u else "down"}"/></svg>{y}</li>' for y, u in years) + '</ol></div>')
+    for what, years, note in p['past']:
+        out.append(f'<div class="past"><p>{safe(what)}: <b>{sum(u for _, u in years)} of {len(years)} united</b></p><ol>' + ''.join(f'<li><svg viewBox="0 0 22 40" role="img" aria-label="{"united" if u else "split"}"><use href="#{"up" if u else "down"}"/></svg>{y}</li>' for y, u in years) + '</ol>' + (f'<p class="small">{safe(note)}</p>' if note else '') + '</div>')
     c = p['count']
     if c:
         out.append(f'<div class="race"><p>Delegates so far: <b>{safe(c["leader"])} has {c["won"]:,} of {c["awarded"]:,}</b></p><div class="count" role="img" aria-label="{c["won"]:,} of the {c["need"]:,} needed for two-thirds"><i style="width:{100 * c["won"] / c["total"]:.1f}%"></i><b style="left:{100 * c["need"] / c["total"]:.1f}%"><span>Two-thirds: {c["need"]:,}</span></b></div></div>')
@@ -80,6 +80,27 @@ def jobs_picture(j, year):
         s += f'<polyline points="{at(line)}" class="line"/><circle cx="{x(last):.1f}" cy="{y(now):.1f}" r="6"/><text x="{x(last) - (11 if climbs else 0):.1f}" y="{y(now) + (-9 if climbs else 25):.1f}" text-anchor="{"end" if climbs else "middle"}" class="big">{now:.1f}%</text>'
         drawn.append(f'<svg class="{size}" viewBox="0 0 {W} {H}" role="img" aria-label="Unemployment, three-month average: {now:.1f}% in {j["month"]}. The pillar breaks above about {stop:.1f}% in any month from January to October {year}.' + (f' Forecasters expect {ahead[-1][1]:.1f}%.' if ahead else '') + f'">{s}</svg>')
     return ('' if j['known'] is None else f'<p class="result">{safe(j["parts"][0][2])}</p>') + '<div class="line-chart"><p>Unemployment, <b>three-month average</b></p>' + ''.join(drawn) + '</div>'
+
+
+# ---------------------------------------------------------------- what to watch
+def case(chance, value, words, now=False):
+    """One way it can go: a small pillar filled as high as parties or jobs held up when it went that way before, and how often that was."""
+    top = 70 - 59 * chance; left = f'<path d="M7 {top:.1f}V11h30v{top - 11:.1f}" class="empty"/>' if top > 14 else ''
+    return f'<li><div><svg viewBox="0 0 44 80" aria-hidden="true"><path d="M1 1h42v8H1zM1 71h42v8H1z"/>{left}<path d="M6 {top:.1f}h8V71H6zM18 {top:.1f}h8V71h-8zM30 {top:.1f}h8V71h-8z"/></svg>{"<em>Now</em>" if now else ""}</div><p><b>{value}</b>{words}</p></li>'
+
+
+def watch(d):
+    """What to watch for each pillar while it is open."""
+    race, rates = (d['pillars'][k].get('watch') for k in ('party', 'jobs')); out = []
+    if race:
+        (a, n), (b, m) = race
+        out.append(f'<div><h4>How soon the race is settled</h4><ol class="ways">{case(a / n, f"{a} of {n}", "united when it was settled by the end of April")}{case(b / m, f"{b} of {m}", "united when it went on into May")}</ol>'
+                   '<p class="small">Hard-fought nominations since 1972. A race is settled when someone has a majority of the delegates, or when the last serious rival quits.</p></div>')
+    if rates and all(n for _, n in rates['cases']):
+        say = ('steady when they stayed a point or more below ten-year rates', 'steady when they came within a point', 'steady when they went above')
+        out.append('<div><h4>Three-month interest rates</h4><ol class="ways three">' + ''.join(case(k / n, f'{M.whole(k / n)}%', w, i == rates['now']) for i, ((k, n), w) in enumerate(zip(rates['cases'], say)))
+                   + f'</ol><p class="small">Every month since the 1950s when unemployment was {"not" if rates["calm"] else "already"} climbing, as now, by how close the two rates had come in the year before. Fed rate hikes push three-month rates up.</p></div>')
+    return f'<div class="watch"><h3>What to watch</h3><div class="pair">{"".join(out)}</div></div>' if out else ''
 
 
 # ---------------------------------------------------------------- the vote
@@ -166,7 +187,7 @@ def fields(rows, d, log=()):
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'
         f.update({f'q{n}': p['question'], f'answer{n}': p['answer'], f'fill{n}_y': f'{414 - tall:.1f}', f'fill{n}_h': f'{tall:.1f}', f'state{n}': f'{state}{n}' if state else ''})
-    f.update(why(d, r), cases=cases(d))
+    f.update(why(d, r), cases=cases(d), watch=watch(d))
     f.update(why_head='Did the pillars hold?' if one['known'] is not None and two['known'] is not None else 'How strong is each pillar?', road_next='' if one['known'] is not None and two['known'] is not None else f"Next update: early {d.get('next', '')}, when the jobs report comes out.")
     f.update(party_picture=party_picture(one), jobs_picture=jobs_picture(two, d['year']), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']))
     lead = round(d['vote']['D'] - d['vote']['R'], 1); half = sum(d['votes'].values()) / 2; off, seats = sets[0]['miss'], sets[0]['votes_miss']; band = lambda at, miss: f'--a:{max(0, at - miss):.1f}%;--b:{min(100, at + miss) - max(0, at - miss):.1f}%'; share = 100 * d['votes']['D'] / (2 * half)
