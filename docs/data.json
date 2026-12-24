@@ -1,17 +1,17 @@
 {
  "year": 2028,
  "party": "R",
- "date": "2026-12-22",
- "date_words": "December 22, 2026",
+ "date": "2026-12-24",
+ "date_words": "December 24, 2026",
  "kind": "lean",
  "call": "D",
  "headline": "Leaning Democratic",
- "text": "Democrats have a 61% chance of winning the White House in 2028, and Republicans have 39%. Estimated vote: Democrats 51.3%, Republicans 48.7%.",
- "say": "Democrats have a 61% chance of winning the White House in 2028, and Republicans have 39%.",
+ "text": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%. Estimated vote: Democrats 51.3%, Republicans 48.7%.",
+ "say": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%.",
  "note": "",
  "chance": {
-  "R": 39,
-  "D": 61
+  "R": 40,
+  "D": 60
  },
  "vote": {
   "R": 48.7,
@@ -34,8 +34,8 @@
   },
   "broke": {
    "vote": {
-    "R": 48.0,
-    "D": 52.0
+    "R": 47.9,
+    "D": 52.1
    },
    "votes": {
     "D": 301,
@@ -43,8 +43,8 @@
    }
   }
  },
- "both": 39,
- "how": "There is a 39% chance that both pillars hold.",
+ "both": 40,
+ "how": "There is a 40% chance that both pillars hold.",
  "pillars_only": 43,
  "facts": {
   "open": [
@@ -76,20 +76,20 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.694841561175899,
+   "chance": 0.6985191923882738,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7450331125827815,
+   "markets": 0.7414355628058727,
    "why": "",
    "race": "No clear favorite yet",
    "odds": [
     [
      "Vance",
-     29
+     30
     ],
     [
      "Rubio",
-     19
+     20
     ],
     [
      "DeSantis",
@@ -97,7 +97,7 @@
     ],
     [
      "McEntee",
-     8
+     9
     ]
    ],
    "count": null,
@@ -186,7 +186,7 @@
     ]
    ],
    "question": "Will Republicans unite?",
-   "answer": "69%",
+   "answer": "70%",
    "parts": [
     [
      "Past races",
@@ -195,13 +195,13 @@
     ],
     [
      "Betting odds",
-     "Vance 29%, Rubio 19%, DeSantis 12%",
+     "Vance 30%, Rubio 20%, DeSantis 12%",
      "No clear favorite yet, but Vance leads in 55 of 56 primaries, usually with about 32%."
     ],
     [
      "Delegate markets",
-     "75%",
-     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 69%. It counts for less than past races because few people trade it."
+     "74%",
+     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 70%. It counts for less than past races because few people trade it."
     ],
     [
      "Delegates",
@@ -349,20 +349,20 @@
  "gap": {
   "low": 0.53,
   "now": 0.68,
-  "date": "2026-12-21"
+  "date": "2026-12-22"
  },
  "vote_parts": [
   [
    "Start",
-   "50.3%",
+   "50.2%",
    "What the party in power gets when nothing pushes either way.",
    "Where a party in power starts"
   ],
   [
    "Pillars",
-   "−0.4",
-   "A 39% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one.",
-   "39% chance that both hold"
+   "−0.3",
+   "A 40% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one.",
+   "40% chance that both hold"
   ],
   [
    "Growth",
@@ -392,7 +392,7 @@
  "bet": {
   "lead": 5.8,
   "weight": 0.33,
-  "moved": -0.8
+  "moved": -0.81
  },
  "look_back": {
   "first": 1976,
@@ -834,7 +834,7 @@
    }
   ]
  },
- "checked": "2026-12-22T21:50Z",
+ "checked": "2026-12-24T06:21Z",
  "next": "January 2027",
  "trouble": []
 }

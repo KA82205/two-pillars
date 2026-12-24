@@ -1,32 +1,32 @@
 {
- "saved": "2026-12-22",
- "checked": "2026-12-22T21:50Z",
+ "saved": "2026-12-24",
+ "checked": "2026-12-24T06:21Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
-  "date": "2026-12-21"
+  "date": "2026-12-22"
  },
  "odds": {
   "names": [
    [
     "J.D. Vance",
-    0.288
+    0.296
    ],
    [
     "Marco Rubio",
-    0.192
+    0.197
    ],
    [
     "Ron DeSantis",
-    0.124
+    0.12
    ],
    [
     "John McEntee",
-    0.081
+    0.088
    ],
    [
     "Thomas Massie",
-    0.034
+    0.036
    ],
    [
     "Tucker Carlson",
@@ -34,27 +34,27 @@
    ],
    [
     "Ted Cruz",
-    0.022
+    0.023
    ],
    [
     "Josh Hawley",
-    0.018
+    0.02
    ]
   ],
   "markets": {
    "Kalshi": {
-    "J.D. Vance": 0.285,
-    "Marco Rubio": 0.175,
+    "J.D. Vance": 0.295,
+    "Marco Rubio": 0.185,
     "Ron DeSantis": 0.115,
-    "John McEntee": 0.086,
-    "Thomas Massie": 0.033,
+    "John McEntee": 0.096,
+    "Thomas Massie": 0.036,
     "Tucker Carlson": 0.026
    },
    "Polymarket": {
-    "J.D. Vance": 0.291,
+    "J.D. Vance": 0.296,
     "Marco Rubio": 0.209,
-    "Ron DeSantis": 0.133,
-    "John McEntee": 0.076,
+    "Ron DeSantis": 0.126,
+    "John McEntee": 0.08,
     "Thomas Massie": 0.035,
     "Tucker Carlson": 0.029
    }
@@ -69,11 +69,11 @@
     0.16
    ],
    "J.D. Vance": [
-    0.25,
+    0.26,
     0.22
    ]
   },
-  "spread": 0.1,
+  "spread": 0.08,
   "states": [
    "J.D. Vance",
    55,
@@ -81,17 +81,17 @@
    0.317
   ],
   "at": {
-   "names": "2026-12-22T21:50Z",
-   "markets": "2026-12-22T21:50Z",
-   "ladder": "2026-12-22T21:50Z",
-   "spread": "2026-12-22T21:50Z",
-   "states": "2026-12-22T21:50Z"
+   "names": "2026-12-24T06:21Z",
+   "markets": "2026-12-24T06:21Z",
+   "ladder": "2026-12-24T06:21Z",
+   "spread": "2026-12-24T06:21Z",
+   "states": "2026-12-24T06:21Z"
   },
   "missed": []
  },
  "bet": {
   "lead": 5.8,
-  "day": "2026-12-22"
+  "day": "2026-12-24"
  },
  "delegates": null,
  "trouble": {}
