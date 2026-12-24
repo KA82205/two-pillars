@@ -247,8 +247,39 @@
      "Put together",
      "57%",
      "How often unemployment stayed steady from a point like this one, going by every month since the 1950s."
+    ],
+    [
+     "Recession odds",
+     "26% for 2027",
+     "What bettors on Kalshi give. This is shown but not counted: tested since 1975, recession odds added nothing to the signs above."
     ]
    ],
+   "recession": {
+    "year": 2027,
+    "odds": 0.26,
+    "before": [
+     [
+      2023,
+      46,
+      false
+     ],
+     [
+      2024,
+      40,
+      false
+     ],
+     [
+      2025,
+      25,
+      false
+     ],
+     [
+      2026,
+      25,
+      false
+     ]
+    ]
+   },
    "jump": -0.03,
    "rate": 4.0,
    "month": "November 2026",
@@ -864,7 +895,7 @@
    }
   ]
  },
- "checked": "2026-12-24T22:55Z",
+ "checked": "2026-12-24T23:22Z",
  "next": "January 2027",
  "trouble": []
 }
