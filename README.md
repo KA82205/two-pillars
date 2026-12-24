@@ -42,6 +42,18 @@ Every month since the 1950s that stood as far from an election year as this one,
 
 Tested month by month from 1975 on, each time using only earlier months, this beat the plain average at every distance, and the forecasters made it better in both halves of that time. The forecast only counts until the real numbers are in. A jump in the election year settles the pillar at once; otherwise October's figure does.
 
+**Recession odds are shown, not counted.** Until the election year begins, the page shows what bettors on Kalshi give for a recession in the year ahead (two quarters in a row of falling output), beside what they gave in late December for each of the four years before: 46%, 40%, 25% and 25% (`data/recession_odds.csv`). No recession came in any of them. The market on 2022 paid out, but it only opened that July.
+
+Four years are too few to judge the odds by. So the test used what professional forecasters have given every quarter since 1968 for falling output in the next one (`research/recession_odds.py`). Beside the three signs above, that made the chance worse at nearly every distance (the average log loss, lower is better):
+
+| Months before the election year | 20 | 14 | 11 | 8 | 5 | 2 |
+|---|---|---|---|---|---|---|
+| The three signs | 0.50 | 0.43 | 0.38 | 0.32 | 0.33 | 0.26 |
+| With the odds as a fourth | 0.52 | 0.44 | 0.39 | 0.32 | 0.33 | 0.27 |
+| Averaged half and half with the odds | 0.55 | 0.46 | 0.41 | 0.33 | 0.32 | 0.30 |
+
+Kalshi also takes bets on the unemployment rate itself, at the end of 2027 and of 2028, but hardly anyone trades them yet: from October to December 2026 the price of "above 4.5% at the end of 2027" went from 75% to 20% to 43%, on about 1,100 contracts in all. For 2026 it had a market on the Sahm rule itself. One for 2028 would be the closest bet to this pillar.
+
 **The chance of winning**
 
 It starts from how often parties won when both pillars held (21 of 23) and when one broke (2 of 19). Two more facts then move it a little:
@@ -113,6 +125,7 @@ Guessing a tie every time misses by 3.0. The one big miss right before the vote 
 
 - **Time in office as a third pillar.** Making the party be in its first term fixes 2000 but breaks 1988 (still 18 of 19), and drops the older test from 20 of 23 to 12. It only moves the chance a little, as above.
 - **The favorite's odds.** In the 18 open races since 1972, the size of an early lead did not tell which parties would unite. The page shows the odds, but only the delegate markets count.
+- **Recession odds.** They made the unemployment pillar's chance no better, so the page only shows them ([the test](#the-chances)).
 - **Other factors.** Of 44 tested, a united party and no recession were the only two that held up both before and after 1950.
 - **Other facts for the vote share.** Approval ratings, inflation, consumer sentiment, stock prices and the last election's result added little or nothing once growth and unemployment were in. The midterm vote for the House helped a little two years ahead and hurt closer in.
 - **Lichtman's six objective keys** (midterm gains, no nomination fight, a president running, no big third party, no recession, long-term growth). Calling a win with four or more of them gets 17 of 19 since 1952, the same as all 13, and 36 of 41 since 1864; the pillars get 18 and 37. For the vote share the count is little use, because it says who wins and not by how much: five keys held in 1964 (61.4%) and in 2000 (50.2%). Run the same way as above and with its best settings, it misses by 2.3 points right before the vote and by 3.0 two years before, as much as a tie every time. Added to the five numbers above, it made them worse at every distance.
@@ -168,6 +181,7 @@ If GitHub's timer does not start them at all, the outside clock of the sister si
 - **Output per person:** FRED (`A939RX0Q048SBEA`), a new quarter every three months.
 - **Forecasts:** the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia, four times a year), from the copy that [Misery and Momentum](https://github.com/KA82205/misery-and-momentum) keeps and checks.
 - **Betting odds:** who wins the nomination, on Polymarket and Kalshi, averaged; if only one answers, it is used alone. The delegate counts and the state primaries come from Kalshi (`KXRPRESDELCOUNT`, `KXRPRESPRIMARY`). Odds older than a week are left out. The bet on the popular vote is Kalshi's `POPVOTEMOV`; if it cannot be read, the last one stands for 45 days.
+- **Recession odds:** Kalshi's `KXRECSSNBER`, for this year until June and then for the next. They are only shown, so no run waits for them; if they cannot be read, the last ones stand for 45 days.
 - **Delegates:** [The Green Papers](https://www.thegreenpapers.com/).
 - A figure that fails a check is not used. The page keeps the last good one and that source is asked again on the next runs. If that goes on for three days, or the report is not there by the 25th, Monday's runs are marked as failed.
 - Each run also compares the past jumps in `data/elections.csv` with the whole published series.
@@ -188,12 +202,14 @@ If GitHub's timer does not start them at all, the outside clock of the sister si
 | `data/output.csv` | real output per person, every quarter since 1947 |
 | `data/survey.csv` | what professional forecasters expected for unemployment and growth, every quarter since 1968 |
 | `data/vote_bets.csv`, `data/bet_weights.csv` | what bettors expected of the popular vote before the elections since 1988, by the month (read off Iowa's daily price charts and tables), and how much that counts (`python model.py --weights`) |
+| `data/recession_odds.csv` | what Kalshi gave for a recession in each year since 2023, late in the December before, and whether it came |
 | `data/map_2024.csv`, `data/past_maps.csv` | the 2024 result in every state; the results in every state since 1972 |
 | `data/live.json`, `data/history.csv` | the last odds, rates and delegates read; one line for every update |
 | `research/cross_checks.py` | the other ways of working out the two chances (needs numpy and a copy of [The Margin](https://github.com/KA82205/the-margin)) |
+| `research/recession_odds.py`, `research/anxious_index.csv` | the test of recession odds as part of the unemployment pillar, and the forecasters' odds it uses |
 | `docs/` | the site, and `docs/data.json`, the current reading |
 | `tests/` | `python -m unittest discover tests` |
 
 ## Sources
 
-[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [output per person](https://fred.stlouisfed.org/series/A939RX0Q048SBEA) (Bureau of Economic Analysis), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/category/elections/2028/overview), the [Iowa Electronic Markets](https://iemweb.biz.uiowa.edu/markets/historical-data/) (for the last months before the elections of 1992 to 2004 by way of the [PollyVote](https://www.pollyvote.com/)), [The Green Papers](https://www.thegreenpapers.com/), the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state), and past results by state from [The Margin](https://github.com/KA82205/the-margin), with New York from 1976 to 2016 taken from [The Economist's table](https://github.com/TheEconomist/us-potus-model), because there a candidate's votes are spread over several party lines. Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).
+[Lichtman's ratings](https://en.wikipedia.org/wiki/The_Keys_to_the_White_House), the [Sahm rule as reported at the time](https://fred.stlouisfed.org/series/SAHMREALTIME) (Claudia Sahm, FRED), the [unemployment rate](https://fred.stlouisfed.org/series/UNRATE) (Bureau of Labor Statistics), [output per person](https://fred.stlouisfed.org/series/A939RX0Q048SBEA) (Bureau of Economic Analysis), [Treasury rates](https://fred.stlouisfed.org/series/GS10) (Federal Reserve), the [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters) (Federal Reserve Bank of Philadelphia), [midterm results](https://en.wikipedia.org/wiki/United_States_midterm_election), [Polymarket](https://polymarket.com/event/republican-presidential-nominee-2028), [Kalshi](https://kalshi.com/category/elections/2028/overview) and its [recession odds](https://kalshi.com/economics/recession-odds), the [Iowa Electronic Markets](https://iemweb.biz.uiowa.edu/markets/historical-data/) (for the last months before the elections of 1992 to 2004 by way of the [PollyVote](https://www.pollyvote.com/)), [The Green Papers](https://www.thegreenpapers.com/), the [popular vote before 1952](https://en.wikipedia.org/wiki/Tipping-point_state), and past results by state from [The Margin](https://github.com/KA82205/the-margin), with New York from 1976 to 2016 taken from [The Economist's table](https://github.com/TheEconomist/us-potus-model), because there a candidate's votes are spread over several party lines. Fonts: Alfa Slab One and Public Sans, under the SIL Open Font License (`docs/fonts`).

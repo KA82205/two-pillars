@@ -63,6 +63,13 @@ def party_picture(p):
     return ''.join(out)
 
 
+def recession_picture(r, chance):
+    """What bettors give for a recession, beside what they gave for past years one year ahead. The pillar's chance does not use it."""
+    now, came = M.whole(r['odds']), [str(y) for y, _, c in r['before'] if c]; rows = [(y, v, '') for y, v, _ in r['before']] + [(r['year'], now, ' class="on"')]
+    past = f"Kalshi's odds each December for the year ahead, and now for {r['year']}. " + (f'A recession came in {M.listed(came)}.' if came else f"No recession came in the first {M.NUMBERS[len(r['before'])].lower()} years.") if r['before'] else "Kalshi's odds right now."
+    return f'<div class="race bust"><p>Betting on a recession in {r["year"]}: <b>{now}%</b></p>' + ''.join(f'<div{on}><span>{y}</span><i style="--w:{v}%"></i><b>{v}%</b></div>' for y, v, on in rows) + f'<p class="small">{past} The odds are not part of the {M.whole(chance)}%.</p></div>'
+
+
 def jobs_picture(j, year):
     """Unemployment so far, what forecasters expect, and the line it must not cross in the months that count."""
     line = [(M.index(m), v) for m, v in j['line']]; last, now = line[-1]; first, end = M.index(f'{year - 3}-01'), M.index(f'{year}-12'); a, z = M.index(f'{year}-01'), M.index(f'{year}-10'); stop = j['breaks']
@@ -79,7 +86,7 @@ def jobs_picture(j, year):
             s += f'<polyline points="{at(ahead)}" class="ahead"/><text x="{right:.1f}" y="{max(under) + 21:.1f}" text-anchor="end">Forecast: {ahead[-1][1]:.1f}%</text>'
         s += f'<polyline points="{at(line)}" class="line"/><circle cx="{x(last):.1f}" cy="{y(now):.1f}" r="6"/><text x="{x(last) - (11 if climbs else 0):.1f}" y="{y(now) + (-9 if climbs else 25):.1f}" text-anchor="{"end" if climbs else "middle"}" class="big">{now:.1f}%</text>'
         drawn.append(f'<svg class="{size}" viewBox="0 0 {W} {H}" role="img" aria-label="Unemployment, three-month average: {now:.1f}% in {j["month"]}. The pillar breaks above about {stop:.1f}% in any month from January to October {year}.' + (f' Forecasters expect {ahead[-1][1]:.1f}%.' if ahead else '') + f'">{s}</svg>')
-    return ('' if j['known'] is None else f'<p class="result">{safe(j["parts"][0][2])}</p>') + '<div class="line-chart"><p>Unemployment, <b>three-month average</b></p>' + ''.join(drawn) + '</div>'
+    return ('' if j['known'] is None else f'<p class="result">{safe(j["parts"][0][2])}</p>') + '<div class="line-chart"><p>Unemployment, <b>three-month average</b></p>' + ''.join(drawn) + '</div>' + (recession_picture(j['recession'], j['chance']) if j.get('recession') else '')
 
 
 # ---------------------------------------------------------------- what to watch
