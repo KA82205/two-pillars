@@ -9,9 +9,8 @@ and put together again.
   forecasts        unemployment and growth as the Survey of Professional Forecasters expects them (Federal Reserve Bank of
                    Philadelphia, four times a year), from the copy that Misery and Momentum keeps and checks
   betting odds     who wins the party's nomination, on Polymarket and Kalshi: the average of the two, or the one that answers.
-                   From Kalshi also how many delegates each candidate will win, and who wins each state's primary
+                   From Kalshi also how many delegates each candidate will win
   popular vote     Kalshi's market on the margin of the popular vote: the middle of what bettors expect
-  recession odds   Kalshi's market on a recession in the year ahead. The page only shows it, so nothing waits for it
   delegates        The Green Papers' count for the party, and the convention's first ballot once it has voted
 
 It runs a few times a day, but only to ask whether the report is out; if not, it stops there. From July of the election year
@@ -33,7 +32,7 @@ FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}'
 BLS = 'https://api.bls.gov/publicAPI/v2/timeseries/data/'
 POLYMARKET = f'https://gamma-api.polymarket.com/events?slug={M.ADJ[M.PARTY].lower()}-presidential-nominee-{M.YEAR}'
 KALSHI = 'https://api.elections.kalshi.com/trade-api/v2/events?limit=100&status=open&with_nested_markets=true&series_ticker='
-NOMINEE, COUNTS, STATES, MARGIN, RECESSION = f'KXPRESNOM{M.PARTY}', f'KX{M.PARTY}PRESDELCOUNT', f'KX{M.PARTY}PRESPRIMARY', 'POPVOTEMOV', 'KXRECSSNBER'
+NOMINEE, COUNTS, MARGIN = f'KXPRESNOM{M.PARTY}', f'KX{M.PARTY}PRESDELCOUNT', 'POPVOTEMOV'
 SURVEY = 'https://raw.githubusercontent.com/KA82205/misery-and-momentum/main/data/economy/spf.csv'
 GREEN = f'https://www.thegreenpapers.com/P{M.YEAR % 100}/{M.PARTY}'
 AGENT = {'User-Agent': 'Mozilla/5.0 (compatible; two-pillars/1.0; +https://github.com/KA82205/two-pillars)'}
@@ -245,14 +244,6 @@ def delegate_steps(text):
     return out, round(sum(gaps) / len(gaps), 3)
 
 
-def state_leaders(text):
-    """[name, primaries led, primaries, the usual price of a leader] from Kalshi's market for each state and territory."""
-    top = [max(lines.items(), key=lambda t: t[1][0]) for _, _, lines in kalshi_events(text) if len(lines) >= 3]
-    if len(top) < 20: raise Held(f'Kalshi: only {len(top)} state primaries have a market')
-    names = [n for n, _ in top]; who = max(set(names), key=names.count)
-    return [who, names.count(who), len(top), round(sum(v[0] for _, v in top) / len(top), 3)]
-
-
 def check_odds(p, who):
     if len(p) < 3 or not 0.6 <= sum(p.values()) <= 1.8: raise Held(f'{who}: {len(p)} names adding up to {sum(p.values()):.2f}')
     return p
@@ -291,17 +282,8 @@ def check_bet(lead, old):
     return lead
 
 
-def recession_bet(text, today):
-    """{'year', 'odds'}: the chance that bettors on Kalshi give of a recession, two quarters in a row of falling output, in the year ahead:
-    this one until June, then the next one if its market is open."""
-    price_of = {2000 + int(ticker[-2:]): p for ticker, _, lines in kalshi_events(text) if re.search(r'-\d\d$', ticker) and len(lines) == 1 for p, _ in lines.values()}
-    for year in ([today.year + 1] if today.month > 6 else []) + [today.year]:
-        if year in price_of: return {'year': year, 'odds': round(price_of[year] + 1e-6, 2)}
-    raise Held('no market on the year ahead')
-
-
 def from_markets(read=get):
-    """({'names', 'markets', 'ladder', 'spread', 'states'}, {what could not be read: why}). Whatever answers is given back."""
+    """({'names', 'markets', 'ladder', 'spread'}, {what could not be read: why}). Whatever answers is given back."""
     got, why, out = {}, {}, {}
     for who, url, parse in (('Polymarket', POLYMARKET, polymarket), ('Kalshi', KALSHI + NOMINEE, kalshi)):
         try: got[who] = check_odds(parse(read(url)), who)
@@ -309,15 +291,13 @@ def from_markets(read=get):
     if got: out.update(names=join_odds(got), markets={w: dict(sorted(((n, round(v, 3)) for n, v in p.items()), key=lambda t: -t[1])[:6]) for w, p in sorted(got.items())})
     try: out['ladder'], out['spread'] = delegate_steps(read(KALSHI + COUNTS))
     except Exception as err: why['delegate markets'] = str(err)
-    try: out['states'] = state_leaders(read(KALSHI + STATES))
-    except Exception as err: why['state primaries'] = str(err)
     return out, why
 
 
 def renew(old, new, stamp, today):
     """The odds as read now. A part that did not answer is kept from before, for a week."""
     out, at = {}, {}
-    for part in ('names', 'markets', 'ladder', 'spread', 'states'):
+    for part in ('names', 'markets', 'ladder', 'spread'):
         if part in new: out[part], at[part] = new[part], stamp
         elif part in (old or {}) and part in old.get('at', {}) and (today - datetime.date.fromisoformat(old['at'][part][:10])).days <= STALE: out[part], at[part] = old[part], old['at'][part]
     return dict(out, at=at) if 'names' in out else None
@@ -435,7 +415,7 @@ def overdue(last, today):
     return today >= datetime.date.fromisoformat(step(last, 2) + '-25')
 
 
-def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), output=from_output, margin=lambda: get(KALSHI + MARGIN), recession=lambda: get(KALSHI + RECESSION), root=HERE):
+def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, markets=from_markets, delegates=from_green, forecasts=lambda: get(SURVEY), output=from_output, margin=lambda: get(KALSHI + MARGIN), root=HERE):
     now = now or datetime.datetime.now(datetime.timezone.utc); local = now.astimezone(ZoneInfo('America/New_York')); today = local.date(); stamp = now.strftime('%Y-%m-%dT%H:%MZ')
     data = lambda *p: os.path.join(root, 'data', *p); docs = os.path.join(root, 'docs'); rows = M.elections(data('elections.csv')); swings = M.midterm_swings(data('midterms.csv'))
     load = lambda path: json.loads(text_of(path)) if os.path.exists(path) else {}
@@ -495,11 +475,6 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
         try: bet = {'lead': check_bet(middle_bet(margin()), bet), 'day': today.isoformat()}
         except Exception as err: trouble['popular vote'] = str(err)
     if bet and (today - datetime.date.fromisoformat(bet['day'])).days > KEPT: bet = None
-    bust = live.get('recession')
-    if news:
-        try: bust = dict(recession_bet(recession(), today), day=today.isoformat())
-        except Exception as err: print(f'NOT READ  recession odds: {err}')                    # shown, not counted: nothing waits for them
-    if bust and (today - datetime.date.fromisoformat(bust['day'])).days > KEPT: bust = None
     if united is None and today >= datetime.date(M.YEAR, 9, 15): trouble['the convention'] = 'no first ballot could be read; write "united" in data/by_hand.json'
     for k, v in trouble.items(): print(f'NOT READ  {k}: {v}')
 
@@ -510,11 +485,11 @@ def main(argv, now=None, fred=from_fred, bls=from_bls, treasury=from_treasury, m
     late = [k for k, day in since.items() if k in ('history', 'the convention') or (today - datetime.date.fromisoformat(day)).days >= PATIENCE] + (['unemployment'] if overdue(jobs[-1][0], today) else [])
     if news:
         party = {'united': united, 'why': reason, 'markets': odds, 'delegates': count if count and count['leader'] else None}
-        d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))), bet and bet['lead'], bust and {'year': bust['year'], 'odds': bust['odds']})
+        d = M.reading(rows, eco, party, jobs, gap, today, swings, M.nominations(rows, swings, M.table(data('open_races.csv'))), bet and bet['lead'])
         d.update(checked=stamp, next=M.month_name(step(jobs[-1][0], 2)), trouble=sorted(trouble))
         save_table(data('jobs.csv'), ('month', 'jump', 'rate'), [(m, f'{j:.2f}', f'{r:.1f}') for m, j, r in jobs])
         save_table(data('monthly.csv'), ('month',) + COLUMNS, [r.values() for r in monthly_rows(months)])
-        write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'bet': bet, 'recession': bust, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
+        write(data('live.json'), json.dumps({'saved': today.isoformat(), 'checked': stamp, 'gap': gap, 'odds': odds, 'bet': bet, 'delegates': count, 'trouble': {k: {'since': since[k], 'what': v} for k, v in trouble.items()}}, ensure_ascii=False, indent=1) + '\n')
         page.build(rows, d, log(data('history.csv'), d, party, today), docs=docs)
         print('Saved:', ', '.join(news), '|', d['headline'], '|', d['text'])
     else: print(f'Nothing to do: the last report is for {M.month_name(jobs[-1][0])}.')

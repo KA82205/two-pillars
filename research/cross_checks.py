@@ -1,10 +1,10 @@
 """Other ways of working out the two chances, tried on December 24, 2026. The forecast uses none of them: they only check it.
-README.md, "Checked other ways", says what came out.
+methodology.html, "Checked other ways", says what came out.
 
     python research/cross_checks.py ../the-margin
 
 It needs numpy, and a copy of https://github.com/KA82205/the-margin beside this one for its record of primary polls since 1972.
-The figures typed in below are the ones of that day, with their sources in the README.
+The figures typed in below are the ones of that day, with their sources on that page.
 """
 import collections, csv, datetime, math, os, sys
 import numpy as np

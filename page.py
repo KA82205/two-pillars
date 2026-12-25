@@ -1,10 +1,13 @@
-"""Builds docs/index.html from site.html, and docs/data.json, from the record, the latest reading and the log of past ones."""
+"""Builds the two pages, docs/index.html from site.html and docs/methodology.html from methodology.html, and docs/data.json, from the
+record, the latest reading and the log of past ones. The styles both pages share are in style.css."""
 import datetime, hashlib, html, json, math, os, re
 import model as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, 'docs')
-RAW = ('data', 'why_terms', 'why_odds', 'cases', 'party_picture', 'jobs_picture', 'watch', 'pushes', 'road', 'party_parts', 'jobs_parts', 'vote_parts', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right')      # these are markup already
+PAGES = ('index.html', 'site.html'), ('methodology.html', 'methodology.html')          # what each is built from
+RAW = ('style', 'data', 'why_terms', 'why_odds', 'party_now', 'party_steps', 'jobs_now', 'jobs_chart', 'jobs_steps', 'rates', 'pushes', 'when_cards',
+       'cases', 'party_history', 'party_parts', 'jobs_parts', 'vote_parts', 'rate_table', 'elections', 'columns', 'marks', 'when', 'look_miss', 'look_near', 'look_right', 'road')      # these are markup already
 EDGES = (43, 61)                                         # the Republican share of the vote at the bottom and the top of the chart of past estimates
 safe = lambda s: html.escape(str(s), quote=True)
 number = lambda s: 0.0 if s in ('None', 'No effect') else float(s.replace('\u2212', '-').rstrip('%'))          # "−0.4" back to a number
@@ -49,33 +52,40 @@ def why(d, r):
 
 
 # ---------------------------------------------------------------- the pillars
-def party_picture(p):
-    """How parties in the same spot did, as standing and broken pillars, and the race: the odds before anyone votes, the delegates after."""
-    if p['known'] is not None: return f'<p class="result">{safe(p["why"])}</p>'
-    out = []
-    for what, years, note in p['past']:
-        out.append(f'<div class="past"><p>{safe(what)}: <b>{sum(u for _, u in years)} of {len(years)} united</b></p><ol>' + ''.join(f'<li><svg viewBox="0 0 22 40" role="img" aria-label="{"united" if u else "split"}"><use href="#{"up" if u else "down"}"/></svg>{y}</li>' for y, u in years) + '</ol>' + (f'<p class="small">{safe(note)}</p>' if note else '') + '</div>')
+def stand(level, was=None):
+    """A small pillar as high as a chance. With `was`, the chance one step before, what was lost shows in yellow and what was won in green."""
+    y = lambda v: 99 - 86 * v; bars = lambda a, b, kind: ''.join(f'<path d="M{x} {y(a):.1f}h8V{y(b):.1f}h-8z" class="{kind}"/>' for x in (7, 19.7, 32.3, 45)); was = level if was is None else was; low, high = min(level, was), max(level, was)
+    return ('<svg viewBox="0 0 60 112" aria-hidden="true"><path d="M1 0h58v9H1zM1 103h58v9H1z" class="has"/>' + (f'<path d="M7 {y(high):.1f}V13.500h46v{y(high) - 13.5:.1f}" class="none"/>' if y(high) > 20 else '')
+            + (bars(high, low, 'lost' if was > level else 'won') if high > low else '') + bars(low, 0, 'has') + '</svg>')
+
+
+def steps(rows, answer, name):
+    """How a chance comes about: what is usual, what each thing adds or takes away, and what that makes. They add up as they are shown."""
+    out, was = [], None
+    for what, at, text in rows:
+        now = M.whole(at); push = f'{now}%' if was is None else '0' if now == was else f'{now - was:+d}'.replace('-', '\u2212')
+        out.append(f'<li><div class="lift">{stand(now / 100, None if was is None else was / 100)}</div><div><b>{push}</b><h3>{safe(what)}</h3><p>{safe(text)}</p></div></li>'); was = now
+    return f'<h3 class="from">Where the {safe(answer)} comes from</h3><ol class="steps" style="--n:{len(rows) + 1}">' + ''.join(out) + f'<li class="sum"><div class="lift">{stand(was / 100)}</div><div><b>{safe(answer)}</b><h3>{safe(name)}</h3></div></li></ol>' if rows else ''
+
+
+def party_now(p):
+    """The answer once there is one; before that, once people vote, the delegates so far."""
     c = p['count']
-    if c:
-        out.append(f'<div class="race"><p>Delegates so far: <b>{safe(c["leader"])} has {c["won"]:,} of {c["awarded"]:,}</b></p><div class="count" role="img" aria-label="{c["won"]:,} of the {c["need"]:,} needed for two-thirds"><i style="width:{100 * c["won"] / c["total"]:.1f}%"></i><b style="left:{100 * c["need"] / c["total"]:.1f}%"><span>Two-thirds: {c["need"]:,}</span></b></div></div>')
-    elif p['odds']: out.append(f'<div class="race"><p>Betting on the nominee: <b>{safe(p["race"][0].lower() + p["race"][1:] if p["race"].startswith("No ") else p["race"])}</b></p>' + ''.join(f'<div><span>{safe(n)}</span><i style="--w:{v}%"></i><b>{v}%</b></div>' for n, v in p['odds']) + '</div>')
-    else: out.append('<div class="race"><p>Betting on the nominee cannot be read right now.</p></div>')
-    return ''.join(out)
+    if p['known'] is not None: return f'<p class="result">{safe(p["why"])}</p>'
+    return f'<div class="race"><p>Delegates so far: <b>{safe(c["leader"])} has {c["won"]:,} of {c["awarded"]:,}</b></p><div class="count" role="img" aria-label="{c["won"]:,} of the {c["need"]:,} needed for two-thirds"><i style="width:{100 * c["won"] / c["total"]:.1f}%"></i><b style="left:{100 * c["need"] / c["total"]:.1f}%"><span>Two-thirds: {c["need"]:,}</span></b></div></div>' if c else ''
 
 
-def recession_picture(r, chance):
-    """What bettors give for a recession, beside what they gave for past years one year ahead. The pillar's chance does not use it."""
-    now, came = M.whole(r['odds']), [str(y) for y, _, c in r['before'] if c]; rows = [(y, v, '') for y, v, _ in r['before']] + [(r['year'], now, ' class="on"')]
-    past = f"Kalshi's odds each December for the year ahead, and now for {r['year']}. " + (f'A recession came in {M.listed(came)}.' if came else f"No recession came in the first {M.NUMBERS[len(r['before'])].lower()} years.") if r['before'] else "Kalshi's odds right now."
-    return f'<div class="race bust"><p>Betting on a recession in {r["year"]}: <b>{now}%</b></p>' + ''.join(f'<div{on}><span>{y}</span><i style="--w:{v}%"></i><b>{v}%</b></div>' for y, v, on in rows) + f'<p class="small">{past} The odds are not part of the {M.whole(chance)}%.</p></div>'
+def party_history(p):
+    """How parties in the same spot did, as standing and broken pillars."""
+    return ''.join(f'<div class="past"><p>{safe(what)}: <b>{sum(u for _, u in years)} of {len(years)} united</b></p><ol>' + ''.join(f'<li><svg viewBox="0 0 22 40" role="img" aria-label="{"united" if u else "split"}"><use href="#{"up" if u else "down"}"/></svg>{y}</li>' for y, u in years) + '</ol>' + (f'<p class="small">{safe(note)}</p>' if note else '') + '</div>' for what, years, note in p['past'])
 
 
-def jobs_picture(j, year):
+def jobs_chart(j, year):
     """Unemployment so far, what forecasters expect, and the line it must not cross in the months that count."""
     line = [(M.index(m), v) for m, v in j['line']]; last, now = line[-1]; first, end = M.index(f'{year - 3}-01'), M.index(f'{year}-12'); a, z = M.index(f'{year}-01'), M.index(f'{year}-10'); stop = j['breaks']
     ahead = [(M.index(f'{y}-07'), v) for y, v in j['views'] if M.index(f'{y}-07') > last]; ahead = [(last, now)] + ahead + [(z, ahead[-1][1])] if ahead and j['known'] is None else []
     seen = [v for _, v in line + ahead] + [stop]; low, high = math.floor(2 * min(seen) - .5) / 2, math.ceil(2 * max(seen) + .5) / 2; drawn = []
-    for size, W, H in (('wide', 560, 330), ('slim', 360, 280)):                                   # drawn twice, for a wide column and a narrow one
+    for size, W, H in (('wide', 560, 290), ('slim', 360, 270)):                                   # drawn twice, for a wide column and a narrow one
         x = lambda i: 34 + (W - 42) * (i - first) / (end - first); y = lambda v: 32 + (H - 60) * (high - v) / (high - low); at = lambda ps: ' '.join(f'{x(i):.1f},{y(v):.1f}' for i, v in ps); left, right = x(a - .5), x(z + .5); ticks = [low + k / 2 for k in range(round(2 * (high - low)) + 1)]
         s = f'<rect x="{left:.1f}" y="{y(high):.1f}" width="{right - left:.1f}" height="{y(low) - y(high):.1f}" class="count"/><rect x="{left:.1f}" y="{y(high):.1f}" width="{right - left:.1f}" height="{y(stop) - y(high):.1f}" class="over"/>'
         s += ''.join(f'<path d="M34 {y(v):.1f}H{W - 8}" class="grid"/><text x="28" y="{y(v) + 5:.1f}" text-anchor="end">{v:g}%</text>' for v in ticks) + ''.join(f'<text x="{x(M.index(f"{q}-06") + .5):.1f}" y="{H - 6}" text-anchor="middle">{q}</text>' for q in range(year - 3, year + 1)) + ''.join(f'<path d="M{x(M.index(f"{q}-01") - .5):.1f} {y(low):.1f}v6" class="grid"/>' for q in range(year - 2, year + 1))
@@ -86,28 +96,32 @@ def jobs_picture(j, year):
             s += f'<polyline points="{at(ahead)}" class="ahead"/><text x="{right:.1f}" y="{max(under) + 21:.1f}" text-anchor="end">Forecast: {ahead[-1][1]:.1f}%</text>'
         s += f'<polyline points="{at(line)}" class="line"/><circle cx="{x(last):.1f}" cy="{y(now):.1f}" r="6"/><text x="{x(last) - (11 if climbs else 0):.1f}" y="{y(now) + (-9 if climbs else 25):.1f}" text-anchor="{"end" if climbs else "middle"}" class="big">{now:.1f}%</text>'
         drawn.append(f'<svg class="{size}" viewBox="0 0 {W} {H}" role="img" aria-label="Unemployment, three-month average: {now:.1f}% in {j["month"]}. The pillar breaks above about {stop:.1f}% in any month from January to October {year}.' + (f' Forecasters expect {ahead[-1][1]:.1f}%.' if ahead else '') + f'">{s}</svg>')
-    return ('' if j['known'] is None else f'<p class="result">{safe(j["parts"][0][2])}</p>') + '<div class="line-chart"><p>Unemployment, <b>three-month average</b></p>' + ''.join(drawn) + '</div>' + (recession_picture(j['recession'], j['chance']) if j.get('recession') else '')
+    return '<div class="line-chart"><p>Unemployment, <b>three-month average</b></p>' + ''.join(drawn) + '</div>'
 
 
-# ---------------------------------------------------------------- what to watch
-def case(chance, value, words, now=False):
-    """One way it can go: a small pillar filled as high as parties or jobs held up when it went that way before, and how often that was."""
-    top = 70 - 59 * chance; left = f'<path d="M7 {top:.1f}V11h30v{top - 11:.1f}" class="empty"/>' if top > 14 else ''
-    return f'<li><div><svg viewBox="0 0 44 80" aria-hidden="true"><path d="M1 1h42v8H1zM1 71h42v8H1z"/>{left}<path d="M6 {top:.1f}h8V71H6zM18 {top:.1f}h8V71h-8zM30 {top:.1f}h8V71h-8z"/></svg>{"<em>Now</em>" if now else ""}</div><p><b>{value}</b>{words}</p></li>'
+# ---------------------------------------------------------------- why interest rates matter
+UP, DOWN = '<path d="M71 9l10 12h-6v20h-8V21h-6z" class="lost"/>', '<path d="M71 45L61 33h6V13h8v20h6z" class="lost"/>'
+CHAIN = (('<path d="M4 22 28 7l24 15v5H4zM9 30h7v16H9zM20 30h7v16h-7zM31 30h7v16h-7zM41 30h7v16h-7zM4 49h48v6H4z" class="has"/>' + UP, 'The Fed raises interest rates', 'The central bank does that to slow down rising prices.'),
+         ('<path d="M7 13h42a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4z" class="has"/><path d="M3 22h50v7H3z" fill="var(--paper)"/><path d="M10 39h16v5H10z" class="lost"/>' + UP, 'Loans cost more', 'Credit cards, cars, homes and business loans.'),
+         ('<path d="M9 21h38l5 34H4z" class="has"/><path d="M19 27v-9a9 9 0 0 1 18 0v9" fill="none" stroke="var(--line)" stroke-width="3.5"/>' + DOWN, 'People buy less', 'So companies sell less, and stop hiring.'),
+         ('<path d="M28 31c-1-11-8-15-16-15 0 9 6 15 16 15zM29 26c0-9 6-15 16-16 1 10-5 16-16 16z" class="won"/><path d="M6 30h44v25H6z" class="has"/><path d="M2 27h52v8H2z" class="has"/><path d="M20 40h16v5H20z" fill="var(--paper)"/>' + UP, 'Layoffs can follow', 'It often takes a year or more.'))
 
 
-def watch(d):
-    """What to watch for each pillar while it is open."""
-    race, rates = (d['pillars'][k].get('watch') for k in ('party', 'jobs')); out = []
-    if race:
-        (a, n), (b, m) = race
-        out.append(f'<div><h4>How soon the race is settled</h4><ol class="ways">{case(a / n, f"{a} of {n}", "united when it was settled by the end of April")}{case(b / m, f"{b} of {m}", "united when it went on into May")}</ol>'
-                   '<p class="small">Hard-fought nominations since 1972. A race is settled when someone has a majority of the delegates, or when the last serious rival quits.</p></div>')
-    if rates and all(n for _, n in rates['cases']):
-        say = ('steady when they stayed a point or more below ten-year rates', 'steady when they came within a point', 'steady when they went above')
-        out.append('<div><h4>Three-month interest rates</h4><ol class="ways three">' + ''.join(case(k / n, f'{M.whole(k / n)}%', w, i == rates['now']) for i, ((k, n), w) in enumerate(zip(rates['cases'], say)))
-                   + f'</ol><p class="small">Every month since the 1950s when unemployment was {"not" if rates["calm"] else "already"} climbing, as now, by how close the two rates had come in the year before. Fed rate hikes push three-month rates up.</p></div>')
-    return f'<div class="watch"><h3>What to watch</h3><div class="pair">{"".join(out)}</div></div>' if out else ''
+def ways(r):
+    """How often unemployment stayed steady, by how small the gap between long-term and short-term rates had got: three small pillars."""
+    if not r or not r['cases'] or not all(n for _, n in r['cases']): return ''
+    words = 'when it stayed at 1 point or more', 'when it got smaller than that', 'when it went below zero'
+    return '<ol class="ways">' + ''.join(f'<li><div>{stand(k / n)}{"<em>Now</em>" if i == r["now"] else ""}</div><p><b>{M.whole(k / n)}%</b>{w}</p></li>' for i, ((k, n), w) in enumerate(zip(r['cases'], words))) + '</ol>'
+
+
+def rates(j):
+    """Why interest rates say anything about jobs, in four steps, and the warning sign the model reads."""
+    r = j['rates']
+    if not r: return ''
+    now = f"In the past year the smallest it got was {r['low']:.1f}." if r['low'] >= 0 else f"In the past year it even went below zero, to {M.signed(r['low'], 1)}."
+    seen = ways(r); chain = ''.join(f'<li><svg viewBox="0 0 86 60" aria-hidden="true">{drawing}</svg><p><b>{what}</b>{why}</p></li>' for drawing, what, why in CHAIN)
+    return (f'<div class="explain"><div><h3>Why do interest rates matter?</h3><p>Higher rates work like a brake on the economy.</p></div><ol class="chain">{chain}</ol><div class="early"><div><p><b>The early warning.</b> The government normally pays about {r["usual"]:.1f} points more to borrow for ten years than for three months. The Fed pushes the three-month rate up, so that gap shrinks. {now}</p>'
+            + (f'<p>The smaller the gap, the less often unemployment stayed steady:</p></div>{seen}' if seen else '</div>') + '</div></div>')
 
 
 # ---------------------------------------------------------------- the vote
@@ -117,7 +131,7 @@ def cases(d):
     out = []
     for k, words, hut in (('stood', 'If both pillars hold', 'up'), ('broke', 'If a pillar breaks', 'down')):
         vote, votes = d['cases'][k]['vote'], d['cases'][k]['votes']; s = max('DR', key=lambda x: (vote[x], votes[x])); out.append(f'<li><svg viewBox="0 0 54 40" aria-hidden="true"><use href="#hut-{hut}"/></svg><span>{words}<b>{M.NAME[s]} {vote[s]:.1f}%, {votes[s]} electoral votes</b></span></li>')
-    return '<ul class="cases">' + ''.join(out) + '</ul>'
+    return '<h3>If they hold, and if one breaks</h3><ul class="cases">' + ''.join(out) + '</ul>'
 
 
 def pushes(ps, party, total):
@@ -132,7 +146,36 @@ def pushes(ps, party, total):
     return f'<ol class="pushes" style="--m:{place(50):.1f}%">' + ''.join(out) + f'<li class="sum"><span><b>Estimate</b></span><div class="lane" style="--s:{place(at):.1f}%;--l:{place(total):.1f}%"><i class="at"></i></div><strong>{total:.1f}%</strong></li><li class="axis" aria-hidden="true"><span></span><div class="lane"><small>50%</small></div></li></ol>'
 
 
-# ---------------------------------------------------------------- the road to the election
+# ---------------------------------------------------------------- when we will know
+def when_we_know(d):
+    """What settles each pillar and when, as three short notes, and what happens if one breaks."""
+    one, two, year = d['pillars']['party'], d['pillars']['jobs'], d['year']; settled = lambda p: 'It held. ' if p['known'] else 'It broke. '
+    cards = [('Every month', f"The page is updated once a month, when the jobs report comes out. Next: early {d['next']}." if one['known'] is None or two['known'] is None else 'Both pillars are settled, so there is nothing left to wait for.'),
+             ('The party pillar', f'The primaries start in early {year}. The first ballot at the convention that summer settles it.' if one['known'] is None else settled(one) + one['why']),
+             ('The unemployment pillar', (f"The jobs reports for January to October {year} settle it. One jump in any of them is enough to break it." if not two['seen'] else f"{M.NUMBERS[two['seen']]} of the ten jobs reports that count {'is' if two['seen'] == 1 else 'are'} in. One jump in any of the others is enough to break it.") if two['known'] is None else settled(two) + two['parts'][0][2])]
+    say = d['text'].split(' Estimated vote')[0] if d['kind'] == 'called' else f"If either pillar breaks, the call goes to the {M.NAME[M.OTHER[d['party']]]} at once."
+    return ''.join(f'<div><h3>{safe(a)}</h3><p>{safe(b)}</p></div>' for a, b in cards), say
+
+
+# ---------------------------------------------------------------- the methodology page: every election, and the road so far
+def elections(rows):
+    """One line for every election: who was in power, both pillars, what the rule said and what happened."""
+    out = []
+    for e in rows:
+        said, us = M.held(e), M.NAME[e['party']]; vote = '' if e['vote'] is None else f"{'won' if e['vote'] > 0 else 'lost'} the vote by {abs(e['vote']):.1f}"; miss = said != e['won']
+        jobs = (f"{e['jump']:.2f}" if e['jump'] is not None else 'No recession' if e['steady'] else 'Recession'); tick = lambda ok, words: f'<td class="{"" if ok else "no"}">{words}</td>'
+        out.append(f'<tr{" class=miss" if miss else ""}><th scope="row">{e["year"]}</th><td>{us}</td>{tick(e["united"], "Yes" if e["united"] else "No")}{tick(e["steady"], jobs)}<td>{"Stay" if said else "Go"}</td><td>{"Stayed" if e["won"] else "Went"}{", " + vote if vote else ""}{" (missed)" if miss else ""}</td></tr>')
+    return ''.join(out)
+
+
+def rate_table(r):
+    """Interest rates alone: how often unemployment stayed steady in each of the three cases, with the counts. Gone once the election year begins."""
+    if not r or not r['cases'] or not all(n for _, n in r['cases']): return ''
+    rows = ''.join(f'<tr><th scope="row">{w}{" (now)" if i == r["now"] else ""}</th><td>{k} of {n} months</td><td>{M.whole(k / n)}%</td></tr>' for i, ((k, n), w) in enumerate(zip(r['cases'], ('Stayed a point or more below', 'Came within a point', 'Went above'))))
+    return ('<h3>Interest rates alone</h3><p>How often unemployment stayed steady, by how close three-month rates had come to ten-year rates in the year before. ' + ('These are the months when it was calm, as now: no more than 0.10 above its low.' if r['calm'] else 'These are the months when it was already climbing, as now: more than 0.10 above its low.')
+            + f' They are counted again every month for the distance that is left.</p><div class="table"><table><thead><tr><th>Three-month rates</th><th>Steady</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
 def vote_day(year):
     """The Tuesday after the first Monday in November."""
     first = datetime.date(year, 11, 1); return first + datetime.timedelta(days=(7 - first.weekday()) % 7 + 1)
@@ -185,18 +228,19 @@ def when(sets):
 
 # ---------------------------------------------------------------- the page
 def fields(rows, d, log=()):
-    """Every figure and sentence the page's own text uses, by the name it has in site.html."""
+    """Every figure and sentence the pages' own text uses, by the name it has in site.html and methodology.html."""
     r = M.record(rows); of = lambda k: f'{r[k][0]} of {r[k][1]}'; one, two = d['pillars']['party'], d['pillars']['jobs']; look = d['look_back']; sets = look['sets']; us, them = d['party'], M.OTHER[d['party']]; done = d['kind'] == 'called'; name = M.NAME
-    f = {k: of(k) for k in ('new', 'old', 'all', 'vote_new', 'vote_all', 'stood_new', 'broke_new', 'stood', 'broke', 'stood_vote')}
-    f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], say=d['say'], date=d['date_words'], next=d.get('next', ''),
-             sign=('lean ' if d['kind'] in ('lean', 'likely') else '') + (d['call'] if d['kind'] != 'even' else 'even'), flag='--rep' if us == 'R' else '--dem', party=name[us], rival=name[them], top_vote=f"{d['vote'][d['call']]:.1f}", top_votes=d['votes'][d['call']],
-             first_vote=M.FIRST_VOTE, bet_weight=f"{M.whole(d['bet']['weight'])}%", vote_us=f"{d['vote'][us]:.1f}", look_of=sets[0]['of'], look_tie=f"{look['tie']:.1f}", look_first=look['first'], both=d['both'])
+    f = {k: of(k) for k in ('new', 'old', 'all', 'vote_new', 'vote_old', 'vote_all', 'stood_new', 'broke_new', 'stood', 'broke', 'stood_vote')}
+    f.update(first=r['first'], new_right=r['new'][0], new_n=r['new'][1], splits=r['split'][1], jumps=r['jumped'][1], year=d['year'], headline=d['headline'], say=d['say'], date=d['date_words'],
+             sign=('lean ' if d['kind'] in ('lean', 'likely') else '') + (d['call'] if d['kind'] != 'even' else 'even'), flag='--rep' if us == 'R' else '--dem', party=name[us], top_vote=f"{d['vote'][d['call']]:.1f}", top_votes=d['votes'][d['call']],
+             first_vote=M.FIRST_VOTE, look_of=sets[0]['of'], look_tie=f"{look['tie']:.1f}", look_first=look['first'])
     for n, p in ((1, one), (2, two)):
         tall = 206 * p['chance']; state = 'a' if p['known'] is None else '' if p['known'] else 'b'
         f.update({f'q{n}': p['question'], f'answer{n}': p['answer'], f'fill{n}_y': f'{414 - tall:.1f}', f'fill{n}_h': f'{tall:.1f}', f'state{n}': f'{state}{n}' if state else ''})
-    f.update(why(d, r), cases=cases(d), watch=watch(d))
-    f.update(why_head='Did the pillars hold?' if one['known'] is not None and two['known'] is not None else 'How strong is each pillar?', road_next='' if one['known'] is not None and two['known'] is not None else f"Next update: early {d.get('next', '')}, when the jobs report comes out.")
-    f.update(party_picture=party_picture(one), jobs_picture=jobs_picture(two, d['year']), party_parts=parts(one['parts']), jobs_parts=parts(two['parts']))
+    cards, say = when_we_know(dict(d, next=d.get('next', '')))
+    f.update(why(d, r), cases=cases(d), when_cards=cards, when_say=say, elections=elections(rows), nominations=len(M.nominations(rows, M.midterm_swings())))
+    f.update(party_now=party_now(one), party_steps=steps(one['steps'], one['answer'], f'{name[us]} unite'), party_history=party_history(one), party_parts=parts(one['parts']),
+             jobs_now='' if two['known'] is None else f'<p class="result">{safe(two["parts"][0][2])}</p>', jobs_chart=jobs_chart(two, d['year']), jobs_steps=steps(two['steps'], two['answer'], 'It stays steady'), rates=rates(two), rate_table=rate_table(two['rates']), jobs_parts=parts(two['parts']))
     lead = round(d['vote']['D'] - d['vote']['R'], 1); half = sum(d['votes'].values()) / 2; off, seats = sets[0]['miss'], sets[0]['votes_miss']; band = lambda at, miss: f'--a:{max(0, at - miss):.1f}%;--b:{min(100, at + miss) - max(0, at - miss):.1f}%'; share = 100 * d['votes']['D'] / (2 * half)
     f.update(vote_head=f"The vote: {name['D' if lead > 0 else 'R']} by {abs(lead):.1f} points" if lead else 'The vote: a tie', vote_d=f"{d['vote']['D']:.1f}", vote_r=f"{d['vote']['R']:.1f}", votes_d=d['votes']['D'], votes_r=d['votes']['R'], votes_w=f'{share:.1f}', vote_band=band(d['vote']['D'], off), votes_band=band(share, 100 * seats / (2 * half)), off_vote=f'{off:.1f} points', off_votes=seats, note=d['note'],
              pushes=pushes(d['vote_parts'], us, d['vote'][us]), vote_parts=parts(d['vote_parts']))
@@ -208,15 +252,19 @@ def fields(rows, d, log=()):
     return {k: str(v) if k in RAW else safe(v) for k, v in f.items()}
 
 
-def build(rows, d, log=(), docs=DOCS, template=os.path.join(HERE, 'site.html')):
-    r = M.record(rows)
-    with open(template, encoding='utf-8') as f: design = f.read()
-    data = {'now': dict({k: d.get(k) for k in ('year', 'party', 'checked')}, page=hashlib.sha1(design.encode()).hexdigest()[:8]), 'record': {k: r[k] for k in ('stood', 'broke', 'first')},
-            'elections': [[e['year'], e['party'], int(e['united']), int(e['steady']), int(e['won']), e['nominee'], e['opponent'], e['jump'], e['why'], e['note'], int(M.held(e) == (e['vote'] > 0))] for e in rows]}
-    known = fields(rows, d, log); known['data'] = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    text = re.sub(r'\{\{(\w+)\}\}', lambda m: known[m.group(1)], design)
+def text_of(name):
+    with open(os.path.join(HERE, name), encoding='utf-8') as f: return f.read()
+
+
+def build(rows, d, log=(), docs=DOCS):
+    """Writes both pages and data.json. The main page's own data carries a mark of its design, so that an open copy knows when to load anew."""
+    style = text_of('style.css'); design = {name: text_of(source) for name, source in PAGES}
+    data = {'now': dict({k: d.get(k) for k in ('year', 'party', 'checked')}, page=hashlib.sha1((design['index.html'] + style).encode()).hexdigest()[:8]),
+            'elections': [[e['year'], e['party'], int(e['united']), int(e['steady']), int(e['won']), e['nominee'], e['opponent'], e['jump'], e['why'], e['note'], int(M.held(e) == (e['vote'] > 0))] for e in rows if e['year'] >= 1952]}
+    known = fields(rows, d, log); known['data'] = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'); known['style'] = style.rstrip()
+    out = {name: re.sub(r'\{\{(\w+)\}\}', lambda m: known[m.group(1)], body) for name, body in design.items()}; out['data.json'] = json.dumps(d, ensure_ascii=False, indent=1) + '\n'
     os.makedirs(docs, exist_ok=True)
-    for name, body in (('index.html', text), ('data.json', json.dumps(d, ensure_ascii=False, indent=1) + '\n')):
+    for name, body in out.items():
         with open(os.path.join(docs, name + '.new'), 'w', encoding='utf-8') as f: f.write(body)
         os.replace(os.path.join(docs, name + '.new'), os.path.join(docs, name))
-    return text
+    return out['index.html']

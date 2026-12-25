@@ -1,5 +1,5 @@
-"""Would the odds of a recession make the unemployment pillar's chance better? Tried on December 24, 2026. README.md, "Recession odds are shown,
-not counted", says what came out.
+"""Would the odds of a recession make the unemployment pillar's chance better? Tried on December 24, 2026. They would not. methodology.html,
+"Tested and left out", says what came out.
 
     python research/recession_odds.py
 
