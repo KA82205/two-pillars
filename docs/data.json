@@ -1,31 +1,31 @@
 {
  "year": 2028,
  "party": "R",
- "date": "2026-12-24",
- "date_words": "December 24, 2026",
+ "date": "2026-12-25",
+ "date_words": "December 25, 2026",
  "kind": "lean",
  "call": "D",
  "headline": "Leaning Democratic",
- "text": "Democrats have a 61% chance of winning the White House in 2028, and Republicans have 39%. Estimated vote: Democrats 51.3%, Republicans 48.7%.",
- "say": "Democrats have a 61% chance of winning the White House in 2028, and Republicans have 39%.",
+ "text": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%. Estimated vote: Democrats 51.2%, Republicans 48.8%.",
+ "say": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%.",
  "note": "",
  "chance": {
-  "R": 39,
-  "D": 61
+  "R": 40,
+  "D": 60
  },
  "vote": {
-  "R": 48.7,
-  "D": 51.3
+  "R": 48.8,
+  "D": 51.2
  },
  "votes": {
-  "D": 287,
-  "R": 251
+  "D": 286,
+  "R": 252
  },
  "cases": {
   "stood": {
    "vote": {
-    "R": 50.6,
-    "D": 49.4
+    "R": 50.5,
+    "D": 49.5
    },
    "votes": {
     "D": 251,
@@ -34,8 +34,8 @@
   },
   "broke": {
    "vote": {
-    "R": 48.0,
-    "D": 52.0
+    "R": 47.9,
+    "D": 52.1
    },
    "votes": {
     "D": 301,
@@ -45,7 +45,7 @@
  },
  "both": 40,
  "how": "There is a 40% chance that both pillars hold.",
- "pillars_only": 43,
+ "pillars_only": 44,
  "facts": {
   "open": [
    1,
@@ -76,30 +76,38 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.6953801156145141,
+   "chance": 0.7110172428273493,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7342487883683361,
-   "why": "",
-   "race": "No clear favorite yet",
-   "odds": [
+   "markets": 0.7691693290734825,
+   "steps": [
     [
-     "Vance",
-     30
+     "The usual chance",
+     0.7082557752534042,
+     "About 7 in 10 parties have lined up behind their nominee since 1860."
     ],
     [
-     "Rubio",
-     20
+     "No president running",
+     0.6033532536604476,
+     "Trump can't run again, so rivals fight for the job. Without a president running, only 8 of 17 united."
     ],
     [
-     "DeSantis",
-     12
+     "A big midterm loss",
+     0.5586698339385521,
+     "Republicans lost 45 House seats in 2026. A beaten party argues about what to change."
     ],
     [
-     "McEntee",
-     8
+     "Republican rules",
+     0.6677733970615686,
+     "Most states give their winner most of the delegates, so a leader pulls away fast."
+    ],
+    [
+     "Betting on delegates",
+     0.7110172428273493,
+     "On Kalshi, people bet on the delegate count. They see a 77% chance of a clear winner."
     ]
    ],
+   "why": "",
    "count": null,
    "past": [
     [
@@ -188,37 +196,27 @@
     ]
    ],
    "question": "Will Republicans unite?",
-   "answer": "70%",
+   "answer": "71%",
    "parts": [
     [
      "Past races",
      "67%",
-     "With no president running after a big midterm loss, the party in power united only 3 of 10 times. Nine of those 10 came before 1972, when conventions, not primaries, picked the nominee. Republican rules help, because most states give the winner most of the delegates: 7 of their last 8 open races ended united."
+     "What the 56 past nominations say about one with no president running, a big midterm loss and Republican rules."
     ],
     [
      "Betting odds",
-     "Vance 30%, Rubio 20%, DeSantis 12%",
-     "No clear favorite yet, but Vance leads in 55 of 56 primaries, usually with about 32%."
+     "Vance 31%, Rubio 20%, DeSantis 12%",
+     "Who wins the nomination. The delegate markets are weighed by these."
     ],
     [
      "Delegate markets",
-     "73%",
-     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 70%. It counts for less than past races because few people trade it."
+     "77%",
+     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 71%. It counts for less than past races because few people trade it."
     ],
     [
      "Delegates",
      "None yet",
      "Voting starts in early 2028. The real count takes over then, and the first ballot at the convention settles it."
-    ]
-   ],
-   "watch": [
-    [
-     11,
-     11
-    ],
-    [
-     3,
-     10
     ]
    ]
   },
@@ -247,36 +245,47 @@
      "Put together",
      "57%",
      "How often unemployment stayed steady from a point like this one, going by every month since the 1950s."
-    ],
-    [
-     "Recession odds",
-     "26% for 2027",
-     "What bettors on Kalshi give. This is shown but not counted: tested since 1975, recession odds added nothing to the signs above."
     ]
    ],
-   "recession": {
-    "year": 2027,
-    "odds": 0.26,
-    "before": [
+   "steps": [
+    [
+     "The usual chance",
+     0.6821925739989408,
+     "How often it has stayed steady over a stretch like this since the 1950s."
+    ],
+    [
+     "Unemployment now",
+     0.6782720356290969,
+     "It is at 4.1% and not climbing. This early, that says little about 2028."
+    ],
+    [
+     "Interest rates",
+     0.6233447811787146,
+     "The gap between long-term and short-term rates got small in the past year. That is an early warning of layoffs."
+    ],
+    [
+     "What forecasters expect",
+     0.5695799315586239,
+     "Professional forecasters expect 4.2% in 2028, a small rise from here. When they expected that before, a jump came 51% of the time."
+    ]
+   ],
+   "rates": {
+    "low": 0.53,
+    "usual": 1.3516968325791856,
+    "calm": true,
+    "now": 1,
+    "cases": [
      [
-      2023,
-      46,
-      false
+      256,
+      279
      ],
      [
-      2024,
-      40,
-      false
+      89,
+      158
      ],
      [
-      2025,
-      25,
-      false
-     ],
-     [
-      2026,
-      25,
-      false
+      7,
+      68
      ]
     ]
    },
@@ -386,25 +395,7 @@
      2028,
      4.2
     ]
-   ],
-   "watch": {
-    "cases": [
-     [
-      256,
-      279
-     ],
-     [
-      89,
-      158
-     ],
-     [
-      7,
-      68
-     ]
-    ],
-    "now": 1,
-    "calm": true
-   }
+   ]
   }
  },
  "gap": {
@@ -417,25 +408,25 @@
    "Start",
    "50.3%",
    "What the party in power gets when nothing pushes either way.",
-   "Where a party in power starts"
+   "What a party in power gets when nothing pushes either way"
   ],
   [
    "Pillars",
-   "−0.4",
+   "−0.3",
    "A 40% chance that both hold. Holding adds 0.5, breaking takes off 0.5, and the estimate leans to the likelier one.",
-   "40% chance that both hold"
+   "There is a 40% chance that both hold"
   ],
   [
    "Growth",
    "−0.3",
    "Expected: 1.5% a year per person from the midterms to the election. About 2% is neutral.",
-   "1.5% a year expected, 2% is neutral"
+   "Voters reward rising incomes. 1.5% a year expected, and 2% is neutral"
   ],
   [
    "Unemployment",
    "−0.1",
    "Expected: 0.1 points higher at the election than at the midterms.",
-   "0.1 points higher expected"
+   "Voters punish lost jobs. 0.1 points higher expected"
   ],
   [
    "President",
@@ -447,13 +438,13 @@
    "Betting",
    "−0.8",
    "On Kalshi the middle bet is Democrats by about 6. It counts for 33%, the share that fit best this far out in past elections.",
-   "On Kalshi: Democrats by about 6"
+   "Bettors on Kalshi expect Democrats by about 6. That counts for 33%"
   ]
  ],
  "bet": {
   "lead": 5.8,
   "weight": 0.33,
-  "moved": -0.8
+  "moved": -0.82
  },
  "look_back": {
   "first": 1976,
@@ -895,7 +886,7 @@
    }
   ]
  },
- "checked": "2026-12-24T23:22Z",
+ "checked": "2026-12-25T17:53Z",
  "next": "January 2027",
  "trouble": []
 }
