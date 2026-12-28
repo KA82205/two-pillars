@@ -1,12 +1,12 @@
 {
  "year": 2028,
  "party": "R",
- "date": "2026-12-25",
- "date_words": "December 25, 2026",
+ "date": "2026-12-28",
+ "date_words": "December 28, 2026",
  "kind": "lean",
  "call": "D",
  "headline": "Leaning Democratic",
- "text": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%. Estimated vote: Democrats 51.2%, Republicans 48.8%.",
+ "text": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%. Estimated vote: Democrats 51.3%, Republicans 48.7%.",
  "say": "Democrats have a 60% chance of winning the White House in 2028, and Republicans have 40%.",
  "note": "",
  "chance": {
@@ -14,12 +14,12 @@
   "D": 60
  },
  "vote": {
-  "R": 48.8,
-  "D": 51.2
+  "R": 48.7,
+  "D": 51.3
  },
  "votes": {
-  "D": 286,
-  "R": 252
+  "D": 287,
+  "R": 251
  },
  "cases": {
   "stood": {
@@ -28,8 +28,8 @@
     "D": 49.5
    },
    "votes": {
-    "D": 251,
-    "R": 287
+    "D": 252,
+    "R": 286
    }
   },
   "broke": {
@@ -45,7 +45,7 @@
  },
  "both": 40,
  "how": "There is a 40% chance that both pillars hold.",
- "pillars_only": 44,
+ "pillars_only": 43,
  "facts": {
   "open": [
    1,
@@ -76,10 +76,10 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.7110172428273493,
+   "chance": 0.7037224035744671,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7691693290734825,
+   "markets": 0.7488549618320611,
    "steps": [
     [
      "The usual chance",
@@ -103,8 +103,8 @@
     ],
     [
      "Betting on delegates",
-     0.7110172428273493,
-     "On Kalshi, people bet on the delegate count. They see a 77% chance of a clear winner."
+     0.7037224035744671,
+     "On Kalshi, people bet on the delegate count. They see a 75% chance of a clear winner."
     ]
    ],
    "why": "",
@@ -196,7 +196,7 @@
     ]
    ],
    "question": "Will Republicans unite?",
-   "answer": "71%",
+   "answer": "70%",
    "parts": [
     [
      "Past races",
@@ -205,13 +205,13 @@
     ],
     [
      "Betting odds",
-     "Vance 31%, Rubio 20%, DeSantis 12%",
+     "Vance 32%, Rubio 22%, DeSantis 12%",
      "Who wins the nomination. The delegate markets are weighed by these."
     ],
     [
      "Delegate markets",
-     "77%",
-     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 71%. It counts for less than past races because few people trade it."
+     "75%",
+     "The chance that the nominee wins big enough to unite the party, going by betting on delegate counts. It moves 67% to 70%. It counts for less than past races because few people trade it."
     ],
     [
      "Delegates",
@@ -406,7 +406,7 @@
  "vote_parts": [
   [
    "Start",
-   "50.3%",
+   "50.2%",
    "What the party in power gets when nothing pushes either way.",
    "What a party in power gets when nothing pushes either way"
   ],
@@ -442,9 +442,9 @@
   ]
  ],
  "bet": {
-  "lead": 5.8,
+  "lead": 5.9,
   "weight": 0.33,
-  "moved": -0.82
+  "moved": -0.83
  },
  "look_back": {
   "first": 1976,
@@ -886,7 +886,7 @@
    }
   ]
  },
- "checked": "2026-12-25T17:53Z",
+ "checked": "2026-12-28T18:04Z",
  "next": "January 2027",
  "trouble": []
 }
