@@ -1,6 +1,6 @@
 {
  "saved": "2026-12-28",
- "checked": "2026-12-28T18:04Z",
+ "checked": "2026-12-28T19:27Z",
  "gap": {
   "low": 0.53,
   "now": 0.68,
@@ -14,7 +14,7 @@
    ],
    [
     "Marco Rubio",
-    0.218
+    0.219
    ],
    [
     "Ron DeSantis",
@@ -22,7 +22,7 @@
    ],
    [
     "John McEntee",
-    0.079
+    0.08
    ],
    [
     "Thomas Massie",
@@ -46,15 +46,15 @@
     "J.D. Vance": 0.325,
     "Marco Rubio": 0.205,
     "Ron DeSantis": 0.115,
-    "John McEntee": 0.077,
+    "John McEntee": 0.079,
     "Thomas Massie": 0.037,
     "Ted Cruz": 0.025
    },
    "Polymarket": {
     "J.D. Vance": 0.309,
-    "Marco Rubio": 0.232,
+    "Marco Rubio": 0.234,
     "Ron DeSantis": 0.126,
-    "John McEntee": 0.082,
+    "John McEntee": 0.081,
     "Thomas Massie": 0.033,
     "Ted Cruz": 0.022
    }
@@ -75,15 +75,15 @@
   },
   "spread": 0.073,
   "at": {
-   "names": "2026-12-28T18:04Z",
-   "markets": "2026-12-28T18:04Z",
-   "ladder": "2026-12-28T18:04Z",
-   "spread": "2026-12-28T18:04Z"
+   "names": "2026-12-28T19:27Z",
+   "markets": "2026-12-28T19:27Z",
+   "ladder": "2026-12-28T19:27Z",
+   "spread": "2026-12-28T19:27Z"
   },
   "missed": []
  },
  "bet": {
-  "lead": 5.9,
+  "lead": 6.0,
   "day": "2026-12-28"
  },
  "delegates": null,

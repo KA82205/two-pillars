@@ -38,8 +38,8 @@
     "D": 52.1
    },
    "votes": {
-    "D": 301,
-    "R": 237
+    "D": 302,
+    "R": 236
    }
   }
  },
@@ -76,10 +76,10 @@
  },
  "pillars": {
   "party": {
-   "chance": 0.7037224035744671,
+   "chance": 0.7031871903189857,
    "known": null,
    "history": 0.6677733970615686,
-   "markets": 0.7488549618320611,
+   "markets": 0.7477134146341464,
    "steps": [
     [
      "The usual chance",
@@ -103,7 +103,7 @@
     ],
     [
      "Betting on delegates",
-     0.7037224035744671,
+     0.7031871903189857,
      "On Kalshi, people bet on the delegate count. They see a 75% chance of a clear winner."
     ]
    ],
@@ -442,9 +442,9 @@
   ]
  ],
  "bet": {
-  "lead": 5.9,
+  "lead": 6.0,
   "weight": 0.33,
-  "moved": -0.83
+  "moved": -0.84
  },
  "look_back": {
   "first": 1976,
@@ -886,7 +886,7 @@
    }
   ]
  },
- "checked": "2026-12-28T18:04Z",
+ "checked": "2026-12-28T19:27Z",
  "next": "January 2027",
  "trouble": []
 }
